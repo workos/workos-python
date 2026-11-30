@@ -113,8 +113,9 @@ async def test_a_wait_timeout_names_the_last_refresh_error(
     assert raised.value.__cause__ is runtime.status.last_error
 
 
+@pytest.mark.parametrize("timeout", [0, 1])
 async def test_each_wait_after_a_401_raises_a_fresh_error(
-    server: FlagServer, make_async_runtime: Make
+    server: FlagServer, make_async_runtime: Make, timeout: float
 ) -> None:
     server.respond(401, {"message": "Unauthorized"})
     runtime = make_async_runtime()
@@ -123,7 +124,7 @@ async def test_each_wait_after_a_401_raises_a_fresh_error(
     errors: List[BaseException] = []
     for _ in range(4):
         try:
-            await runtime.wait_until_ready(timeout=1)
+            await runtime.wait_until_ready(timeout=timeout)
         except AuthenticationError as error:
             errors.append(error)
     assert len({id(error) for error in errors}) == 4

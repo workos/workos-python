@@ -100,9 +100,6 @@ from .models import (
     AgentBlueprintUpdatedDataInvocableAsInstanceTypes as AgentBlueprintUpdatedDataInvocableAsInstanceTypes,
 )
 from .models import (
-    AgentBlueprintUpdatedDataInvocableAsInstanceTypesLiteral as AgentBlueprintUpdatedDataInvocableAsInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintUpdatedDataInvocableBy as AgentBlueprintUpdatedDataInvocableBy,
 )
 from .models import (
@@ -112,23 +109,14 @@ from .models import (
     AgentBlueprintUpdatedDataScopedPermissionInstanceTypes as AgentBlueprintUpdatedDataScopedPermissionInstanceTypes,
 )
 from .models import (
-    AgentBlueprintUpdatedDataScopedPermissionInstanceTypesLiteral as AgentBlueprintUpdatedDataScopedPermissionInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintUpdatedDataSessionSetting as AgentBlueprintUpdatedDataSessionSetting,
 )
 from .models import AgentInstanceCreated as AgentInstanceCreated
 from .models import AgentInstanceCreatedData as AgentInstanceCreatedData
 from .models import AgentInstanceCreatedDataType as AgentInstanceCreatedDataType
-from .models import (
-    AgentInstanceCreatedDataTypeLiteral as AgentInstanceCreatedDataTypeLiteral,
-)
 from .models import AgentInstanceDeleted as AgentInstanceDeleted
 from .models import AgentInstanceDeletedData as AgentInstanceDeletedData
 from .models import AgentInstanceDeletedDataType as AgentInstanceDeletedDataType
-from .models import (
-    AgentInstanceDeletedDataTypeLiteral as AgentInstanceDeletedDataTypeLiteral,
-)
 from .models import AgentInstanceSessionCreated as AgentInstanceSessionCreated
 from .models import AgentInstanceSessionCreatedData as AgentInstanceSessionCreatedData
 from .models import AgentInstanceSessionRevoked as AgentInstanceSessionRevoked
@@ -290,7 +278,6 @@ from .models import (
 from .models import AuthenticationFactorSms as AuthenticationFactorSms
 from .models import AuthenticationFactorTotp as AuthenticationFactorTotp
 from .models import AuthenticationFactorType as AuthenticationFactorType
-from .models import AuthenticationFactorTypeLiteral as AuthenticationFactorTypeLiteral
 from .models import AuthenticationMagicAuthFailed as AuthenticationMagicAuthFailed
 from .models import (
     AuthenticationMagicAuthFailedData as AuthenticationMagicAuthFailedData,
@@ -473,30 +460,15 @@ from .models import ConnectionDeactivatedData as ConnectionDeactivatedData
 from .models import (
     ConnectionDeactivatedDataConnectionType as ConnectionDeactivatedDataConnectionType,
 )
-from .models import (
-    ConnectionDeactivatedDataConnectionTypeLiteral as ConnectionDeactivatedDataConnectionTypeLiteral,
-)
 from .models import ConnectionDeactivatedDataDomain as ConnectionDeactivatedDataDomain
 from .models import ConnectionDeactivatedDataState as ConnectionDeactivatedDataState
-from .models import (
-    ConnectionDeactivatedDataStateLiteral as ConnectionDeactivatedDataStateLiteral,
-)
 from .models import ConnectionDeactivatedDataStatus as ConnectionDeactivatedDataStatus
-from .models import (
-    ConnectionDeactivatedDataStatusLiteral as ConnectionDeactivatedDataStatusLiteral,
-)
 from .models import ConnectionDeleted as ConnectionDeleted
 from .models import ConnectionDeletedData as ConnectionDeletedData
 from .models import (
     ConnectionDeletedDataConnectionType as ConnectionDeletedDataConnectionType,
 )
-from .models import (
-    ConnectionDeletedDataConnectionTypeLiteral as ConnectionDeletedDataConnectionTypeLiteral,
-)
 from .models import ConnectionDeletedDataState as ConnectionDeletedDataState
-from .models import (
-    ConnectionDeletedDataStateLiteral as ConnectionDeletedDataStateLiteral,
-)
 from .models import ConnectionFinishErrorBody as ConnectionFinishErrorBody
 from .models import ConnectionFinishErrorBodyCode as ConnectionFinishErrorBodyCode
 from .models import (
@@ -531,9 +503,6 @@ from .models import (
     ConnectionSAMLCertificateRenewedDataCertificateCertificateType as ConnectionSAMLCertificateRenewedDataCertificateCertificateType,
 )
 from .models import (
-    ConnectionSAMLCertificateRenewedDataCertificateCertificateTypeLiteral as ConnectionSAMLCertificateRenewedDataCertificateCertificateTypeLiteral,
-)
-from .models import (
     ConnectionSAMLCertificateRenewedDataConnection as ConnectionSAMLCertificateRenewedDataConnection,
 )
 from .models import (
@@ -549,15 +518,11 @@ from .models import (
     ConnectionSAMLCertificateReplacedDataCertificateCertificateType as ConnectionSAMLCertificateReplacedDataCertificateCertificateType,
 )
 from .models import (
-    ConnectionSAMLCertificateReplacedDataCertificateCertificateTypeLiteral as ConnectionSAMLCertificateReplacedDataCertificateCertificateTypeLiteral,
-)
-from .models import (
     ConnectionSAMLCertificateReplacedDataConnection as ConnectionSAMLCertificateReplacedDataConnection,
 )
 from .models import ConnectionState as ConnectionState
 from .models import ConnectionStateLiteral as ConnectionStateLiteral
 from .models import ConnectionStatus as ConnectionStatus
-from .models import ConnectionStatusLiteral as ConnectionStatusLiteral
 from .models import ConnectionType as ConnectionType
 from .models import ConnectionTypeLiteral as ConnectionTypeLiteral
 from .models import (
@@ -819,9 +784,6 @@ from .models import DirectoryUserEmail as DirectoryUserEmail
 from .models import DirectoryUserState as DirectoryUserState
 from .models import DirectoryUserStateLiteral as DirectoryUserStateLiteral
 from .models import DirectoryUserWithGroupsState as DirectoryUserWithGroupsState
-from .models import (
-    DirectoryUserWithGroupsStateLiteral as DirectoryUserWithGroupsStateLiteral,
-)
 from .models import DomainProtections as DomainProtections
 from .models import DsyncActivated as DsyncActivated
 from .models import DsyncActivatedData as DsyncActivatedData
@@ -833,9 +795,7 @@ from .models import DsyncActivatedDataTypeLiteral as DsyncActivatedDataTypeLiter
 from .models import DsyncDeleted as DsyncDeleted
 from .models import DsyncDeletedData as DsyncDeletedData
 from .models import DsyncDeletedDataState as DsyncDeletedDataState
-from .models import DsyncDeletedDataStateLiteral as DsyncDeletedDataStateLiteral
 from .models import DsyncDeletedDataType as DsyncDeletedDataType
-from .models import DsyncDeletedDataTypeLiteral as DsyncDeletedDataTypeLiteral
 from .models import DsyncGroupCreated as DsyncGroupCreated
 from .models import DsyncGroupDeleted as DsyncGroupDeleted
 from .models import DsyncGroupUpdated as DsyncGroupUpdated
@@ -854,7 +814,6 @@ from .models import DsyncUserUpdated as DsyncUserUpdated
 from .models import DsyncUserUpdatedData as DsyncUserUpdatedData
 from .models import DsyncUserUpdatedDataEmail as DsyncUserUpdatedDataEmail
 from .models import DsyncUserUpdatedDataState as DsyncUserUpdatedDataState
-from .models import DsyncUserUpdatedDataStateLiteral as DsyncUserUpdatedDataStateLiteral
 from .models import EmailAlreadyInUseErrorBody as EmailAlreadyInUseErrorBody
 from .models import EmailAlreadyVerifiedErrorBody as EmailAlreadyVerifiedErrorBody
 from .models import EmailChangeNotAllowedErrorBody as EmailChangeNotAllowedErrorBody
@@ -931,9 +890,6 @@ from .models import (
 from .models import (
     FeatureFlagsFlagCreatedContextActorSource as FeatureFlagsFlagCreatedContextActorSource,
 )
-from .models import (
-    FeatureFlagsFlagCreatedContextActorSourceLiteral as FeatureFlagsFlagCreatedContextActorSourceLiteral,
-)
 from .models import FeatureFlagsFlagCreatedData as FeatureFlagsFlagCreatedData
 from .models import FeatureFlagsFlagCreatedDataOwner as FeatureFlagsFlagCreatedDataOwner
 from .models import FeatureFlagsFlagDeleted as FeatureFlagsFlagDeleted
@@ -943,9 +899,6 @@ from .models import (
 )
 from .models import (
     FeatureFlagsFlagDeletedContextActorSource as FeatureFlagsFlagDeletedContextActorSource,
-)
-from .models import (
-    FeatureFlagsFlagDeletedContextActorSourceLiteral as FeatureFlagsFlagDeletedContextActorSourceLiteral,
 )
 from .models import FeatureFlagsFlagDeletedData as FeatureFlagsFlagDeletedData
 from .models import FeatureFlagsFlagDeletedDataOwner as FeatureFlagsFlagDeletedDataOwner
@@ -959,9 +912,6 @@ from .models import (
 from .models import (
     FeatureFlagsFlagRuleCreatedContextActorSource as FeatureFlagsFlagRuleCreatedContextActorSource,
 )
-from .models import (
-    FeatureFlagsFlagRuleCreatedContextActorSourceLiteral as FeatureFlagsFlagRuleCreatedContextActorSourceLiteral,
-)
 from .models import FeatureFlagsFlagRuleDeleted as FeatureFlagsFlagRuleDeleted
 from .models import (
     FeatureFlagsFlagRuleDeletedContext as FeatureFlagsFlagRuleDeletedContext,
@@ -972,9 +922,6 @@ from .models import (
 from .models import (
     FeatureFlagsFlagRuleDeletedContextActorSource as FeatureFlagsFlagRuleDeletedContextActorSource,
 )
-from .models import (
-    FeatureFlagsFlagRuleDeletedContextActorSourceLiteral as FeatureFlagsFlagRuleDeletedContextActorSourceLiteral,
-)
 from .models import FeatureFlagsFlagRuleUpdated as FeatureFlagsFlagRuleUpdated
 from .models import (
     FeatureFlagsFlagRuleUpdatedContext as FeatureFlagsFlagRuleUpdatedContext,
@@ -984,9 +931,6 @@ from .models import (
 )
 from .models import (
     FeatureFlagsFlagRuleUpdatedContextActorSource as FeatureFlagsFlagRuleUpdatedContextActorSource,
-)
-from .models import (
-    FeatureFlagsFlagRuleUpdatedContextActorSourceLiteral as FeatureFlagsFlagRuleUpdatedContextActorSourceLiteral,
 )
 from .models import (
     FeatureFlagsFlagRuleUpdatedContextPreviousAttribute as FeatureFlagsFlagRuleUpdatedContextPreviousAttribute,
@@ -1004,9 +948,6 @@ from .models import (
 from .models import (
     FeatureFlagsFlagTargetCreatedContextActorSource as FeatureFlagsFlagTargetCreatedContextActorSource,
 )
-from .models import (
-    FeatureFlagsFlagTargetCreatedContextActorSourceLiteral as FeatureFlagsFlagTargetCreatedContextActorSourceLiteral,
-)
 from .models import FeatureFlagsFlagTargetDeleted as FeatureFlagsFlagTargetDeleted
 from .models import (
     FeatureFlagsFlagTargetDeletedContext as FeatureFlagsFlagTargetDeletedContext,
@@ -1017,9 +958,6 @@ from .models import (
 from .models import (
     FeatureFlagsFlagTargetDeletedContextActorSource as FeatureFlagsFlagTargetDeletedContextActorSource,
 )
-from .models import (
-    FeatureFlagsFlagTargetDeletedContextActorSourceLiteral as FeatureFlagsFlagTargetDeletedContextActorSourceLiteral,
-)
 from .models import FeatureFlagsFlagUpdated as FeatureFlagsFlagUpdated
 from .models import FeatureFlagsFlagUpdatedContext as FeatureFlagsFlagUpdatedContext
 from .models import (
@@ -1027,9 +965,6 @@ from .models import (
 )
 from .models import (
     FeatureFlagsFlagUpdatedContextActorSource as FeatureFlagsFlagUpdatedContextActorSource,
-)
-from .models import (
-    FeatureFlagsFlagUpdatedContextActorSourceLiteral as FeatureFlagsFlagUpdatedContextActorSourceLiteral,
 )
 from .models import (
     FeatureFlagsFlagUpdatedContextPreviousAttribute as FeatureFlagsFlagUpdatedContextPreviousAttribute,
@@ -1047,18 +982,12 @@ from .models import FlagCreated as FlagCreated
 from .models import FlagCreatedContext as FlagCreatedContext
 from .models import FlagCreatedContextActor as FlagCreatedContextActor
 from .models import FlagCreatedContextActorSource as FlagCreatedContextActorSource
-from .models import (
-    FlagCreatedContextActorSourceLiteral as FlagCreatedContextActorSourceLiteral,
-)
 from .models import FlagCreatedData as FlagCreatedData
 from .models import FlagCreatedDataOwner as FlagCreatedDataOwner
 from .models import FlagDeleted as FlagDeleted
 from .models import FlagDeletedContext as FlagDeletedContext
 from .models import FlagDeletedContextActor as FlagDeletedContextActor
 from .models import FlagDeletedContextActorSource as FlagDeletedContextActorSource
-from .models import (
-    FlagDeletedContextActorSourceLiteral as FlagDeletedContextActorSourceLiteral,
-)
 from .models import FlagDeletedData as FlagDeletedData
 from .models import FlagDeletedDataOwner as FlagDeletedDataOwner
 from .models import FlagOwner as FlagOwner
@@ -1072,9 +1001,6 @@ from .models import (
 from .models import FlagRuleUpdatedContextActor as FlagRuleUpdatedContextActor
 from .models import (
     FlagRuleUpdatedContextActorSource as FlagRuleUpdatedContextActorSource,
-)
-from .models import (
-    FlagRuleUpdatedContextActorSourceLiteral as FlagRuleUpdatedContextActorSourceLiteral,
 )
 from .models import (
     FlagRuleUpdatedContextConfiguredTarget as FlagRuleUpdatedContextConfiguredTarget,
@@ -1093,9 +1019,6 @@ from .models import (
 )
 from .models import (
     FlagRuleUpdatedContextPreviousAttributeContextAccessType as FlagRuleUpdatedContextPreviousAttributeContextAccessType,
-)
-from .models import (
-    FlagRuleUpdatedContextPreviousAttributeContextAccessTypeLiteral as FlagRuleUpdatedContextPreviousAttributeContextAccessTypeLiteral,
 )
 from .models import (
     FlagRuleUpdatedContextPreviousAttributeContextConfiguredTarget as FlagRuleUpdatedContextPreviousAttributeContextConfiguredTarget,
@@ -1118,9 +1041,6 @@ from .models import FlagUpdated as FlagUpdated
 from .models import FlagUpdatedContext as FlagUpdatedContext
 from .models import FlagUpdatedContextActor as FlagUpdatedContextActor
 from .models import FlagUpdatedContextActorSource as FlagUpdatedContextActorSource
-from .models import (
-    FlagUpdatedContextActorSourceLiteral as FlagUpdatedContextActorSourceLiteral,
-)
 from .models import (
     FlagUpdatedContextPreviousAttribute as FlagUpdatedContextPreviousAttribute,
 )
@@ -1157,6 +1077,9 @@ from .models import InvalidLocaleErrorBody as InvalidLocaleErrorBody
 from .models import InvalidMetadataErrorBody as InvalidMetadataErrorBody
 from .models import InvalidOneTimeCodeErrorBody as InvalidOneTimeCodeErrorBody
 from .models import InvalidOrganizationIdErrorBody as InvalidOrganizationIdErrorBody
+from .models import (
+    InvalidOrganizationMembershipErrorBody as InvalidOrganizationMembershipErrorBody,
+)
 from .models import InvalidPasswordHashErrorBody as InvalidPasswordHashErrorBody
 from .models import (
     InvalidPendingAuthenticationTokenErrorBody as InvalidPendingAuthenticationTokenErrorBody,
@@ -1184,20 +1107,13 @@ from .models import (
 from .models import InvitationCreated as InvitationCreated
 from .models import InvitationCreatedData as InvitationCreatedData
 from .models import InvitationCreatedDataState as InvitationCreatedDataState
-from .models import (
-    InvitationCreatedDataStateLiteral as InvitationCreatedDataStateLiteral,
-)
 from .models import InvitationInvalidOAuthErrorBody as InvitationInvalidOAuthErrorBody
 from .models import InvitationResent as InvitationResent
 from .models import InvitationResentData as InvitationResentData
 from .models import InvitationResentDataState as InvitationResentDataState
-from .models import InvitationResentDataStateLiteral as InvitationResentDataStateLiteral
 from .models import InvitationRevoked as InvitationRevoked
 from .models import InvitationRevokedData as InvitationRevokedData
 from .models import InvitationRevokedDataState as InvitationRevokedDataState
-from .models import (
-    InvitationRevokedDataStateLiteral as InvitationRevokedDataStateLiteral,
-)
 from .models import InvitationState as InvitationState
 from .models import InvitationStateLiteral as InvitationStateLiteral
 from .models import InviteItContactIntents as InviteItContactIntents
@@ -1268,13 +1184,7 @@ from .models import (
     OrganizationDeletedDataDomainState as OrganizationDeletedDataDomainState,
 )
 from .models import (
-    OrganizationDeletedDataDomainStateLiteral as OrganizationDeletedDataDomainStateLiteral,
-)
-from .models import (
     OrganizationDeletedDataDomainVerificationStrategy as OrganizationDeletedDataDomainVerificationStrategy,
-)
-from .models import (
-    OrganizationDeletedDataDomainVerificationStrategyLiteral as OrganizationDeletedDataDomainVerificationStrategyLiteral,
 )
 from .models import OrganizationDomain as OrganizationDomain
 from .models import OrganizationDomainCreated as OrganizationDomainCreated
@@ -1283,13 +1193,7 @@ from .models import (
     OrganizationDomainCreatedDataState as OrganizationDomainCreatedDataState,
 )
 from .models import (
-    OrganizationDomainCreatedDataStateLiteral as OrganizationDomainCreatedDataStateLiteral,
-)
-from .models import (
     OrganizationDomainCreatedDataVerificationStrategy as OrganizationDomainCreatedDataVerificationStrategy,
-)
-from .models import (
-    OrganizationDomainCreatedDataVerificationStrategyLiteral as OrganizationDomainCreatedDataVerificationStrategyLiteral,
 )
 from .models import OrganizationDomainDataState as OrganizationDomainDataState
 from .models import (
@@ -1301,29 +1205,16 @@ from .models import (
     OrganizationDomainDeletedDataState as OrganizationDomainDeletedDataState,
 )
 from .models import (
-    OrganizationDomainDeletedDataStateLiteral as OrganizationDomainDeletedDataStateLiteral,
-)
-from .models import (
     OrganizationDomainDeletedDataVerificationStrategy as OrganizationDomainDeletedDataVerificationStrategy,
 )
-from .models import (
-    OrganizationDomainDeletedDataVerificationStrategyLiteral as OrganizationDomainDeletedDataVerificationStrategyLiteral,
-)
 from .models import OrganizationDomainState as OrganizationDomainState
-from .models import OrganizationDomainStateLiteral as OrganizationDomainStateLiteral
 from .models import OrganizationDomainUpdated as OrganizationDomainUpdated
 from .models import OrganizationDomainUpdatedData as OrganizationDomainUpdatedData
 from .models import (
     OrganizationDomainUpdatedDataState as OrganizationDomainUpdatedDataState,
 )
 from .models import (
-    OrganizationDomainUpdatedDataStateLiteral as OrganizationDomainUpdatedDataStateLiteral,
-)
-from .models import (
     OrganizationDomainUpdatedDataVerificationStrategy as OrganizationDomainUpdatedDataVerificationStrategy,
-)
-from .models import (
-    OrganizationDomainUpdatedDataVerificationStrategyLiteral as OrganizationDomainUpdatedDataVerificationStrategyLiteral,
 )
 from .models import (
     OrganizationDomainVerificationFailed as OrganizationDomainVerificationFailed,
@@ -1338,13 +1229,7 @@ from .models import (
     OrganizationDomainVerificationFailedDataOrganizationDomainState as OrganizationDomainVerificationFailedDataOrganizationDomainState,
 )
 from .models import (
-    OrganizationDomainVerificationFailedDataOrganizationDomainStateLiteral as OrganizationDomainVerificationFailedDataOrganizationDomainStateLiteral,
-)
-from .models import (
     OrganizationDomainVerificationFailedDataOrganizationDomainVerificationStrategy as OrganizationDomainVerificationFailedDataOrganizationDomainVerificationStrategy,
-)
-from .models import (
-    OrganizationDomainVerificationFailedDataOrganizationDomainVerificationStrategyLiteral as OrganizationDomainVerificationFailedDataOrganizationDomainVerificationStrategyLiteral,
 )
 from .models import (
     OrganizationDomainVerificationFailedDataReason as OrganizationDomainVerificationFailedDataReason,
@@ -1355,22 +1240,13 @@ from .models import (
 from .models import (
     OrganizationDomainVerificationStrategy as OrganizationDomainVerificationStrategy,
 )
-from .models import (
-    OrganizationDomainVerificationStrategyLiteral as OrganizationDomainVerificationStrategyLiteral,
-)
 from .models import OrganizationDomainVerified as OrganizationDomainVerified
 from .models import OrganizationDomainVerifiedData as OrganizationDomainVerifiedData
 from .models import (
     OrganizationDomainVerifiedDataState as OrganizationDomainVerifiedDataState,
 )
 from .models import (
-    OrganizationDomainVerifiedDataStateLiteral as OrganizationDomainVerifiedDataStateLiteral,
-)
-from .models import (
     OrganizationDomainVerifiedDataVerificationStrategy as OrganizationDomainVerifiedDataVerificationStrategy,
-)
-from .models import (
-    OrganizationDomainVerifiedDataVerificationStrategyLiteral as OrganizationDomainVerifiedDataVerificationStrategyLiteral,
 )
 from .models import OrganizationMembershipCreated as OrganizationMembershipCreated
 from .models import (
@@ -1390,24 +1266,15 @@ from .models import (
     OrganizationMembershipDeletedDataStatus as OrganizationMembershipDeletedDataStatus,
 )
 from .models import (
-    OrganizationMembershipDeletedDataStatusLiteral as OrganizationMembershipDeletedDataStatusLiteral,
-)
-from .models import (
     OrganizationMembershipNotFoundOAuthErrorBody as OrganizationMembershipNotFoundOAuthErrorBody,
 )
 from .models import OrganizationMembershipStatus as OrganizationMembershipStatus
-from .models import (
-    OrganizationMembershipStatusLiteral as OrganizationMembershipStatusLiteral,
-)
 from .models import OrganizationMembershipUpdated as OrganizationMembershipUpdated
 from .models import (
     OrganizationMembershipUpdatedData as OrganizationMembershipUpdatedData,
 )
 from .models import (
     OrganizationMembershipUpdatedDataStatus as OrganizationMembershipUpdatedDataStatus,
-)
-from .models import (
-    OrganizationMembershipUpdatedDataStatusLiteral as OrganizationMembershipUpdatedDataStatusLiteral,
 )
 from .models import (
     OrganizationNotFoundOAuthErrorBody as OrganizationNotFoundOAuthErrorBody,
@@ -1434,13 +1301,7 @@ from .models import (
     OrganizationUpdatedDataDomainState as OrganizationUpdatedDataDomainState,
 )
 from .models import (
-    OrganizationUpdatedDataDomainStateLiteral as OrganizationUpdatedDataDomainStateLiteral,
-)
-from .models import (
     OrganizationUpdatedDataDomainVerificationStrategy as OrganizationUpdatedDataDomainVerificationStrategy,
-)
-from .models import (
-    OrganizationUpdatedDataDomainVerificationStrategyLiteral as OrganizationUpdatedDataDomainVerificationStrategyLiteral,
 )
 from .models import PaginationOrder as PaginationOrder
 from .models import PaginationOrderLiteral as PaginationOrderLiteral
@@ -1467,13 +1328,7 @@ from .models import (
     PatchConnectionOIDCOptionsIdTokenSignatureAlgorithm as PatchConnectionOIDCOptionsIdTokenSignatureAlgorithm,
 )
 from .models import (
-    PatchConnectionOIDCOptionsIdTokenSignatureAlgorithmLiteral as PatchConnectionOIDCOptionsIdTokenSignatureAlgorithmLiteral,
-)
-from .models import (
     PatchConnectionOIDCOptionsTokenAuthenticationMethod as PatchConnectionOIDCOptionsTokenAuthenticationMethod,
-)
-from .models import (
-    PatchConnectionOIDCOptionsTokenAuthenticationMethodLiteral as PatchConnectionOIDCOptionsTokenAuthenticationMethodLiteral,
 )
 from .models import PermissionCreated as PermissionCreated
 from .models import PermissionCreatedData as PermissionCreatedData
@@ -1485,16 +1340,9 @@ from .models import PhoneNumberRequiredErrorBody as PhoneNumberRequiredErrorBody
 from .models import PipeConnectedAccount as PipeConnectedAccount
 from .models import PipeConnectedAccountAuthMethod as PipeConnectedAccountAuthMethod
 from .models import (
-    PipeConnectedAccountAuthMethodLiteral as PipeConnectedAccountAuthMethodLiteral,
-)
-from .models import (
     PipeConnectedAccountConnectionRole as PipeConnectedAccountConnectionRole,
 )
-from .models import (
-    PipeConnectedAccountConnectionRoleLiteral as PipeConnectedAccountConnectionRoleLiteral,
-)
 from .models import PipeConnectedAccountState as PipeConnectedAccountState
-from .models import PipeConnectedAccountStateLiteral as PipeConnectedAccountStateLiteral
 from .models import PipesAccountConnectionAddFailed as PipesAccountConnectionAddFailed
 from .models import (
     PipesAccountConnectionAddFailedData as PipesAccountConnectionAddFailedData,
@@ -1528,12 +1376,10 @@ from .models import (
 from .models import PkceNotSupportedOAuthErrorBody as PkceNotSupportedOAuthErrorBody
 from .models import PolicyDeniedErrorBody as PolicyDeniedErrorBody
 from .models import ProfileConnectionType as ProfileConnectionType
-from .models import ProfileConnectionTypeLiteral as ProfileConnectionTypeLiteral
 from .models import RadarChallengeCreated as RadarChallengeCreated
 from .models import RadarChallengeCreatedData as RadarChallengeCreatedData
 from .models import RadarChallengeErrorBody as RadarChallengeErrorBody
 from .models import RadarDetectionAction as RadarDetectionAction
-from .models import RadarDetectionActionLiteral as RadarDetectionActionLiteral
 from .models import RadarDetectionAllowedBy as RadarDetectionAllowedBy
 from .models import RadarDetectionAuthMethod as RadarDetectionAuthMethod
 from .models import RadarDetectionAuthMethodLiteral as RadarDetectionAuthMethodLiteral
@@ -1573,9 +1419,6 @@ from .models import (
 )
 from .models import (
     RadarDetectionBotDetectionSignalSignal as RadarDetectionBotDetectionSignalSignal,
-)
-from .models import (
-    RadarDetectionBotDetectionSignalSignalLiteral as RadarDetectionBotDetectionSignalSignalLiteral,
 )
 from .models import (
     RadarDetectionBruteForceAttackDetails as RadarDetectionBruteForceAttackDetails,
@@ -1642,7 +1485,7 @@ from .models import (
     RadarDetectionUnrecognizedDeviceDetails as RadarDetectionUnrecognizedDeviceDetails,
 )
 from .models import RadarDetectionVerdict as RadarDetectionVerdict
-from .models import RadarDetectionVerdictLiteral as RadarDetectionVerdictLiteral
+from .models import RadarEmailChallengeErrorBody as RadarEmailChallengeErrorBody
 from .models import (
     RadarListEntryAlreadyPresentResponse as RadarListEntryAlreadyPresentResponse,
 )
@@ -1663,9 +1506,6 @@ from .models import (
 )
 from .models import (
     RadarStandaloneResponseBlocklistType as RadarStandaloneResponseBlocklistType,
-)
-from .models import (
-    RadarStandaloneResponseBlocklistTypeLiteral as RadarStandaloneResponseBlocklistTypeLiteral,
 )
 from .models import RadarStandaloneResponseControl as RadarStandaloneResponseControl
 from .models import (
@@ -1696,24 +1536,15 @@ from .models import ResourceExportCreatedData as ResourceExportCreatedData
 from .models import (
     ResourceExportCreatedDataResourceType as ResourceExportCreatedDataResourceType,
 )
-from .models import (
-    ResourceExportCreatedDataResourceTypeLiteral as ResourceExportCreatedDataResourceTypeLiteral,
-)
 from .models import ResourceExportDownloaded as ResourceExportDownloaded
 from .models import ResourceExportDownloadedData as ResourceExportDownloadedData
 from .models import (
     ResourceExportDownloadedDataResourceType as ResourceExportDownloadedDataResourceType,
 )
-from .models import (
-    ResourceExportDownloadedDataResourceTypeLiteral as ResourceExportDownloadedDataResourceTypeLiteral,
-)
 from .models import ResourceExportFailed as ResourceExportFailed
 from .models import ResourceExportFailedData as ResourceExportFailedData
 from .models import (
     ResourceExportFailedDataResourceType as ResourceExportFailedDataResourceType,
-)
-from .models import (
-    ResourceExportFailedDataResourceTypeLiteral as ResourceExportFailedDataResourceTypeLiteral,
 )
 from .models import (
     RoleAssignmentUpdateOverlapErrorBody as RoleAssignmentUpdateOverlapErrorBody,
@@ -1740,16 +1571,11 @@ from .models import (
 )
 from .models import SessionCreatedDataImpersonator as SessionCreatedDataImpersonator
 from .models import SessionCreatedDataStatus as SessionCreatedDataStatus
-from .models import SessionCreatedDataStatusLiteral as SessionCreatedDataStatusLiteral
 from .models import SessionRevoked as SessionRevoked
 from .models import SessionRevokedData as SessionRevokedData
 from .models import SessionRevokedDataAuthMethod as SessionRevokedDataAuthMethod
-from .models import (
-    SessionRevokedDataAuthMethodLiteral as SessionRevokedDataAuthMethodLiteral,
-)
 from .models import SessionRevokedDataImpersonator as SessionRevokedDataImpersonator
 from .models import SessionRevokedDataStatus as SessionRevokedDataStatus
-from .models import SessionRevokedDataStatusLiteral as SessionRevokedDataStatusLiteral
 from .models import SignUp as SignUp
 from .models import SignUpNotAllowedOAuthErrorBody as SignUpNotAllowedOAuthErrorBody
 from .models import SlimRole as SlimRole
@@ -1771,7 +1597,6 @@ from .models import (
 from .models import TeamProductionState as TeamProductionState
 from .models import TeamProductionStateLiteral as TeamProductionStateLiteral
 from .models import TokenQueryGrantType as TokenQueryGrantType
-from .models import TokenQueryGrantTypeLiteral as TokenQueryGrantTypeLiteral
 from .models import TokenTooBigOAuthErrorBody as TokenTooBigOAuthErrorBody
 from .models import (
     TooManyFailedVerificationAttemptsErrorBodyWithRetryAfter as TooManyFailedVerificationAttemptsErrorBodyWithRetryAfter,
@@ -1796,9 +1621,6 @@ from .models import (
     UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod,
 )
 from .models import (
-    UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral,
-)
-from .models import (
     UpdateCustomProviderDefinitionAuthenticateVia as UpdateCustomProviderDefinitionAuthenticateVia,
 )
 from .models import (
@@ -1819,9 +1641,6 @@ from .models import (
     UpdateUserPasswordSaltPositionLiteral as UpdateUserPasswordSaltPositionLiteral,
 )
 from .models import UpdateWebhookEndpointEvents as UpdateWebhookEndpointEvents
-from .models import (
-    UpdateWebhookEndpointEventsLiteral as UpdateWebhookEndpointEventsLiteral,
-)
 from .models import UpdateWebhookEndpointStatus as UpdateWebhookEndpointStatus
 from .models import (
     UpdateWebhookEndpointStatusLiteral as UpdateWebhookEndpointStatusLiteral,
@@ -1860,13 +1679,7 @@ from .models import (
 from .models import (
     UserOrganizationMembershipBaseListDataStatus as UserOrganizationMembershipBaseListDataStatus,
 )
-from .models import (
-    UserOrganizationMembershipBaseListDataStatusLiteral as UserOrganizationMembershipBaseListDataStatusLiteral,
-)
 from .models import UserOrganizationMembershipStatus as UserOrganizationMembershipStatus
-from .models import (
-    UserOrganizationMembershipStatusLiteral as UserOrganizationMembershipStatusLiteral,
-)
 from .models import UserRoleAssignmentSourceType as UserRoleAssignmentSourceType
 from .models import (
     UserRoleAssignmentSourceTypeLiteral as UserRoleAssignmentSourceTypeLiteral,
@@ -1897,63 +1710,33 @@ from .models import (
 from .models import VaultDataDeleted as VaultDataDeleted
 from .models import VaultDataDeletedData as VaultDataDeletedData
 from .models import VaultDataDeletedDataActorSource as VaultDataDeletedDataActorSource
-from .models import (
-    VaultDataDeletedDataActorSourceLiteral as VaultDataDeletedDataActorSourceLiteral,
-)
 from .models import VaultDataRead as VaultDataRead
 from .models import VaultDataReadData as VaultDataReadData
 from .models import VaultDataReadDataActorSource as VaultDataReadDataActorSource
-from .models import (
-    VaultDataReadDataActorSourceLiteral as VaultDataReadDataActorSourceLiteral,
-)
 from .models import VaultDataUpdated as VaultDataUpdated
 from .models import VaultDataUpdatedData as VaultDataUpdatedData
 from .models import VaultDataUpdatedDataActorSource as VaultDataUpdatedDataActorSource
-from .models import (
-    VaultDataUpdatedDataActorSourceLiteral as VaultDataUpdatedDataActorSourceLiteral,
-)
 from .models import VaultDekDecrypted as VaultDekDecrypted
 from .models import VaultDekDecryptedData as VaultDekDecryptedData
 from .models import VaultDekDecryptedDataActorSource as VaultDekDecryptedDataActorSource
-from .models import (
-    VaultDekDecryptedDataActorSourceLiteral as VaultDekDecryptedDataActorSourceLiteral,
-)
 from .models import VaultDekRead as VaultDekRead
 from .models import VaultDekReadData as VaultDekReadData
 from .models import VaultDekReadDataActorSource as VaultDekReadDataActorSource
-from .models import (
-    VaultDekReadDataActorSourceLiteral as VaultDekReadDataActorSourceLiteral,
-)
 from .models import VaultDekRekeyed as VaultDekRekeyed
 from .models import VaultDekRekeyedData as VaultDekRekeyedData
 from .models import VaultDekRekeyedDataActorSource as VaultDekRekeyedDataActorSource
-from .models import (
-    VaultDekRekeyedDataActorSourceLiteral as VaultDekRekeyedDataActorSourceLiteral,
-)
 from .models import VaultKekCreated as VaultKekCreated
 from .models import VaultKekCreatedData as VaultKekCreatedData
 from .models import VaultKekCreatedDataActorSource as VaultKekCreatedDataActorSource
-from .models import (
-    VaultKekCreatedDataActorSourceLiteral as VaultKekCreatedDataActorSourceLiteral,
-)
 from .models import VaultKekDeleted as VaultKekDeleted
 from .models import VaultKekDeletedData as VaultKekDeletedData
 from .models import VaultKekDeletedDataActorSource as VaultKekDeletedDataActorSource
-from .models import (
-    VaultKekDeletedDataActorSourceLiteral as VaultKekDeletedDataActorSourceLiteral,
-)
 from .models import VaultMetadataRead as VaultMetadataRead
 from .models import VaultMetadataReadData as VaultMetadataReadData
 from .models import VaultMetadataReadDataActorSource as VaultMetadataReadDataActorSource
-from .models import (
-    VaultMetadataReadDataActorSourceLiteral as VaultMetadataReadDataActorSourceLiteral,
-)
 from .models import VaultNamesListed as VaultNamesListed
 from .models import VaultNamesListedData as VaultNamesListedData
 from .models import VaultNamesListedDataActorSource as VaultNamesListedDataActorSource
-from .models import (
-    VaultNamesListedDataActorSourceLiteral as VaultNamesListedDataActorSourceLiteral,
-)
 from .models import VerificationIdRequiredErrorBody as VerificationIdRequiredErrorBody
 from .models import WaitlistEntryState as WaitlistEntryState
 from .models import WaitlistEntryStateLiteral as WaitlistEntryStateLiteral
@@ -1962,8 +1745,6 @@ from .models import WaitlistUserApproved as WaitlistUserApproved
 from .models import WaitlistUserCreated as WaitlistUserCreated
 from .models import WaitlistUserDenied as WaitlistUserDenied
 from .models import WaitlistUserState as WaitlistUserState
-from .models import WaitlistUserStateLiteral as WaitlistUserStateLiteral
 from .models import WebhookEndpointStatus as WebhookEndpointStatus
-from .models import WebhookEndpointStatusLiteral as WebhookEndpointStatusLiteral
 from .models import WidgetSessionTokenScopes as WidgetSessionTokenScopes
 from .models import WidgetSessionTokenScopesLiteral as WidgetSessionTokenScopesLiteral

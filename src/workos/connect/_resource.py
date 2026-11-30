@@ -40,6 +40,7 @@ class Connect:
         external_auth_id: str,
         user: UserObject,
         user_consent_options: list[UserConsentOption] | None = None,
+        organization_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> ExternalAuthCompleteResponse:
         """Complete external authentication
@@ -56,6 +57,7 @@ class Connect:
             external_auth_id: Identifier provided when AuthKit redirected to your login page.
             user: The user to create or update in AuthKit.
             user_consent_options: Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
+            organization_id: The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:
@@ -79,6 +81,7 @@ class Connect:
                 ]
                 if user_consent_options is not None
                 else None,
+                "organization_id": organization_id,
             }.items()
             if v is not None
         }
@@ -483,6 +486,7 @@ class AsyncConnect:
         external_auth_id: str,
         user: UserObject,
         user_consent_options: list[UserConsentOption] | None = None,
+        organization_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> ExternalAuthCompleteResponse:
         """Complete external authentication
@@ -499,6 +503,7 @@ class AsyncConnect:
             external_auth_id: Identifier provided when AuthKit redirected to your login page.
             user: The user to create or update in AuthKit.
             user_consent_options: Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
+            organization_id: The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:
@@ -522,6 +527,7 @@ class AsyncConnect:
                 ]
                 if user_consent_options is not None
                 else None,
+                "organization_id": organization_id,
             }.items()
             if v is not None
         }

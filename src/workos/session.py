@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import platform
 from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
@@ -16,14 +17,21 @@ from typing import (
     List,
     Optional,
     Sequence,
+    Tuple,
     Union,
     cast,
 )
 
 import jwt
 from cryptography.fernet import Fernet
-from jwt import PyJWKClient
+from cryptography.hazmat.primitives.asymmetric.ec import (
+    SECP256R1,
+    EllipticCurvePublicKey,
+)
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
+from jwt import PyJWK, PyJWKClient
 
+from ._base_client import VERSION as _SDK_VERSION
 from ._errors import (
     AuthenticationError,
     AuthenticationMethodNotAllowedError,
@@ -177,9 +185,104 @@ class RefreshWithSessionCookieErrorResponse:
 # ---------------------------------------------------------------------------
 
 
+# The signature algorithms that the SDK accepts for access tokens. The list is
+# fixed. The token header, the JWKS and the caller cannot add an algorithm.
+# Do not add a symmetric algorithm (HS256, HS384, HS512) or "none".
+_ACCESS_TOKEN_ALGORITHMS: Tuple[str, ...] = ("RS256", "ES256")
+
+
 @lru_cache(maxsize=None)
 def _get_jwks_client(jwks_url: str) -> PyJWKClient:
-    return PyJWKClient(jwks_url)
+    # PyJWKClient reads the JWKS as JSON and finds a key by its ``kid``. It
+    # ignores most keys that it cannot use: another key type, another curve,
+    # a key with a key parameter that is incorrect or absent. For an unknown
+    # ``kid`` it gets the JWKS again, one time at most in each cooldown period
+    # (30 seconds, the PyJWT default).
+    #
+    # PyJWKClient does not ignore these keys: a key with ``"alg": "none"``, a
+    # key whose ``alg`` is an array or an object, and an ``oct`` key without
+    # ``k``. It raises an error for a JWKS that has such a key.
+    # ``_get_signing_key`` then refuses each token.
+    user_agent = f"WorkOS Python/{platform.python_version()} Python SDK/{_SDK_VERSION}"
+    return PyJWKClient(jwks_url, headers={"User-Agent": user_agent})
+
+
+def _key_agrees_with_algorithm(signing_key: PyJWK, algorithm: str) -> bool:
+    """Whether a JWKS key is a key for the signature algorithm of a token.
+
+    RS256 uses an RSA public key only. ES256 uses an EC public key on the
+    P-256 curve only. If the key has an ``alg`` member, that member must be
+    equal to ``algorithm``. If the key has a ``use`` member, that member must
+    be ``sig``.
+    """
+    key = signing_key.key
+    if algorithm == "RS256":
+        key_agrees = signing_key.key_type == "RSA" and isinstance(key, RSAPublicKey)
+    elif algorithm == "ES256":
+        key_agrees = (
+            signing_key.key_type == "EC"
+            and isinstance(key, EllipticCurvePublicKey)
+            and isinstance(key.curve, SECP256R1)
+        )
+    else:
+        key_agrees = False
+    return (
+        key_agrees
+        # PyJWK gets this name from the ``alg`` member of the key. If the key
+        # has no ``alg`` member, PyJWK gets the name from the key type.
+        and signing_key.algorithm_name == algorithm
+        and signing_key.public_key_use in (None, "sig")
+    )
+
+
+def _get_signing_key(jwks: PyJWKClient, token: str) -> PyJWK:
+    """Find the JWKS key that verifies the signature of an access token.
+
+    The SDK makes these checks before it gives the key to PyJWT, because not
+    all PyJWT versions make them.
+
+    Raises:
+        jwt.exceptions.InvalidTokenError: The algorithm of the token is not
+            RS256 or ES256, the token has a ``crit`` header, no usable JWKS
+            key has the ``kid`` of the token, PyJWT cannot read the JWKS, or
+            the key is not a key for the algorithm of the token.
+        jwt.exceptions.PyJWKClientConnectionError: The JWKS request failed.
+        OSError: The connection stopped in the body of the JWKS response.
+    """
+    header = jwt.get_unverified_header(token)
+    algorithm = header.get("alg")
+    if not isinstance(algorithm, str) or algorithm not in _ACCESS_TOKEN_ALGORITHMS:
+        raise jwt.exceptions.InvalidAlgorithmError(
+            "The algorithm of the token is not RS256 or ES256"
+        )
+    if "crit" in header:
+        # RFC 7515, section 4.1.11: the SDK must understand each extension
+        # that the "crit" header names. The SDK understands no extension.
+        raise jwt.exceptions.InvalidTokenError(
+            'The token has a "crit" header, which the SDK does not accept'
+        )
+
+    try:
+        signing_key = jwks.get_signing_key_from_jwt(token)
+    except (jwt.exceptions.PyJWKClientConnectionError, OSError):
+        # The JWKS request failed. This is not a defect of the token, thus
+        # the callers keep their usual result for this error. PyJWT raises
+        # OSError when the connection stops in the body of the response.
+        raise
+    except Exception as error:
+        # PyJWT found no key for the token, or it could not read the JWKS.
+        # The error can have a type that PyJWT does not document. For
+        # example, PyJWT raises NotImplementedError for a JWKS key with
+        # ``"alg": "none"`` and KeyError for an ``oct`` key without ``k``.
+        raise jwt.exceptions.InvalidTokenError(
+            "The JWKS has no usable key for the key ID of the token"
+        ) from error
+
+    if not _key_agrees_with_algorithm(signing_key, algorithm):
+        raise jwt.exceptions.InvalidAlgorithmError(
+            "The algorithm of the token does not agree with its JWKS key"
+        )
+    return signing_key
 
 
 def seal_data(data: Dict[str, Any], key: str) -> str:
@@ -247,9 +350,13 @@ def _is_user_access_token(claims: Dict[str, Any]) -> bool:
 
 
 class Session:
-    """Server-side session management using sealed cookies and JWT validation."""
+    """Server-side session management using sealed cookies and JWT validation.
 
-    _JWK_ALGORITHMS: List[str] = ["RS256"]
+    The access token must have an RS256 or ES256 signature. The key for the
+    signature comes from the JWKS of the environment.
+    """
+
+    _JWK_ALGORITHMS: List[str] = list(_ACCESS_TOKEN_ALGORITHMS)
 
     def __init__(
         self,
@@ -274,7 +381,12 @@ class Session:
         AuthenticateWithSessionCookieSuccessResponse,
         AuthenticateWithSessionCookieErrorResponse,
     ]:
-        """Validate the sealed session cookie and return the session claims."""
+        """Validate the sealed session cookie and return the session claims.
+
+        Raises:
+            jwt.exceptions.PyJWKClientConnectionError: The JWKS request failed.
+            OSError: The connection stopped in the body of the JWKS response.
+        """
         if not self.session_data:
             return AuthenticateWithSessionCookieErrorResponse(
                 authenticated=False,
@@ -296,10 +408,10 @@ class Session:
             )
 
         try:
-            signing_key = self.jwks.get_signing_key_from_jwt(session["access_token"])
+            signing_key = _get_signing_key(self.jwks, session["access_token"])
             decoded = jwt.decode(
                 session["access_token"],
-                signing_key.key,
+                signing_key,
                 algorithms=self._JWK_ALGORITHMS,
                 options={"verify_aud": False},
                 leeway=self._client._jwt_leeway,
@@ -384,10 +496,10 @@ class Session:
             impersonator = auth_response.get("impersonator")
 
             try:
-                signing_key = self.jwks.get_signing_key_from_jwt(access_token)
+                signing_key = _get_signing_key(self.jwks, access_token)
                 decoded = jwt.decode(
                     access_token,
-                    signing_key.key,
+                    signing_key,
                     algorithms=self._JWK_ALGORITHMS,
                     options={"verify_aud": False},
                     leeway=self._client._jwt_leeway,
@@ -459,9 +571,13 @@ class Session:
 
 
 class AsyncSession:
-    """Async server-side session management using sealed cookies and JWT validation."""
+    """Async server-side session management using sealed cookies and JWT validation.
 
-    _JWK_ALGORITHMS: List[str] = ["RS256"]
+    The access token must have an RS256 or ES256 signature. The key for the
+    signature comes from the JWKS of the environment.
+    """
+
+    _JWK_ALGORITHMS: List[str] = list(_ACCESS_TOKEN_ALGORITHMS)
 
     def __init__(
         self,
@@ -490,6 +606,10 @@ class AsyncSession:
 
         Note: This method is synchronous because it only performs local
         operations (Fernet decryption and JWT validation using cached JWKS).
+
+        Raises:
+            jwt.exceptions.PyJWKClientConnectionError: The JWKS request failed.
+            OSError: The connection stopped in the body of the JWKS response.
         """
         if not self.session_data:
             return AuthenticateWithSessionCookieErrorResponse(
@@ -512,10 +632,10 @@ class AsyncSession:
             )
 
         try:
-            signing_key = self.jwks.get_signing_key_from_jwt(session["access_token"])
+            signing_key = _get_signing_key(self.jwks, session["access_token"])
             decoded = jwt.decode(
                 session["access_token"],
-                signing_key.key,
+                signing_key,
                 algorithms=self._JWK_ALGORITHMS,
                 options={"verify_aud": False},
                 leeway=self._client._jwt_leeway,
@@ -600,10 +720,10 @@ class AsyncSession:
             impersonator = auth_response.get("impersonator")
 
             try:
-                signing_key = self.jwks.get_signing_key_from_jwt(access_token)
+                signing_key = _get_signing_key(self.jwks, access_token)
                 decoded = jwt.decode(
                     access_token,
-                    signing_key.key,
+                    signing_key,
                     algorithms=self._JWK_ALGORITHMS,
                     options={"verify_aud": False},
                     leeway=self._client._jwt_leeway,

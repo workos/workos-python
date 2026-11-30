@@ -465,6 +465,58 @@ class Agents:
             request_options=request_options,
         )
 
+    def list_registrations(
+        self,
+        *,
+        limit: int | None = None,
+        before: str | None = None,
+        after: str | None = None,
+        order: PaginationOrder | str | None = "desc",
+        user_id: str | None = None,
+        organization_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> SyncPage[AgentRegistration]:
+        """List agent registrations
+
+        List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+
+        Args:
+            limit: Upper limit on the number of objects to return, between `1` and `100`. Defaults to `10`.
+            before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.
+            after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.
+            order: Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `desc`.
+            user_id: Only return registrations whose agent identity is bound to this user.
+            organization_id: Only return registrations belonging to this organization.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            SyncPage[AgentRegistration]
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params = {
+            k: v
+            for k, v in {
+                "limit": limit,
+                "before": before,
+                "after": after,
+                "order": enum_value(order) if order is not None else None,
+                "user_id": user_id,
+                "organization_id": organization_id,
+            }.items()
+            if v is not None
+        }
+        return self._client.request_page(
+            method="get",
+            path=("agents", "registrations"),
+            model=AgentRegistration,
+            params=params,
+            request_options=request_options,
+        )
+
     def get_registration(
         self,
         id: str,
@@ -1174,6 +1226,58 @@ class AsyncAgents:
             path=("agents", "credentials", "validate"),
             body=body,
             model=AgentCredentialValidation,
+            request_options=request_options,
+        )
+
+    async def list_registrations(
+        self,
+        *,
+        limit: int | None = None,
+        before: str | None = None,
+        after: str | None = None,
+        order: PaginationOrder | str | None = "desc",
+        user_id: str | None = None,
+        organization_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> AsyncPage[AgentRegistration]:
+        """List agent registrations
+
+        List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+
+        Args:
+            limit: Upper limit on the number of objects to return, between `1` and `100`. Defaults to `10`.
+            before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.
+            after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.
+            order: Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `desc`.
+            user_id: Only return registrations whose agent identity is bound to this user.
+            organization_id: Only return registrations belonging to this organization.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            AsyncPage[AgentRegistration]
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params = {
+            k: v
+            for k, v in {
+                "limit": limit,
+                "before": before,
+                "after": after,
+                "order": enum_value(order) if order is not None else None,
+                "user_id": user_id,
+                "organization_id": organization_id,
+            }.items()
+            if v is not None
+        }
+        return await self._client.request_page(
+            method="get",
+            path=("agents", "registrations"),
+            model=AgentRegistration,
+            params=params,
             request_options=request_options,
         )
 

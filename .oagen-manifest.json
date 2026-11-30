@@ -579,6 +579,7 @@
     "src/workos/common/models/invalid_metadata_error_body.py",
     "src/workos/common/models/invalid_one_time_code_error_body.py",
     "src/workos/common/models/invalid_organization_id_error_body.py",
+    "src/workos/common/models/invalid_organization_membership_error_body.py",
     "src/workos/common/models/invalid_password_hash_error_body.py",
     "src/workos/common/models/invalid_pending_authentication_token_error_body.py",
     "src/workos/common/models/invalid_profile_oauth_error_body.py",
@@ -762,6 +763,7 @@
     "src/workos/common/models/radar_detection_stale_account_details.py",
     "src/workos/common/models/radar_detection_unrecognized_device_details.py",
     "src/workos/common/models/radar_detection_verdict.py",
+    "src/workos/common/models/radar_email_challenge_error_body.py",
     "src/workos/common/models/radar_list_entry_already_present_response.py",
     "src/workos/common/models/radar_sign_up_challenge_error_body.py",
     "src/workos/common/models/radar_sms_challenge_error_body.py",
@@ -1708,6 +1710,7 @@
     "tests/fixtures/invalid_metadata_error_body.json",
     "tests/fixtures/invalid_one_time_code_error_body.json",
     "tests/fixtures/invalid_organization_id_error_body.json",
+    "tests/fixtures/invalid_organization_membership_error_body.json",
     "tests/fixtures/invalid_password_hash_error_body.json",
     "tests/fixtures/invalid_pending_authentication_token_error_body.json",
     "tests/fixtures/invalid_profile_oauth_error_body.json",
@@ -1746,6 +1749,7 @@
     "tests/fixtures/list_agent_blueprint.json",
     "tests/fixtures/list_agent_instance.json",
     "tests/fixtures/list_agent_instance_session.json",
+    "tests/fixtures/list_agent_registration.json",
     "tests/fixtures/list_audit_log_action.json",
     "tests/fixtures/list_audit_log_schema.json",
     "tests/fixtures/list_authentication_factor.json",
@@ -1922,6 +1926,7 @@
     "tests/fixtures/radar_detection_stale_account_details.json",
     "tests/fixtures/radar_detection_unrecognized_device_details.json",
     "tests/fixtures/radar_email_challenge_code_session_authenticate_request.json",
+    "tests/fixtures/radar_email_challenge_error_body.json",
     "tests/fixtures/radar_list_entry_already_present_response.json",
     "tests/fixtures/radar_sign_up_challenge_error_body.json",
     "tests/fixtures/radar_sms_challenge_code_session_authenticate_request.json",
@@ -3276,6 +3281,14 @@
     "GET /directory_users/{id}": {
       "sdkMethod": "get_user",
       "service": "directory_sync"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "list_registrations",
+      "service": "agents"
+    },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "get_identity",
+      "service": "user_management"
     }
   }
 }

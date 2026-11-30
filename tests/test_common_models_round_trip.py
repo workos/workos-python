@@ -320,6 +320,7 @@ from workos.common.models import (
     InvalidMetadataErrorBody,
     InvalidOneTimeCodeErrorBody,
     InvalidOrganizationIdErrorBody,
+    InvalidOrganizationMembershipErrorBody,
     InvalidPasswordHashErrorBody,
     InvalidPendingAuthenticationTokenErrorBody,
     InvalidProfileOAuthErrorBody,
@@ -446,6 +447,7 @@ from workos.common.models import (
     RadarDetectionRestrictionDetailsUnknown,
     RadarDetectionStaleAccountDetails,
     RadarDetectionUnrecognizedDeviceDetails,
+    RadarEmailChallengeErrorBody,
     RadarSignUpChallengeErrorBody,
     RadarSmsChallengeErrorBody,
     RadarSmsSignInChallengeErrorBody,
@@ -1433,6 +1435,42 @@ class TestModelRoundTrip:
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]
 
+    def test_invalid_organization_id_error_body_round_trip(self):
+        data = load_fixture("invalid_organization_id_error_body.json")
+        instance = InvalidOrganizationIdErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InvalidOrganizationIdErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_invalid_organization_id_error_body_minimal_payload(self):
+        data = {
+            "code": "invalid_organization_id",
+            "message": "Request could not be processed.",
+        }
+        instance = InvalidOrganizationIdErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_invalid_organization_membership_error_body_round_trip(self):
+        data = load_fixture("invalid_organization_membership_error_body.json")
+        instance = InvalidOrganizationMembershipErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InvalidOrganizationMembershipErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_invalid_organization_membership_error_body_minimal_payload(self):
+        data = {
+            "code": "invalid_organization_membership",
+            "message": "Request could not be processed.",
+        }
+        instance = InvalidOrganizationMembershipErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
     def test_email_already_in_use_error_body_round_trip(self):
         data = load_fixture("email_already_in_use_error_body.json")
         instance = EmailAlreadyInUseErrorBody.from_dict(data)
@@ -1978,24 +2016,6 @@ class TestModelRoundTrip:
     def test_invalid_locale_error_body_minimal_payload(self):
         data = {"code": "invalid_locale", "message": "Request could not be processed."}
         instance = InvalidLocaleErrorBody.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized["code"] == data["code"]
-        assert serialized["message"] == data["message"]
-
-    def test_invalid_organization_id_error_body_round_trip(self):
-        data = load_fixture("invalid_organization_id_error_body.json")
-        instance = InvalidOrganizationIdErrorBody.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized == data
-        restored = InvalidOrganizationIdErrorBody.from_dict(serialized)
-        assert restored.to_dict() == serialized
-
-    def test_invalid_organization_id_error_body_minimal_payload(self):
-        data = {
-            "code": "invalid_organization_id",
-            "message": "Request could not be processed.",
-        }
-        instance = InvalidOrganizationIdErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]
@@ -2682,6 +2702,24 @@ class TestModelRoundTrip:
     def test_radar_challenge_error_body_minimal_payload(self):
         data = {"code": "radar_challenge", "message": "Request could not be processed."}
         instance = RadarChallengeErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_radar_email_challenge_error_body_round_trip(self):
+        data = load_fixture("radar_email_challenge_error_body.json")
+        instance = RadarEmailChallengeErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = RadarEmailChallengeErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_radar_email_challenge_error_body_minimal_payload(self):
+        data = {
+            "code": "radar_email_challenge",
+            "message": "Request could not be processed.",
+        }
+        instance = RadarEmailChallengeErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]

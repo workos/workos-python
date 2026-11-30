@@ -89,7 +89,14 @@ async def test_bootstrap_is_ready_without_a_request(
 
 async def test_wait_times_out_without_a_configuration(make_async_runtime: Make) -> None:
     with pytest.raises(TimeoutError):
-        await make_async_runtime().wait_until_ready(timeout=0.01)
+        await make_async_runtime().wait_until_ready(timeout=0)
+
+
+async def test_wait_with_zero_timeout_after_close(make_async_runtime: Make) -> None:
+    runtime = make_async_runtime()
+    await runtime.close()
+    with pytest.raises(RuntimeError, match="closed before it became ready"):
+        await runtime.wait_until_ready(timeout=0)
 
 
 async def test_a_wait_timeout_names_the_last_refresh_error(

@@ -110,6 +110,7 @@ class ErrorBodyCode(str, Enum):
     INVALID_ONE_TIME_CODE = "invalid_one_time_code"
     INVALID_ORGANIZATION = "invalid_organization"
     INVALID_ORGANIZATION_ID = "invalid_organization_id"
+    INVALID_ORGANIZATION_MEMBERSHIP = "invalid_organization_membership"
     INVALID_PASSWORD_HASH = "invalid_password_hash"
     INVALID_PENDING_AUTHENTICATION_TOKEN = "invalid_pending_authentication_token"
     INVALID_REFRESH_TOKEN = "invalid_refresh_token"
@@ -175,6 +176,7 @@ class ErrorBodyCode(str, Enum):
     PHONE_NUMBER_REQUIRED = "phone_number_required"
     PRODUCTION_FEATURE_REQUIRES_BILLING = "production_feature_requires_billing"
     RADAR_CHALLENGE = "radar_challenge"
+    RADAR_EMAIL_CHALLENGE = "radar_email_challenge"
     RADAR_SIGN_UP_CHALLENGE = "radar_sign_up_challenge"
     RADAR_SMS_CHALLENGE = "radar_sms_challenge"
     RADAR_SMS_SIGN_IN_CHALLENGE = "radar_sms_sign_in_challenge"
@@ -317,6 +319,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "invalid_one_time_code",
     "invalid_organization",
     "invalid_organization_id",
+    "invalid_organization_membership",
     "invalid_password_hash",
     "invalid_pending_authentication_token",
     "invalid_refresh_token",
@@ -372,6 +375,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "phone_number_required",
     "production_feature_requires_billing",
     "radar_challenge",
+    "radar_email_challenge",
     "radar_sign_up_challenge",
     "radar_sms_challenge",
     "radar_sms_sign_in_challenge",

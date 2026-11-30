@@ -1366,6 +1366,39 @@ class UserManagement:
             request_options=request_options,
         )
 
+    def get_identity(
+        self,
+        provider: str,
+        idp_id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> User:
+        """Get a user by identity
+
+        Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+
+        Args:
+            provider: The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+            idp_id: The unique ID of the user in the external identity provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            User
+
+        Raises:
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return self._client.request(
+            method="get",
+            path=("user_management", "users", "identities", str(provider), str(idp_id)),
+            model=User,
+            request_options=request_options,
+        )
+
     def get_user(
         self,
         id: str,
@@ -4148,6 +4181,39 @@ class AsyncUserManagement:
         return await self._client.request(
             method="get",
             path=("user_management", "users", "external_id", str(external_id)),
+            model=User,
+            request_options=request_options,
+        )
+
+    async def get_identity(
+        self,
+        provider: str,
+        idp_id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> User:
+        """Get a user by identity
+
+        Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+
+        Args:
+            provider: The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+            idp_id: The unique ID of the user in the external identity provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            User
+
+        Raises:
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return await self._client.request(
+            method="get",
+            path=("user_management", "users", "identities", str(provider), str(idp_id)),
             model=User,
             request_options=request_options,
         )

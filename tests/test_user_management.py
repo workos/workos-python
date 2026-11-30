@@ -384,6 +384,20 @@ class TestUserManagement:
             "/user_management/users/external_id/test_external_id"
         )
 
+    def test_get_identity(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("user.json"),
+        )
+        result = workos.user_management.get_identity("test_provider", "test_idp_id")
+        assert isinstance(result, User)
+        assert result.object == "user"
+        assert result.id == "user_01E4ZCR3C56J083X43JQXF3JK5"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith(
+            "/user_management/users/identities/test_provider/test_idp_id"
+        )
+
     def test_get_user(self, workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture("user.json"),
@@ -1456,6 +1470,21 @@ class TestAsyncUserManagement:
         assert request.method == "GET"
         assert request.url.path.endswith(
             "/user_management/users/external_id/test_external_id"
+        )
+
+    @pytest.mark.asyncio
+    async def test_get_identity(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("user.json"))
+        result = await async_workos.user_management.get_identity(
+            "test_provider", "test_idp_id"
+        )
+        assert isinstance(result, User)
+        assert result.object == "user"
+        assert result.id == "user_01E4ZCR3C56J083X43JQXF3JK5"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith(
+            "/user_management/users/identities/test_provider/test_idp_id"
         )
 
     @pytest.mark.asyncio

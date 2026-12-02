@@ -207,12 +207,8 @@ def _flip_last_bit(signature):
     return signature[:-1] + bytes([signature[-1] ^ 0x01])
 
 
-class _StaticJWKSClient(pyjwt.PyJWKClient):
-    """A ``PyJWKClient`` whose HTTP request gives a fixed result.
-
-    Only the HTTP request is replaced. PyJWT parses the document, selects the
-    key and keeps its cache as it does for a document from the network.
-    """
+class _FixedJWKSResponse(pyjwt.PyJWKClient):
+    """Replaces the HTTP request of a ``PyJWKClient`` with a fixed result."""
 
     def __init__(self, keys=(), document=None, error=None, **options):
         super().__init__("https://api.workos.test/sso/jwks/client_test_123", **options)
@@ -228,6 +224,33 @@ class _StaticJWKSClient(pyjwt.PyJWKClient):
         if self.document is not None:
             return self.document
         return {"keys": list(self.keys)}
+
+
+class _StaticJWKSClient(_FixedJWKSResponse, session_module._JWKSClient):
+    """The JWKS client of the SDK, with a fixed result for its HTTP request.
+
+    Only the HTTP request is replaced. The client reads the document, selects
+    the key and keeps its cache as it does for a document from the network.
+    """
+
+
+class _PlainJWKSClient(_FixedJWKSResponse):
+    """A ``PyJWKClient`` that is not the client of the SDK.
+
+    Code that replaces ``session.jwks`` can give such a client. It reads the
+    document as one unit and selects a key by its kid only.
+    """
+
+
+class _Clock:
+    """Replaces ``time.monotonic`` with a clock that the test moves."""
+
+    def __init__(self, monkeypatch):
+        self.now = 1000.0
+        monkeypatch.setattr(session_module.time, "monotonic", lambda: self.now)
+
+    def advance(self, seconds):
+        self.now += seconds
 
 
 class _SigningKeys:
@@ -322,6 +345,12 @@ def _valid_token_cases(keys):
     rsa_jwk, ec_jwk = keys.rsa_jwk, keys.ec_jwk
     future_keys = [keys.okp_jwk, keys.akp_jwk, keys.unknown_kty_jwk]
     rs256, es256 = keys.rs256_token(), keys.es256_token()
+    shared_rsa_jwk, shared_ec_jwk = (
+        {**rsa_jwk, "kid": "shared"},
+        {**ec_jwk, "kid": "shared"},
+    )
+    shared_rs256 = keys.rs256_token(kid="shared")
+    shared_es256 = keys.es256_token(kid="shared")
     return {
         "rs256": ([rsa_jwk], rs256),
         "es256": ([ec_jwk], es256),
@@ -359,6 +388,47 @@ def _valid_token_cases(keys):
             [_without(ec_jwk, "alg", "use")],
             es256,
         ),
+        # PyJWT cannot read these keys. The SDK ignores them and keeps the
+        # other keys of the JWKS.
+        "rs256_with_oct_key_without_k": (
+            [rsa_jwk, ec_jwk, {"kty": "oct", "kid": "oct-1"}],
+            rs256,
+        ),
+        "es256_with_oct_key_without_k": (
+            [{"kty": "oct", "kid": "oct-1", "use": "sig", "alg": "HS256"}, ec_jwk],
+            es256,
+        ),
+        "rs256_with_key_with_alg_none": (
+            [{"kty": "FUTURE", "kid": "future-2", "alg": "none"}, rsa_jwk, ec_jwk],
+            rs256,
+        ),
+        "es256_with_key_with_alg_none": (
+            [rsa_jwk, ec_jwk, {**rsa_jwk, "kid": "rsa-2", "alg": "none"}],
+            es256,
+        ),
+        "rs256_with_key_with_alg_list": (
+            [{**ec_jwk, "kid": "ec-2", "alg": ["ES256"]}, rsa_jwk],
+            rs256,
+        ),
+        "es256_with_key_with_alg_object": (
+            [ec_jwk, {**rsa_jwk, "kid": "rsa-2", "alg": {"name": "RS256"}}],
+            es256,
+        ),
+        # An RSA key and an EC key have the same kid. The SDK selects the
+        # key for the algorithm of the token, in each order of the keys.
+        "rs256_shared_kid_rsa_then_ec": ([shared_rsa_jwk, shared_ec_jwk], shared_rs256),
+        "rs256_shared_kid_ec_then_rsa": ([shared_ec_jwk, shared_rsa_jwk], shared_rs256),
+        "es256_shared_kid_rsa_then_ec": ([shared_rsa_jwk, shared_ec_jwk], shared_es256),
+        "es256_shared_kid_ec_then_rsa": ([shared_ec_jwk, shared_rsa_jwk], shared_es256),
+        # The first key with the kid is not a key for the algorithm.
+        "rs256_shared_kid_ps256_key_first": (
+            [{**shared_rsa_jwk, "alg": "PS256"}, shared_rsa_jwk],
+            shared_rs256,
+        ),
+        "es256_shared_kid_p384_key_first": (
+            [{**keys.p384_jwk, "kid": "shared"}, shared_ec_jwk],
+            shared_es256,
+        ),
     }
 
 
@@ -372,6 +442,11 @@ def _refused_token_cases(keys):
     jwks = [rsa_jwk, ec_jwk]
     rs256, es256 = keys.rs256_token(), keys.es256_token()
     sign_rs256, sign_es256 = keys.sign_rs256, keys.sign_es256
+    shared_rsa_jwk, shared_ec_jwk = (
+        {**rsa_jwk, "kid": "shared"},
+        {**ec_jwk, "kid": "shared"},
+    )
+    shared_p384_jwk = {**keys.p384_jwk, "kid": "shared"}
 
     def sign_p384(data):
         return _ecdsa_signature(keys.p384_private, data)
@@ -552,25 +627,15 @@ def _refused_token_cases(keys):
         "es256_key_with_alg_list": ([rsa_jwk, {**ec_jwk, "alg": ["ES256"]}], es256),
         "es256_only_key_without_point": ([_without(ec_jwk, "x", "y")], es256),
         "rs256_empty_jwks": ([], rs256),
-        # PyJWT does not ignore these JWKS members. It raises an error for
-        # the JWKS, thus the SDK gets no key, also for a token whose key is
-        # correct. If a later PyJWT version ignores these members, the tokens
-        # verify. Then move these cases to ``_valid_token_cases``.
-        "rs256_with_oct_key_without_k": (
-            [*jwks, {"kty": "oct", "kid": "oct-1"}],
-            rs256,
+        # Two keys have the kid of the token. No key is a key for the
+        # algorithm of the token.
+        "rs256_shared_kid_without_rsa_key": (
+            [shared_ec_jwk, shared_p384_jwk],
+            keys.rs256_token(kid="shared"),
         ),
-        "es256_with_oct_key_without_k": (
-            [{"kty": "oct", "kid": "oct-1", "use": "sig", "alg": "HS256"}, *jwks],
-            es256,
-        ),
-        "rs256_with_key_with_alg_none": (
-            [{"kty": "FUTURE", "kid": "future-2", "alg": "none"}, *jwks],
-            rs256,
-        ),
-        "es256_with_key_with_alg_none": (
-            [*jwks, {**rsa_jwk, "kid": "rsa-2", "alg": "none"}],
-            es256,
+        "es256_shared_kid_without_p256_key": (
+            [shared_rsa_jwk, shared_p384_jwk],
+            keys.es256_token(kid="shared"),
         ),
     }
 
@@ -1341,15 +1406,12 @@ _UNUSABLE_JWKS_DOCUMENTS = {
     "keys_not_a_list": {"document": {"keys": "rsa-1"}},
     "not_an_object": {"document": ["rsa-1"]},
     "only_unusable_keys": {"keys": [_KEYS.akp_jwk, _KEYS.unknown_kty_jwk]},
-    "key_with_alg_none": {
+    "only_unreadable_keys": {
         "keys": [
-            _KEYS.rsa_jwk,
-            _KEYS.ec_jwk,
             {"kty": "FOO", "kid": "foo-1", "alg": "none"},
+            {"kty": "oct", "kid": "sym-1"},
+            {**_KEYS.ec_jwk, "alg": ["ES256"]},
         ]
-    },
-    "oct_key_without_k": {
-        "keys": [_KEYS.rsa_jwk, _KEYS.ec_jwk, {"kty": "oct", "kid": "sym-1"}]
     },
     "not_json": {"error": json.JSONDecodeError("Expecting value", "<html>", 0)},
     "too_many_levels": {
@@ -1521,7 +1583,8 @@ class TestSessionSigningKeys:
         )
         assert "session_id=session_01" in session.get_logout_url()
 
-    def test_session_unknown_kid_gets_jwks_again_one_time_at_most(self):
+    def test_session_unknown_kid_does_not_get_jwks_again_in_cooldown(self):
+        # The first request for the JWKS starts the cooldown.
         jwks = _StaticJWKSClient([_KEYS.rsa_jwk, _KEYS.ec_jwk])
         session = self._session(jwks, _KEYS.es256_token(kid="ec-unknown"))
         for _ in range(3):
@@ -1530,7 +1593,93 @@ class TestSessionSigningKeys:
             assert (
                 result.reason == AuthenticateWithSessionCookieFailureReason.INVALID_JWT
             )
-        assert jwks.fetch_count <= 2
+        assert jwks.fetch_count == 1
+
+    def test_session_unknown_kid_gets_jwks_again_after_cooldown(self, monkeypatch):
+        clock = _Clock(monkeypatch)
+        jwks = _StaticJWKSClient([_KEYS.rsa_jwk], cooldown_duration=30)
+        session = self._session(jwks, _KEYS.es256_token())
+        assert not session.authenticate().authenticated
+        assert jwks.fetch_count == 1
+
+        jwks.keys.append(_KEYS.ec_jwk)
+        clock.advance(29)
+        assert not session.authenticate().authenticated
+        assert jwks.fetch_count == 1
+
+        clock.advance(1)
+        assert session.authenticate().authenticated
+        assert jwks.fetch_count == 2
+
+    def test_session_jwks_client_keeps_keys_for_lifespan(self, monkeypatch):
+        clock = _Clock(monkeypatch)
+        jwks = _StaticJWKSClient([_KEYS.rsa_jwk], lifespan=300)
+        session = self._session(jwks, _KEYS.rs256_token())
+        for _ in range(3):
+            assert session.authenticate().authenticated
+        clock.advance(299)
+        assert session.authenticate().authenticated
+        assert jwks.fetch_count == 1
+
+        clock.advance(1)
+        assert session.authenticate().authenticated
+        assert jwks.fetch_count == 2
+
+    def test_session_jwks_client_ignores_keys_that_pyjwt_cannot_read(self):
+        jwks = _StaticJWKSClient(
+            [
+                {"kty": "FOO", "kid": "foo-1", "alg": "none"},
+                {"kty": "oct", "kid": "sym-1"},
+                {**_KEYS.ec_jwk, "kid": "ec-2", "alg": ["ES256"]},
+                "not-a-key",
+                _KEYS.rsa_jwk,
+                _KEYS.ec_jwk,
+            ]
+        )
+        assert [key.key_id for key in jwks.get_jwk_set()] == ["rsa-1", "ec-1"]
+        assert jwks.fetch_count == 1
+
+    def test_session_jwks_client_selects_key_by_kid_and_algorithm(self):
+        jwks = _StaticJWKSClient(
+            [{**_KEYS.ec_jwk, "kid": "shared"}, {**_KEYS.rsa_jwk, "kid": "shared"}]
+        )
+        rsa_key = jwks.get_signing_key_from_jwt(_KEYS.rs256_token(kid="shared"))
+        ec_key = jwks.get_signing_key_from_jwt(_KEYS.es256_token(kid="shared"))
+        assert (rsa_key.key_id, rsa_key.key_type) == ("shared", "RSA")
+        assert (ec_key.key_id, ec_key.key_type) == ("shared", "EC")
+        assert jwks.fetch_count == 1
+
+    @pytest.mark.parametrize(
+        "case", ["rs256", "es256", "rs256_ec_then_rsa", "es256_rsa_then_ec"]
+    )
+    def test_session_accepts_token_from_replacement_jwks_client(self, case):
+        # Code that replaces ``session.jwks`` can give any ``PyJWKClient``.
+        jwks_keys, token = _VALID_TOKENS[case]
+        result = self._session(_PlainJWKSClient(jwks_keys), token).authenticate()
+        assert isinstance(result, AuthenticateWithSessionCookieSuccessResponse)
+        assert result.session_id == "session_01"
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "rs256_key_with_alg_ps256",
+            "es256_key_with_alg_rs256",
+            "rs256_key_with_use_enc",
+            "es256_kid_names_p384_key",
+            "es256_kid_names_p384_key_with_alg_es256",
+            "rs256_unknown_kid",
+        ],
+    )
+    def test_session_checks_key_from_replacement_jwks_client(self, monkeypatch, case):
+        # A ``PyJWKClient`` selects a key by its kid only. The SDK makes sure
+        # that the key is a key for the algorithm of the token.
+        decode = MagicMock(side_effect=AssertionError("jwt.decode was called"))
+        monkeypatch.setattr(session_module.jwt, "decode", decode)
+        jwks_keys, token = _REFUSED_TOKENS[case]
+        result = self._session(_PlainJWKSClient(jwks_keys), token).authenticate()
+        assert isinstance(result, AuthenticateWithSessionCookieErrorResponse)
+        assert result.reason == AuthenticateWithSessionCookieFailureReason.INVALID_JWT
+        decode.assert_not_called()
 
     def test_session_authenticate_finds_key_added_to_jwks(self):
         jwks = _StaticJWKSClient([_KEYS.rsa_jwk], cooldown_duration=0)
@@ -1593,6 +1742,7 @@ class TestSessionSigningKeys:
             client=self.workos, session_data="sealed", cookie_password=COOKIE_PASSWORD
         )
         assert isinstance(session.jwks, pyjwt.PyJWKClient)
+        assert isinstance(session.jwks, session_module._JWKSClient)
         assert session.jwks.uri == f"{self.workos.base_url}sso/jwks/client_test_123"
         api_headers = self.workos._build_headers("get", None, None)
         assert session.jwks.headers == {"User-Agent": api_headers["User-Agent"]}

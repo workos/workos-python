@@ -6,7 +6,10 @@
 from __future__ import annotations
 
 import json
+import math
 import platform
+import threading
+import time
 from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
@@ -29,7 +32,7 @@ from cryptography.hazmat.primitives.asymmetric.ec import (
     EllipticCurvePublicKey,
 )
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
-from jwt import PyJWK, PyJWKClient
+from jwt import PyJWK, PyJWKClient, PyJWKSet
 
 from ._base_client import VERSION as _SDK_VERSION
 from ._errors import (
@@ -191,23 +194,7 @@ class RefreshWithSessionCookieErrorResponse:
 _ACCESS_TOKEN_ALGORITHMS: Tuple[str, ...] = ("RS256", "ES256")
 
 
-@lru_cache(maxsize=None)
-def _get_jwks_client(jwks_url: str) -> PyJWKClient:
-    # PyJWKClient reads the JWKS as JSON and finds a key by its ``kid``. It
-    # ignores most keys that it cannot use: another key type, another curve,
-    # a key with a key parameter that is incorrect or absent. For an unknown
-    # ``kid`` it gets the JWKS again, one time at most in each cooldown period
-    # (30 seconds, the PyJWT default).
-    #
-    # PyJWKClient does not ignore these keys: a key with ``"alg": "none"``, a
-    # key whose ``alg`` is an array or an object, and an ``oct`` key without
-    # ``k``. It raises an error for a JWKS that has such a key.
-    # ``_get_signing_key`` then refuses each token.
-    user_agent = f"WorkOS Python/{platform.python_version()} Python SDK/{_SDK_VERSION}"
-    return PyJWKClient(jwks_url, headers={"User-Agent": user_agent})
-
-
-def _key_agrees_with_algorithm(signing_key: PyJWK, algorithm: str) -> bool:
+def _key_agrees_with_algorithm(signing_key: PyJWK, algorithm: Optional[str]) -> bool:
     """Whether a JWKS key is a key for the signature algorithm of a token.
 
     RS256 uses an RSA public key only. ES256 uses an EC public key on the
@@ -235,6 +222,128 @@ def _key_agrees_with_algorithm(signing_key: PyJWK, algorithm: str) -> bool:
     )
 
 
+def _match_key(
+    signing_keys: Sequence[PyJWK], kid: Optional[str], algorithm: Optional[str]
+) -> Optional[PyJWK]:
+    """The first key that has ``kid`` and is a key for ``algorithm``."""
+    for signing_key in signing_keys:
+        if signing_key.key_id == kid and _key_agrees_with_algorithm(
+            signing_key, algorithm
+        ):
+            return signing_key
+    return None
+
+
+def _read_jwk_set(document: Any) -> PyJWKSet:
+    """Read a JWKS document one key at a time.
+
+    ``PyJWKSet`` reads the document as one unit. A key that PyJWT cannot
+    read, for example a key with ``"alg": "none"``, makes the whole document
+    unusable. This function ignores such a key and keeps the other keys.
+
+    Raises:
+        jwt.exceptions.PyJWKSetError: The document is not a JWKS, or PyJWT
+            can read none of its keys.
+    """
+    if not isinstance(document, dict):
+        raise jwt.exceptions.PyJWKSetError("The JWKS document is not a JSON object")
+    members = cast(Dict[str, Any], document).get("keys")
+    if not isinstance(members, list):
+        raise jwt.exceptions.PyJWKSetError("The JWKS document has no keys array")
+
+    readable: List[Dict[str, Any]] = []
+    for member in cast(List[Any], members):
+        if not isinstance(member, dict):
+            continue
+        jwk = cast(Dict[str, Any], member)
+        try:
+            PyJWK(jwk)
+        except Exception:
+            # PyJWT cannot read the key. The error can have a type that
+            # PyJWT does not document. For example, PyJWT raises
+            # NotImplementedError for a key with ``"alg": "none"`` and
+            # KeyError for an ``oct`` key without ``k``.
+            continue
+        readable.append(jwk)
+    if not readable:
+        raise jwt.exceptions.PyJWKSetError("PyJWT can read no key of the JWKS")
+    return PyJWKSet(readable)
+
+
+class _JWKSClient(PyJWKClient):
+    """A ``PyJWKClient`` that reads the JWKS one key at a time and selects
+    a key by its ``kid`` and the algorithm of the token.
+
+    ``PyJWKClient`` reads the JWKS as one document. A key that PyJWT cannot
+    read makes the whole document unusable, and no token verifies. It also
+    selects a key by its ``kid`` only. When an RSA key and an EC key have
+    the same ``kid``, only the first key in the JWKS verifies tokens.
+
+    The client keeps the keys for ``lifespan`` seconds. For a token whose
+    key is not in the JWKS, it gets the JWKS again, one time at most in
+    each ``cooldown_duration`` seconds.
+    """
+
+    def __init__(self, uri: str, lifespan: float = 300, **options: Any) -> None:
+        # The JWKS cache of PyJWKClient reads the document as one unit, thus
+        # the client keeps the keys that it read in a cache of its own.
+        super().__init__(uri, cache_jwk_set=False, **options)
+        self._lifespan = lifespan
+        self._jwk_set: Optional[PyJWKSet] = None
+        self._fetched_at: Optional[float] = None
+        self._lock = threading.RLock()
+
+    def get_jwk_set(self, refresh: bool = False) -> PyJWKSet:
+        """The keys of the JWKS.
+
+        The client gets the JWKS again if ``refresh`` is true, or if the
+        keys are ``lifespan`` seconds old or older.
+        """
+        with self._lock:
+            if refresh or self._jwk_set is None or self._age() >= self._lifespan:
+                self._jwk_set = _read_jwk_set(self.fetch_data())
+                self._fetched_at = time.monotonic()
+            return self._jwk_set
+
+    def get_signing_key_from_jwt(self, token: Union[str, bytes]) -> PyJWK:
+        """The key that has the ``kid`` of the token and is a key for the
+        algorithm of the token."""
+        header = jwt.get_unverified_header(token)
+        return self.get_signing_key_for_algorithm(header.get("kid"), header.get("alg"))
+
+    def get_signing_key_for_algorithm(
+        self, kid: Optional[str], algorithm: Optional[str]
+    ) -> PyJWK:
+        """The first key that has ``kid`` and is a key for ``algorithm``.
+
+        Raises:
+            jwt.exceptions.PyJWKClientError: The JWKS has no such key, also
+                after the client got the JWKS again.
+        """
+        with self._lock:
+            signing_key = _match_key(self.get_signing_keys(), kid, algorithm)
+            if signing_key is None and self._age() >= self.cooldown_duration:
+                signing_keys = self.get_signing_keys(refresh=True)
+                signing_key = _match_key(signing_keys, kid, algorithm)
+            if signing_key is None:
+                raise jwt.exceptions.PyJWKClientError(
+                    f'Unable to find a signing key that matches: "{kid}"'
+                )
+            return signing_key
+
+    def _age(self) -> float:
+        """Seconds since the client got the JWKS. Infinite before the first time."""
+        if self._fetched_at is None:
+            return math.inf
+        return time.monotonic() - self._fetched_at
+
+
+@lru_cache(maxsize=None)
+def _get_jwks_client(jwks_url: str) -> _JWKSClient:
+    user_agent = f"WorkOS Python/{platform.python_version()} Python SDK/{_SDK_VERSION}"
+    return _JWKSClient(jwks_url, headers={"User-Agent": user_agent})
+
+
 def _get_signing_key(jwks: PyJWKClient, token: str) -> PyJWK:
     """Find the JWKS key that verifies the signature of an access token.
 
@@ -244,8 +353,8 @@ def _get_signing_key(jwks: PyJWKClient, token: str) -> PyJWK:
     Raises:
         jwt.exceptions.InvalidTokenError: The algorithm of the token is not
             RS256 or ES256, the token has a ``crit`` header, no usable JWKS
-            key has the ``kid`` of the token, PyJWT cannot read the JWKS, or
-            the key is not a key for the algorithm of the token.
+            key has the ``kid`` of the token, PyJWT can read no key of the
+            JWKS, or the key is not a key for the algorithm of the token.
         jwt.exceptions.PyJWKClientConnectionError: The JWKS request failed.
         OSError: The connection stopped in the body of the JWKS response.
     """
@@ -270,14 +379,15 @@ def _get_signing_key(jwks: PyJWKClient, token: str) -> PyJWK:
         # OSError when the connection stops in the body of the response.
         raise
     except Exception as error:
-        # PyJWT found no key for the token, or it could not read the JWKS.
-        # The error can have a type that PyJWT does not document. For
-        # example, PyJWT raises NotImplementedError for a JWKS key with
-        # ``"alg": "none"`` and KeyError for an ``oct`` key without ``k``.
+        # The JWKS has no key for the token, or PyJWT can read no key of the
+        # JWKS. A replacement for ``Session.jwks`` can raise an error of a
+        # type that PyJWT does not document.
         raise jwt.exceptions.InvalidTokenError(
             "The JWKS has no usable key for the key ID of the token"
         ) from error
 
+    # ``_JWKSClient`` selects a key for the algorithm of the token. A
+    # replacement for ``Session.jwks`` can select a key by its ``kid`` only.
     if not _key_agrees_with_algorithm(signing_key, algorithm):
         raise jwt.exceptions.InvalidAlgorithmError(
             "The algorithm of the token does not agree with its JWKS key"
@@ -373,7 +483,7 @@ class Session:
         self.cookie_password = cookie_password
 
         jwks_url = f"{client.base_url}sso/jwks/{client.client_id}"
-        self.jwks = _get_jwks_client(jwks_url)
+        self.jwks: PyJWKClient = _get_jwks_client(jwks_url)
 
     def authenticate(
         self,
@@ -594,7 +704,7 @@ class AsyncSession:
         self.cookie_password = cookie_password
 
         jwks_url = f"{client.base_url}sso/jwks/{client.client_id}"
-        self.jwks = _get_jwks_client(jwks_url)
+        self.jwks: PyJWKClient = _get_jwks_client(jwks_url)
 
     def authenticate(
         self,

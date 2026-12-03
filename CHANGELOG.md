@@ -1,5 +1,28 @@
 # Changelog
 
+## [10.10.0](https://github.com/workos/workos-python/compare/v10.9.0...v10.10.0) (2026-12-03)
+
+
+### Features
+
+* **agents:** Add endpoint `GET /agents/registrations` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **agents:** Change agents API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **connect:** Add Connect API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **directory_sync:** Change directory sync API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **organizations:** Add organization API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **sso:** Add SSO API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **user_management:** Add user management API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **webhooks:** Add webhook API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+
+
+### Bug Fixes
+
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **events:** Updated model `EventSchema` ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **feature-flags:** preserve async readiness errors with a zero timeout ([#787](https://github.com/workos/workos-python/issues/787)) ([ff2006e](https://github.com/workos/workos-python/commit/ff2006e4e73ef453868ccc0035fd0200a3dd0b95))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#788](https://github.com/workos/workos-python/issues/788)) ([9452810](https://github.com/workos/workos-python/commit/945281063d9a60c806eda76122a8295255131116))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+
 ## [10.9.0](https://github.com/workos/workos-python/compare/v10.8.0...v10.9.0) (2026-11-13)
 
 ### Features

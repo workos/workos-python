@@ -2,26 +2,124 @@
 
 ## [10.10.0](https://github.com/workos/workos-python/compare/v10.9.0...v10.10.0) (2026-12-03)
 
-
-### Features
-
-* **agents:** Add endpoint `GET /agents/registrations` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
-* **agents:** Change agents API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
-* **connect:** Add Connect API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
-* **directory_sync:** Change directory sync API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
-* **organizations:** Add organization API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
-* **sso:** Add SSO API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
-* **user_management:** Add user management API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
-* **webhooks:** Add webhook API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
-
-
 ### Bug Fixes
 
-* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
-* **events:** Updated model `EventSchema` ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
 * **feature-flags:** preserve async readiness errors with a zero timeout ([#787](https://github.com/workos/workos-python/issues/787)) ([ff2006e](https://github.com/workos/workos-python/commit/ff2006e4e73ef453868ccc0035fd0200a3dd0b95))
 * **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#788](https://github.com/workos/workos-python/issues/788)) ([9452810](https://github.com/workos/workos-python/commit/945281063d9a60c806eda76122a8295255131116))
-* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+
+* [#783](https://github.com/workos/workos-python/pull/783) feat(generated)!: regenerate from spec (5 changes)
+
+  **Features**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Added model `AgentBlueprintScopedPermission`
+    * Added model `AgentBlueprintsCreateRequestPermission`
+    * Added model `AgentBlueprintsUpdateRequestPermission`
+    * Added `scoped_permissions` to `AgentBlueprint`
+    * Changed access for `AgentBlueprint.permissions`
+    * Changed access for `AgentBlueprintsCreateRequest.permissions`
+    * Changed access for `AgentBlueprintsUpdateRequest.permissions`
+    * Added enum `AgentBlueprintScopedPermissionInstanceTypes`
+    * Added enum `AgentBlueprintsCreateRequestPermissionInstanceTypes`
+    * Added enum `AgentBlueprintsUpdateRequestPermissionInstanceTypes`
+  * **[audit_logs](https://workos.com/docs/reference/audit-logs)**:
+    * Made `AuditLogEvent.occurred_at` optional
+  * **[authorization](https://workos.com/docs/reference/fga)**:
+    * Added model `PatchRoleAssignmentEntry`
+    * Added model `PatchRoleAssignments`
+    * Added model `RoleAssignmentUpdateOverlapErrorBody`
+    * Added endpoint `PATCH /authorization/organization_memberships/{organization_membership_id}/role_assignments`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Added model `EntityNotFoundErrorBodyWithIdsList`
+    * Added model `EntityNotFoundErrorBodyWithEntityId`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added model `IssuerTrustsCreateRequest`
+    * Added model `IssuerTrustsUpdateRequest`
+    * Added `invalid_issuer_metadata` to `ErrorBodyCode`
+    * Added `invalid_issuer_url` to `ErrorBodyCode`
+    * Added `issuer_already_trusted` to `ErrorBodyCode`
+    * Added `not_claude_issuer` to `ErrorBodyCode`
+    * Added `organization_already_has_trust` to `ErrorBodyCode`
+    * Added `organization_has_idp_managed_ema` to `ErrorBodyCode`
+    * Added `organization_without_verified_domain` to `ErrorBodyCode`
+    * Added endpoint `POST /organizations/{organization_id}/issuer_trusts`
+    * Added endpoint `PATCH /organizations/{organization_id}/issuer_trusts/{id}`
+    * Added endpoint `DELETE /organizations/{organization_id}/issuer_trusts/{id}`
+    * Added model `IssuerTrustList`
+    * Added model `IssuerTrustListListMetadata`
+    * Added service `OrganizationsIssuerTrusts`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Added model `IssuerTrust`
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Added `radar_sms_challenge` to `ErrorBodyCode`
+    * Added `entities_not_found` to `ErrorBodyCode`
+    * Added `discovery_endpoint_tenant_not_allowed` to `ErrorBodyCode`
+    * Added `cannot_remove_group_sourced_role` to `ErrorBodyCode`
+    * Added `role_assignment_update_overlap` to `ErrorBodyCode`
+  * **[radar](https://workos.com/docs/reference/radar)**:
+    * Added model `RadarDetectionList`
+    * Added model `RadarDetectionAllowedBy`
+    * Added model `RadarDetectionEvidence`
+    * Added model `RadarDetection`
+    * Added model `RadarDetectionLocation`
+    * Added enum `RadarDetectionListType`
+    * Added enum `RadarDetectionListAction`
+    * Added enum `RadarDetectionControl`
+    * Added enum `RadarDetectionVerdict`
+    * Added enum `RadarDetectionChallengeType`
+    * Added enum `RadarDetectionAction`
+    * Added enum `RadarDetectionAuthMethod`
+    * Added endpoint `GET /radar/detections/{id}`
+    * Added model `RadarSmsChallengeErrorBody`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added endpoint `DELETE /user_management/cors_origins/{id}`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added `connection.saml_certificate_replaced` to `CreateWebhookEndpointEvents`
+    * Added `connection.saml_certificate_replaced` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.created` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.deleted` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.updated` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.created` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.deleted` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.updated` to `UpdateWebhookEndpointEvents`
+    * Added endpoint `GET /webhook_endpoints/{id}`
+    * Added `application.token_exchange_failed` to `CreateWebhookEndpointEvents`
+    * Added `application.token_exchange_succeeded` to `CreateWebhookEndpointEvents`
+    * Added `application.token_exchange_failed` to `UpdateWebhookEndpointEvents`
+    * Added `application.token_exchange_succeeded` to `UpdateWebhookEndpointEvents`
+
+  **Fixes**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Changed the type of `AgentBlueprintsCreateRequest.permissions`
+    * Changed the type of `AgentBlueprintsUpdateRequest.permissions`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Updated model `EventSchema`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Changed errors for endpoint `POST /user_management/organization_memberships`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Changed errors for endpoint `POST /user_management/authenticate`
+    * Changed errors for endpoint `POST /user_management/users`
+
+* [#786](https://github.com/workos/workos-python/pull/786) feat(generated): regenerate from spec (6 changes)
+
+  **Features**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Added endpoint `GET /agents/registrations`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Added model `InvalidOrganizationMembershipErrorBody`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added `organization_id` to `UserManagementLoginRequest`
+    * Added endpoint `GET /user_management/users/identities/{provider}/{idp_id}`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added `invalid_organization_membership` to `ErrorBodyCode`
+    * Added `radar_email_challenge` to `ErrorBodyCode`
+  * **[radar](https://workos.com/docs/reference/radar)**:
+    * Added model `RadarEmailChallengeErrorBody`
+
+  **Fixes**
+  * **[connect](https://workos.com/docs/reference/workos-connect/standalone)**:
+    * Changed errors for endpoint `POST /authkit/oauth2/complete`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Changed errors for endpoint `POST /user_management/authenticate`
 
 ## [10.9.0](https://github.com/workos/workos-python/compare/v10.8.0...v10.9.0) (2026-11-13)
 

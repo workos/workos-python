@@ -1,13 +1,9 @@
 name: Block Generated File Edits
 
 on:
-  pull_request_target:
-    # No "reopened": a maintainer reopening to override the bot should not be
-    # immediately re-closed. A follow-up push (synchronize) re-checks.
+  pull_request:
     types: [opened, synchronize]
 
 jobs:
   block-generated-edits:
-    uses: workos/actions/.github/workflows/block-generated-edits.yml@5c7450a04f5a182b346eae2d833b869e337b12bb # main
-    secrets:
-      SDK_BOT_PRIVATE_KEY: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
+    uses: workos/actions/.github/workflows/block-generated-edits.yml@bb465659a7609d254f29aac38b48070066659b04 # main

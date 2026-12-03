@@ -1400,7 +1400,7 @@ type-check = [
 requires-dist = [
     { name = "cryptography", specifier = "~=50.0" },
     { name = "httpx2", specifier = "~=2.13" },
-    { name = "pyjwt", specifier = "~=2.12" },
+    { name = "pyjwt", specifier = "~=2.15" },
     { name = "typing-extensions", marker = "python_full_version < '3.11'", specifier = "~=4.0" },
 ]
 

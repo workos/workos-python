@@ -454,6 +454,17 @@ def _is_user_access_token(claims: Dict[str, Any]) -> bool:
     )
 
 
+def _has_numeric_exp(claims: Dict[str, Any]) -> bool:
+    """Whether the ``exp`` claim of verified claims is a JSON number.
+
+    PyJWT reads the ``exp`` claim with ``int()``. Thus PyJWT accepts an ``exp``
+    claim that is a string of digits.
+    """
+    exp = claims.get("exp")
+    # A JSON boolean is not a number, but ``bool`` is a subclass of ``int``.
+    return isinstance(exp, (int, float)) and not isinstance(exp, bool)
+
+
 # ---------------------------------------------------------------------------
 # Session (sync)
 # ---------------------------------------------------------------------------
@@ -523,7 +534,7 @@ class Session:
                 session["access_token"],
                 signing_key,
                 algorithms=self._JWK_ALGORITHMS,
-                options={"verify_aud": False},
+                options={"verify_aud": False, "require": ["exp"]},
                 leeway=self._client._jwt_leeway,
                 issuer=self._client._jwt_issuer,
             )
@@ -533,7 +544,7 @@ class Session:
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
             )
 
-        if not _is_user_access_token(decoded):
+        if not _is_user_access_token(decoded) or not _has_numeric_exp(decoded):
             return AuthenticateWithSessionCookieErrorResponse(
                 authenticated=False,
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
@@ -611,7 +622,7 @@ class Session:
                     access_token,
                     signing_key,
                     algorithms=self._JWK_ALGORITHMS,
-                    options={"verify_aud": False},
+                    options={"verify_aud": False, "require": ["exp"]},
                     leeway=self._client._jwt_leeway,
                     issuer=self._client._jwt_issuer,
                 )
@@ -625,7 +636,7 @@ class Session:
                 )
 
             session_id = decoded.get("sid")
-            if not session_id:
+            if not session_id or not _has_numeric_exp(decoded):
                 return RefreshWithSessionCookieErrorResponse(
                     authenticated=False,
                     reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
@@ -747,7 +758,7 @@ class AsyncSession:
                 session["access_token"],
                 signing_key,
                 algorithms=self._JWK_ALGORITHMS,
-                options={"verify_aud": False},
+                options={"verify_aud": False, "require": ["exp"]},
                 leeway=self._client._jwt_leeway,
                 issuer=self._client._jwt_issuer,
             )
@@ -757,7 +768,7 @@ class AsyncSession:
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
             )
 
-        if not _is_user_access_token(decoded):
+        if not _is_user_access_token(decoded) or not _has_numeric_exp(decoded):
             return AuthenticateWithSessionCookieErrorResponse(
                 authenticated=False,
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
@@ -835,7 +846,7 @@ class AsyncSession:
                     access_token,
                     signing_key,
                     algorithms=self._JWK_ALGORITHMS,
-                    options={"verify_aud": False},
+                    options={"verify_aud": False, "require": ["exp"]},
                     leeway=self._client._jwt_leeway,
                     issuer=self._client._jwt_issuer,
                 )
@@ -849,7 +860,7 @@ class AsyncSession:
                 )
 
             session_id = decoded.get("sid")
-            if not session_id:
+            if not session_id or not _has_numeric_exp(decoded):
                 return RefreshWithSessionCookieErrorResponse(
                     authenticated=False,
                     reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,

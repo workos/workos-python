@@ -852,8 +852,9 @@ class SSO:
         body["grant_type"] = "authorization_code"
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("get_profile_and_token")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         return self._client.request(
             method="post",
             path=("sso", "token"),
@@ -1726,8 +1727,9 @@ class AsyncSSO:
         body["grant_type"] = "authorization_code"
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("get_profile_and_token")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         return await self._client.request(
             method="post",
             path=("sso", "token"),

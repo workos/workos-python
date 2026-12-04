@@ -1664,6 +1664,33 @@ def a_workload_identity_client_has_no_client_secret_to_send(h: Harness) -> None:
 
 
 @scenario
+def the_sign_in_methods_refuse_a_workload_identity_client_before_any_request(
+    h: Harness,
+) -> None:
+    # The generated sign-in methods and the SSO token exchange get the secret
+    # from _client_secret, so the refusal comes before the provider, the token
+    # endpoint, or the API is reached.
+    provider = Provider()
+    client = h.client(h.credentials(provider), client_id=CLIENT_ID)
+
+    error = h.failure(
+        lambda: client.user_management.authenticate_with_password(
+            email="user@example.com", password="password"
+        )
+    )
+    assert isinstance(error, ConfigurationError)
+    assert str(error) == client_secret_error("authenticate_with_password")
+
+    error = h.failure(lambda: client.sso.get_profile_and_token(code="code_123"))
+    assert isinstance(error, ConfigurationError)
+    assert str(error) == client_secret_error("get_profile_and_token")
+
+    assert provider.calls == 0
+    assert h.token.count == 0
+    assert h.api.count == 0
+
+
+@scenario
 def a_workload_identity_client_cannot_refresh_a_session(h: Harness) -> None:
     provider = Provider()
     client = h.client(h.credentials(provider), client_id=CLIENT_ID)

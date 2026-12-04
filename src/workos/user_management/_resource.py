@@ -209,8 +209,9 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_password")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if invitation_token is not None:
             body["invitation_token"] = invitation_token
         if ip_address is not None:
@@ -251,8 +252,9 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_code")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if code_verifier is not None:
             body["code_verifier"] = code_verifier
         if invitation_token is not None:
@@ -291,8 +293,9 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_refresh_token")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if organization_id is not None:
             body["organization_id"] = organization_id
         if ip_address is not None:
@@ -330,8 +333,9 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_magic_auth")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if invitation_token is not None:
             body["invitation_token"] = invitation_token
         if ip_address is not None:
@@ -369,8 +373,11 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_email_verification"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -406,8 +413,9 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_totp")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -441,8 +449,11 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_organization_selection"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -509,8 +520,11 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_radar_email_challenge"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -546,8 +560,11 @@ class UserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_radar_sms_challenge"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if verification_id is not None:
             body["verification_id"] = verification_id
         if phone_number is not None:
@@ -2969,8 +2986,9 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_password")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if invitation_token is not None:
             body["invitation_token"] = invitation_token
         if ip_address is not None:
@@ -3011,8 +3029,9 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_code")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if code_verifier is not None:
             body["code_verifier"] = code_verifier
         if invitation_token is not None:
@@ -3051,8 +3070,9 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_refresh_token")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if organization_id is not None:
             body["organization_id"] = organization_id
         if ip_address is not None:
@@ -3090,8 +3110,9 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_magic_auth")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if invitation_token is not None:
             body["invitation_token"] = invitation_token
         if ip_address is not None:
@@ -3129,8 +3150,11 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_email_verification"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -3166,8 +3190,9 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret("authenticate_with_totp")
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -3201,8 +3226,11 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_organization_selection"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -3269,8 +3297,11 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_radar_email_challenge"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if ip_address is not None:
             body["ip_address"] = ip_address
         if device_id is not None:
@@ -3306,8 +3337,11 @@ class AsyncUserManagement:
         }
         if self._client.client_id is not None:
             body["client_id"] = self._client.client_id
-        if self._client._api_key is not None:
-            body["client_secret"] = self._client._api_key
+        client_secret = self._client._client_secret(
+            "authenticate_with_radar_sms_challenge"
+        )
+        if client_secret is not None:
+            body["client_secret"] = client_secret
         if verification_id is not None:
             body["verification_id"] = verification_id
         if phone_number is not None:

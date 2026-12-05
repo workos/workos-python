@@ -2,5 +2,22 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>workos/renovate-config:public"
+  ],
+  "packageRules": [
+    {
+      "description": "Open a pull request for a new release of these libraries at any time. The monthly schedule does not apply to them. The minimum release age stays, so automerge waits for it. The commit type fix makes a patch release.",
+      "matchPackageNames": [
+        "pyjwt",
+        "cryptography"
+      ],
+      "groupName": "crypto libraries",
+      "groupSlug": "crypto-libraries",
+      "schedule": [
+        "at any time"
+      ],
+      "internalChecksFilter": "none",
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "deps:crypto"
+    }
   ]
 }

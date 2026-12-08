@@ -35,7 +35,7 @@ from workos_workload_identity_aws import AwsStsProviderError, aws_sts
 if TYPE_CHECKING:
     from types_boto3_sts.client import STSClient
 
-AUDIENCE = "https://api.workos.com"
+AUDIENCE = "urn:workos:client:client_123"
 EXPECTED_PARAMS = {"Audience": [AUDIENCE], "SigningAlgorithm": "RS256"}
 STS_HOST = "sts.us-east-1.amazonaws.com"
 
@@ -128,7 +128,7 @@ def test_WIF_AWS_01_calls_get_web_identity_token_on_a_regional_endpoint(
 
     assert provider() == "aws-jwt"
     # The stubber rejects any call whose parameters differ from EXPECTED_PARAMS:
-    # one call, audience https://api.workos.com, signing algorithm RS256.
+    # one call, the audience of the client, signing algorithm RS256.
     sts.stubbers[0].assert_no_pending_responses()
     assert len(sts.clients) == 1
     client = sts.clients[0]

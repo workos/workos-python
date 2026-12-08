@@ -74,7 +74,7 @@ client = WorkOSClient(
         client_id="client_1234",  # the M2M application's client ID
         token_url="https://.../oauth2/token",  # the token exchange endpoint
         environment_id="environment_1234",  # optional, see below
-        identity_token_provider=github_actions("https://api.workos.com"),
+        identity_token_provider=github_actions("urn:workos:client:client_1234"),
     )
 )
 
@@ -89,14 +89,14 @@ The calls that send the API key as the client secret still need a client built w
 |----------|----------------------|-------------|
 | `identity_token_provider` | | A callable that returns the workload's JWT (required) |
 | `client_id` | `WORKOS_CLIENT_ID` | The M2M application's client ID (required) |
-| `token_url` | | The token exchange endpoint (required; set in code only, and there is no default). It must be an `https` URL |
+| `token_url` | | The token exchange endpoint (required; set in code only, and there is no default). It must be an `https` URL with no user name or password |
 | `environment_id` | | The environment ID (optional; set in code only). When set, it is sent as the `x-url-environment-id` header on every API request |
 | `resource` | | The resource to request a token for (defaults to `https://api.workos.com`) |
 | `scope` | | The scope to request (optional; set in code only, and omitted when unset) |
 
 `WORKOS_CLIENT_ID` is the only environment variable the credentials read, and an explicit `client_id` wins over it. Every other argument is set in code.
 
-`token_url` must be an absolute `https` URL, because the exchange request carries the workload's identity token and the response carries the access token. Any other URL, `http://localhost` included, raises `WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built.
+`token_url` must be an absolute `https` URL, because the exchange request carries the workload's identity token and the response carries the access token. Any other URL, `http://localhost` included, raises `WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password is refused too.
 
 `environment_id` is optional. WorkOS binds a workload identity client to exactly one environment, so the header selects nothing, and when no environment ID is set the header is not sent. Setting it is a safety check: if the value names a different environment from the one the client is bound to, the API refuses the request with `403 environment_mismatch`.
 
@@ -110,14 +110,14 @@ pip install "workos[gcp]"             # workos-workload-identity-gcp
 pip install "workos[aws]"             # workos-workload-identity-aws (depends on boto3)
 ```
 
-Every provider takes the audience the identity token is requested for. It must match the audience of the trust rule on your WorkOS application; the conventional value is `https://api.workos.com`.
+Every provider takes the audience the identity token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
 
 **GitHub Actions.** The job needs `permissions: id-token: write`.
 
 ```python
 from workos_workload_identity_github_actions import github_actions
 
-provider = github_actions("https://api.workos.com")
+provider = github_actions("urn:workos:client:client_1234")
 ```
 
 **GCP.** Uses the default service account's identity token from the metadata server (Compute Engine, GKE, Cloud Run, Cloud Functions).
@@ -125,7 +125,7 @@ provider = github_actions("https://api.workos.com")
 ```python
 from workos_workload_identity_gcp import gcp_metadata
 
-provider = gcp_metadata("https://api.workos.com")
+provider = gcp_metadata("urn:workos:client:client_1234")
 ```
 
 **AWS.** Calls STS `GetWebIdentityToken` with the default AWS credential chain. The calling identity needs the `sts:GetWebIdentityToken` permission. `region` is optional when boto3 can resolve one.
@@ -133,7 +133,7 @@ provider = gcp_metadata("https://api.workos.com")
 ```python
 from workos_workload_identity_aws import aws_sts
 
-provider = aws_sts("https://api.workos.com", region="us-east-1")
+provider = aws_sts("urn:workos:client:client_1234", region="us-east-1")
 ```
 
 ### Custom Providers

@@ -23,8 +23,8 @@ The identity token provider is any callable that returns the workload's JWT.
 :func:`token_file` and :func:`token_env` are built in; the GitHub Actions, GCP
 and AWS providers are separate distributions.
 
-The token URL must be an absolute ``https`` URL. Any other URL fails when the
-credentials are built.
+The token URL must be an absolute ``https`` URL with no user name or password.
+Any other URL fails when the credentials are built.
 """
 
 from __future__ import annotations
@@ -114,10 +114,11 @@ _WAIT_TIMEOUT_MESSAGE = "Timed out waiting for the workload identity token excha
 _HINTS: Dict[str, str] = {
     # OAuth error codes from the token endpoint.
     "invalid_grant": (
-        "The identity token was not accepted. Check its issuer, audience and "
-        "subject claims against the trust rule, and that it has not expired. "
-        "A token that was already exchanged is also refused: each exchange "
-        "needs a new identity token."
+        "The identity token was not accepted. Check its issuer and subject "
+        "claims against the trust rule, that its audience is the audience of "
+        "the client, `urn:workos:client:<client_id>`, and that it has not "
+        "expired. A token that was already exchanged is also refused: each "
+        "exchange needs a new identity token."
     ),
     "invalid_target": (
         "The resource is not one the token endpoint accepts. Leave the "
@@ -140,6 +141,13 @@ _HINTS: Dict[str, str] = {
     "invalid_request": (
         "The token request was malformed. Check that the token URL points at "
         "the `/oauth2/token` endpoint."
+    ),
+    # Sent with a 503, so the SDK retries it. This is the hint when every
+    # retry got the same answer.
+    "temporarily_unavailable": (
+        "The token endpoint could not reach a service it depends on. The "
+        "request itself was not at fault, and each retry sent a new identity "
+        "token. Try again later."
     ),
     # Codes the SDK sets for failures that have no OAuth code.
     "exchange_failed": (
@@ -226,12 +234,12 @@ def token_file(path: Union[str, "os.PathLike[str]"]) -> IdentityTokenProvider:
 def token_env(name: str) -> IdentityTokenProvider:
     """Return a provider that reads the identity token from an environment variable.
 
-    The variable is read on every exchange. An unset or empty variable is an
-    error.
+    The variable is read on every exchange, and surrounding whitespace is
+    trimmed. An unset or empty variable is an error.
     """
 
     def provider() -> str:
-        token = os.environ.get(name, "")
+        token = os.environ.get(name, "").strip()
         if not token:
             raise ValueError(f"The environment variable {name} is unset or empty.")
         return token
@@ -274,13 +282,19 @@ def _await_on(
 
 
 def _require_token(value: object) -> str:
+    """The provider's token with surrounding whitespace trimmed. Raises when there is none.
+
+    Trimmed once, here, for every provider. The form carries the trimmed
+    token, and an error is searched for the string the form carried.
+    """
     if not isinstance(value, str):
         raise TypeError(
             f"The identity token provider returned {type(value).__name__}, not a string."
         )
-    if not value:
+    token = value.strip()
+    if not token:
         raise ValueError("The identity token provider returned an empty token.")
-    return value
+    return token
 
 
 # --- exchange -------------------------------------------------------------------
@@ -507,6 +521,10 @@ def _https_url(token_url: str) -> str:
     and the response carries the access token. Nothing relaxes this, for
     localhost or a loopback address either.
 
+    A URL that carries a user name or a password is refused too. The HTTP
+    client would send them as an ``Authorization: Basic`` header, and the
+    exchange carries no ``Authorization`` header.
+
     The URL is parsed by httpx2, which also sends the exchange, so the check
     and the request read it the same way.
     """
@@ -514,10 +532,15 @@ def _https_url(token_url: str) -> str:
         url = httpx2.URL(token_url)
     except (TypeError, httpx2.InvalidURL):
         url = None
+    # The URL itself is left out of both errors: it may hold credentials.
     if url is None or url.scheme != "https" or not url.host:
-        # The URL itself is left out of the error: it may hold credentials.
         raise WorkloadIdentityError(
             "invalid_configuration", "token_url must be an absolute https URL"
+        )
+    if url.userinfo:
+        raise WorkloadIdentityError(
+            "invalid_configuration",
+            "token_url must not contain a user name or password",
         )
     return token_url
 
@@ -547,7 +570,8 @@ class WorkloadIdentityCredentials:
             default. It must be an absolute ``https`` URL. The scheme is not
             case-sensitive. Any other URL is refused, ``http://localhost``
             included, because the request carries the identity token and the
-            response carries the access token.
+            response carries the access token. A URL that carries a user name
+            or a password is refused too.
         environment_id: Optional, and set only here: no environment variable
             is read for it. When set, it is sent as the
             ``x-url-environment-id`` header on every API request; when not
@@ -566,7 +590,8 @@ class WorkloadIdentityCredentials:
         WorkloadIdentityError: With code ``invalid_configuration`` when a
             required setting is missing; for ``client_id``, that is after
             ``WORKOS_CLIENT_ID`` is consulted. The same code is raised when
-            ``token_url`` is not an absolute ``https`` URL.
+            ``token_url`` is not an absolute ``https`` URL or carries a user
+            name or a password.
     """
 
     def __init__(

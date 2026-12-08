@@ -99,8 +99,10 @@ def aws_sts(audience: str, region: Optional[str] = None) -> Callable[[], str]:
     """Return a provider of AWS STS web identity tokens for ``audience``.
 
     The calling identity needs the ``sts:GetWebIdentityToken`` permission, and
-    outbound identity federation must be enabled for the account. The
-    conventional audience is ``https://api.workos.com``.
+    outbound identity federation must be enabled for the account.
+
+    ``audience`` is the audience of the client,
+    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
 
     Raises ``AwsStsProviderError`` here, not on first use, when no region can
     be resolved.

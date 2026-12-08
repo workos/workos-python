@@ -19,7 +19,7 @@ import pytest
 import workos_workload_identity_gcp as gcp
 from workos_workload_identity_gcp import GcpMetadataProviderError, gcp_metadata
 
-AUDIENCE = "https://api.workos.com"
+AUDIENCE = "urn:workos:client:client_123"
 IDENTITY_PATH = "/computeMetadata/v1/instance/service-accounts/default/identity"
 IDENTITY_TOKEN = "SECRET-GCP-IDENTITY-TOKEN"
 INVALID_RESPONSE = "GCP metadata identity response was not valid HTTP."
@@ -187,7 +187,7 @@ def test_WIF_GCP_01_requests_identity_with_audience_and_metadata_header(
     assert request.method == "GET"
     path, _, query = request.path.partition("?")
     assert path == IDENTITY_PATH
-    assert query == "audience=https%3A%2F%2Fapi.workos.com&format=full"
+    assert query == "audience=urn%3Aworkos%3Aclient%3Aclient_123&format=full"
     assert request.headers["metadata-flavor"] == "Google"
 
 

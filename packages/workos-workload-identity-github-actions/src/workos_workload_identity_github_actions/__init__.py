@@ -157,8 +157,10 @@ def _get(url: str, request_token: str) -> Tuple[int, bytes]:
 def github_actions(audience: str) -> Callable[[], str]:
     """Return a provider of GitHub Actions OIDC tokens for ``audience``.
 
-    The job needs ``permissions: id-token: write``. The conventional audience
-    is ``https://api.workos.com``.
+    The job needs ``permissions: id-token: write``.
+
+    ``audience`` is the audience of the client,
+    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
     """
     if not audience:
         raise ValueError("audience is required")

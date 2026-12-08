@@ -104,7 +104,8 @@ def _get(opener: urllib.request.OpenerDirector, url: str) -> Tuple[int, bytes]:
 def gcp_metadata(audience: str) -> Callable[[], str]:
     """Return a provider of GCP metadata-server identity tokens for ``audience``.
 
-    The conventional audience is ``https://api.workos.com``.
+    ``audience`` is the audience of the client,
+    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
     """
     if not audience:
         raise ValueError("audience is required")

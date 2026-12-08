@@ -1281,6 +1281,12 @@ def exhausted_exchange_retries_report_the_last_failure(h: Harness) -> None:
     error = h.failure(h.op_request(h.client(h.credentials())))
     assert isinstance(error, WorkloadIdentityError)
     assert (error.code, error.description) == ("temporarily_unavailable", "busy")
+    # The server's 503 has a hint of its own, not the general one.
+    assert error.hint == (
+        "The token endpoint could not reach a service it depends on. The "
+        "request itself was not at fault, and each retry sent a new identity "
+        "token. Try again later."
+    )
     assert h.token.count == EXCHANGE_ATTEMPTS
     assert len(h.sleeps) == EXCHANGE_ATTEMPTS - 1
 
@@ -1312,12 +1318,32 @@ def exhausted_exchange_retries_report_the_last_failure(h: Harness) -> None:
 
 @scenario
 def empty_or_non_string_assertions_are_provider_failures(h: Harness) -> None:
-    for provider in (Provider(""), lambda: None, lambda: 12345):
+    # A token of only whitespace is empty once it is trimmed.
+    for provider in (Provider(""), Provider(" \n\t"), lambda: None, lambda: 12345):
         credentials = h.credentials(provider)  # type: ignore[arg-type]
         error = h.failure(h.op_resolve(credentials))
         assert isinstance(error, WorkloadIdentityError)
         assert error.code == "provider_failed"
     assert h.token.count == 0
+
+
+@scenario
+def the_identity_token_is_trimmed_before_it_is_sent(h: Harness) -> None:
+    # A provider of the caller's own, such as one that returns the text of an
+    # HTTP response, can leave a line break on the token.
+    provider = Provider("  SECRET-ASSERTION\n")
+    # The token endpoint repeats the token it was sent, trimmed.
+    h.token.script.append(oauth_error("invalid_grant", "not SECRET-ASSERTION"))
+
+    error = h.failure(h.op_resolve(h.credentials(provider)))
+
+    assert h.token.forms()[0]["assertion"] == "SECRET-ASSERTION"
+    assert b"%0A" not in h.token.requests[0].content
+    # The trimmed token is what the error is searched for.
+    assert isinstance(error, WorkloadIdentityError)
+    assert error.description == "not [redacted]"
+    assert secrets_in(error, "SECRET-ASSERTION") == []
+    assert locals_showing(error, "SECRET-ASSERTION") == []
 
 
 @scenario
@@ -1398,7 +1424,9 @@ def an_unreachable_token_endpoint_is_described_by_its_host_and_the_reason(
 def an_unreachable_token_endpoint_shows_only_the_host_and_port_of_its_url(
     h: Harness,
 ) -> None:
-    token_url = "https://url-user:url-password@token.test:8443/url-path?url-query=1"
+    # A user name or a password in the URL never gets this far: the
+    # credentials refuse such a URL when they are built.
+    token_url = "https://token.test:8443/url-path?url-query=1"
     h.token.script.extend(
         httpx2.ConnectError("[Errno 111] Connection refused")
         for _ in range(EXCHANGE_ATTEMPTS)
@@ -1410,7 +1438,7 @@ def an_unreachable_token_endpoint_shows_only_the_host_and_port_of_its_url(
     assert error.description == unreachable(
         "[Errno 111] Connection refused", host="token.test:8443"
     )
-    assert secrets_in(error, "url-user", "url-password", "url-path", "url-query") == []
+    assert secrets_in(error, "url-path", "url-query") == []
 
 
 @scenario
@@ -2447,6 +2475,39 @@ def test_a_token_url_that_is_not_absolute_https_fails_at_construction(
     assert network.token.count == 0
 
 
+@pytest.mark.parametrize(
+    "token_url",
+    [
+        "https://url-user@token.test/oauth2/token",
+        "https://url-user:url-password@token.test/oauth2/token",
+        # An empty user name and a password.
+        "https://:url-password@token.test/oauth2/token",
+        # With a port, and with the scheme in upper case.
+        "https://url-user:url-password@token.test:8443/oauth2/token",
+        "HTTPS://url-user:url-password@token.test/oauth2/token",
+    ],
+)
+def test_a_token_url_that_carries_a_user_name_or_password_fails_at_construction(
+    network: Network, token_url: str
+) -> None:
+    # The HTTP client would send them as an "Authorization: Basic" header on
+    # the exchange, and repr() of the credentials would show them.
+    with pytest.raises(WorkloadIdentityError) as caught:
+        WorkloadIdentityCredentials(
+            identity_token_provider=Provider(),
+            client_id=CLIENT_ID,
+            token_url=token_url,
+        )
+
+    assert caught.value.code == "invalid_configuration"
+    assert caught.value.description == (
+        "token_url must not contain a user name or password"
+    )
+    assert secrets_in(caught.value, "url-user", "url-password") == []
+    assert caught.value.__cause__ is None
+    assert network.token.count == 0
+
+
 def test_the_token_url_scheme_is_not_case_sensitive(network: Network) -> None:
     token_url = "HTTPS://token.test/oauth2/token"
     credentials = WorkloadIdentityCredentials(
@@ -2587,6 +2648,10 @@ def test_token_file_and_token_env_fail_without_a_token(
     monkeypatch.setenv("MY_JWT", "")
     with pytest.raises(ValueError, match="MY_JWT"):
         token_env("MY_JWT")()
+    # Only whitespace is empty too, as it is for a file.
+    monkeypatch.setenv("MY_JWT", " \n")
+    with pytest.raises(ValueError, match="MY_JWT"):
+        token_env("MY_JWT")()
 
 
 def test_token_env_reads_the_variable_on_every_call(
@@ -2597,6 +2662,32 @@ def test_token_env_reads_the_variable_on_every_call(
     assert provider() == "assertion-1"
     monkeypatch.setenv("MY_JWT", "assertion-2")
     assert provider() == "assertion-2"
+
+
+def test_token_env_trims_the_whitespace_around_the_token(
+    network: Network, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A variable set from a file or a command often ends with a line break.
+    # Sent as it is, the token would end with "%0A" and get invalid_grant.
+    monkeypatch.setenv("MY_JWT", "  assertion-1\n")
+    assert token_env("MY_JWT")() == "assertion-1"
+
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=token_env("MY_JWT"),
+        client_id=CLIENT_ID,
+        token_url=TOKEN_URL,
+    )
+    credentials.resolve()
+
+    assert network.token.forms() == [
+        {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": "assertion-1",
+            "client_id": CLIENT_ID,
+            "resource": "https://api.workos.com",
+        }
+    ]
+    assert b"%0A" not in network.token.requests[0].content
 
 
 # --- the static key and the header overlay ---------------------------------------------
@@ -2672,6 +2763,7 @@ def test_snapshot_headers_replace_a_header_of_any_case() -> None:
 def test_every_error_code_has_a_hint() -> None:
     for code in (
         *OAUTH_CODES,
+        "temporarily_unavailable",
         "exchange_failed",
         "invalid_response",
         "provider_failed",
@@ -2683,3 +2775,11 @@ def test_every_error_code_has_a_hint() -> None:
     assert WorkloadIdentityError("some_new_code").hint == (
         "The token endpoint rejected the exchange."
     )
+
+
+def test_the_invalid_grant_hint_names_the_audience_of_the_client() -> None:
+    hint = WorkloadIdentityError("invalid_grant").hint
+
+    assert "`urn:workos:client:<client_id>`" in hint
+    # The audience the server refuses.
+    assert "api.workos.com" not in hint

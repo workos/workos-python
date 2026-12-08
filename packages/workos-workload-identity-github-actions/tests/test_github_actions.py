@@ -23,7 +23,7 @@ from workos_workload_identity_github_actions import (
     github_actions,
 )
 
-AUDIENCE = "https://api.workos.com"
+AUDIENCE = "urn:workos:client:client_123"
 REQUEST_TOKEN = "gha-request-token"
 IDENTITY_TOKEN = "gha-identity-jwt"
 URL_ENV = "ACTIONS_ID_TOKEN_REQUEST_URL"
@@ -218,7 +218,7 @@ def test_WIF_GHA_01_requests_token_with_audience_and_bearer(mock: MockServer) ->
     # The existing query string is kept and the encoded audience is added to it.
     assert query.split("&") == [
         "api-version=2.0",
-        "audience=https%3A%2F%2Fapi.workos.com",
+        "audience=urn%3Aworkos%3Aclient%3Aclient_123",
     ]
     assert request.headers["authorization"] == f"Bearer {REQUEST_TOKEN}"
     assert request.headers["accept"] == "application/json"

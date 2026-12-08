@@ -24,9 +24,9 @@ client = WorkOSClient(
         client_id="client_...",
         token_url="https://.../oauth2/token",
         environment_id="environment_...",
-        identity_token_provider=github_actions("https://api.workos.com"),
+        identity_token_provider=github_actions("urn:workos:client:client_..."),
     )
 )
 ```
 
-`github_actions(audience)` returns a callable that requests a token from `ACTIONS_ID_TOKEN_REQUEST_URL` on every call. The audience must match the audience of the trust rule on your WorkOS application.
+`github_actions(audience)` returns a callable that requests a token from `ACTIONS_ID_TOKEN_REQUEST_URL` on every call. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.

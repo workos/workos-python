@@ -23,9 +23,9 @@ client = WorkOSClient(
     credentials=WorkloadIdentityCredentials(
         client_id="client_...",
         environment_id="environment_...",
-        identity_token_provider=github_actions("urn:workos:client:client_..."),
+        identity_token_provider=github_actions(),
     )
 )
 ```
 
-`github_actions(audience)` returns a callable that requests a token from `ACTIONS_ID_TOKEN_REQUEST_URL` on every call. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+`github_actions()` returns a callable that takes an audience and requests a token for it from `ACTIONS_ID_TOKEN_REQUEST_URL` on every call. `workos.WorkloadIdentityCredentials` calls it with the audience of its client, `urn:workos:client:<client_id>`, so you do not write the audience.

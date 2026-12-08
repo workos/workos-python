@@ -7,6 +7,7 @@ from __future__ import annotations
 import errno
 import http.client
 import http.server
+import inspect
 import os
 import socket
 import threading
@@ -206,9 +207,9 @@ def actions_env(mock: MockServer, monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.usefixtures("actions_env")
 def test_WIF_GHA_01_requests_token_with_audience_and_bearer(mock: MockServer) -> None:
-    provider = github_actions(AUDIENCE)
+    provider = github_actions()
 
-    assert provider() == "gha-jwt"
+    assert provider(AUDIENCE) == "gha-jwt"
 
     assert len(mock.requests) == 1
     request = mock.requests[0]
@@ -230,7 +231,7 @@ def test_WIF_GHA_01_adds_a_query_string_when_the_url_has_none(
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_URL", f"{mock.url}/token")
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
-    assert github_actions("api://workos/prod env")() == "gha-jwt"
+    assert github_actions()("api://workos/prod env") == "gha-jwt"
 
     assert mock.requests[0].path == "/token?audience=api%3A%2F%2Fworkos%2Fprod%20env"
 
@@ -239,10 +240,10 @@ def test_WIF_GHA_01_adds_a_query_string_when_the_url_has_none(
 def test_WIF_GHA_01_reads_the_environment_on_every_call(
     mock: MockServer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    provider = github_actions(AUDIENCE)
-    provider()
+    provider = github_actions()
+    provider(AUDIENCE)
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "rotated-request-token")
-    provider()
+    provider(AUDIENCE)
 
     assert [r.headers["authorization"] for r in mock.requests] == [
         f"Bearer {REQUEST_TOKEN}",
@@ -262,10 +263,10 @@ def test_WIF_GHA_02_missing_env_fails_with_the_permission_hint(
         monkeypatch.delenv(missing)
     else:
         monkeypatch.setenv(missing, "")
-    provider = github_actions(AUDIENCE)
+    provider = github_actions()
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        provider()
+        provider(AUDIENCE)
 
     assert "permissions: id-token: write" in str(excinfo.value)
     assert mock.requests == []
@@ -276,7 +277,7 @@ def test_non_200_fails_naming_the_status(mock: MockServer) -> None:
     mock.status = 404
 
     with pytest.raises(GitHubActionsProviderError, match="404") as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert shown(excinfo.value, REQUEST_TOKEN) == []
 
@@ -289,7 +290,7 @@ def test_missing_or_empty_value_fails(mock: MockServer, body: bytes) -> None:
     mock.body = body
 
     with pytest.raises(GitHubActionsProviderError, match="no token value"):
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
 
 @pytest.mark.usefixtures("actions_env")
@@ -298,7 +299,7 @@ def test_redirect_is_not_followed(mock: MockServer, second_mock: MockServer) -> 
     mock.reply_headers = {"Location": f"{second_mock.url}/elsewhere"}
 
     with pytest.raises(GitHubActionsProviderError, match="302"):
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert len(mock.requests) == 1
     assert second_mock.requests == []
@@ -313,7 +314,7 @@ def test_connection_failure_is_a_provider_error(
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     # The number differs by platform: 111 on Linux, 61 on macOS.
     refused = f"[Errno {errno.ECONNREFUSED}] {os.strerror(errno.ECONNREFUSED)}"
@@ -338,7 +339,7 @@ def test_name_resolution_failure_names_the_reason(
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == unreachable(
         "[Errno -2] Name or service not known", "oidc.actions.invalid"
@@ -360,7 +361,7 @@ def test_timeout_waiting_for_the_response_names_the_reason(
         monkeypatch.setattr(gha, "_TIMEOUT_SECONDS", 0.2)
 
         with pytest.raises(GitHubActionsProviderError) as excinfo:
-            github_actions(AUDIENCE)()
+            github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == unreachable("timed out", host)
 
@@ -387,7 +388,7 @@ def test_connect_failure_always_names_a_reason(
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == unreachable(reason, "oidc.actions.invalid:8080")
 
@@ -406,7 +407,7 @@ def test_unreachable_endpoint_shows_only_the_host_and_port_of_its_url(
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == unreachable(
         f"[Errno {errno.ECONNREFUSED}] Connection refused", "oidc.actions.invalid:8080"
@@ -453,7 +454,7 @@ def test_request_token_outside_visible_ascii_is_refused_before_any_request(
     monkeypatch.setenv(TOKEN_ENV, request_token)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == UNUSABLE_TOKEN
     assert shown(excinfo.value, REQUEST_TOKEN) == []
@@ -488,7 +489,7 @@ def test_url_outside_visible_ascii_is_refused_before_any_request(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     # urllib alone would drop the line breaks, the tab and the space at the
     # start and send the request, and would quote the path with a space in it.
@@ -505,7 +506,7 @@ def test_url_with_a_port_that_is_not_a_number_is_not_a_valid_url(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == INVALID_URL
     assert shown(excinfo.value, REQUEST_TOKEN, "url-port", "url-path") == []
@@ -522,7 +523,7 @@ def test_url_that_cannot_be_split_is_not_a_valid_url(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == INVALID_URL
     assert shown(excinfo.value, REQUEST_TOKEN, "url-path") == []
@@ -571,7 +572,7 @@ def test_response_that_is_not_valid_http_is_not_quoted(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
     try:
         with pytest.raises(GitHubActionsProviderError) as excinfo:
-            github_actions(AUDIENCE)()
+            github_actions()(AUDIENCE)
         # What urllib raises for the same answer. It holds the bytes received.
         with pytest.raises(underneath):
             with urllib.request.urlopen(server.url, timeout=5) as response:
@@ -601,7 +602,7 @@ def test_request_token_stays_out_of_the_error_without_the_character_check(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN + ending)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     assert str(excinfo.value) == UNEXPECTED.format(kind=kind)
     assert shown(excinfo.value, REQUEST_TOKEN) == []
@@ -617,7 +618,7 @@ def test_host_name_that_cannot_be_encoded_is_a_provider_error(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError) as excinfo:
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
     # The class is UnicodeError before Python 3.13 and a subclass of it since.
     assert str(excinfo.value) in (
@@ -637,7 +638,7 @@ def test_json_nested_too_deep_to_parse_has_no_token_value(
     monkeypatch.setenv(TOKEN_ENV, REQUEST_TOKEN)
     try:
         with pytest.raises(GitHubActionsProviderError, match="no token value"):
-            github_actions(AUDIENCE)()
+            github_actions()(AUDIENCE)
     finally:
         server.close()
 
@@ -647,9 +648,39 @@ def test_non_http_url_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", REQUEST_TOKEN)
 
     with pytest.raises(GitHubActionsProviderError, match="http or https"):
-        github_actions(AUDIENCE)()
+        github_actions()(AUDIENCE)
 
 
-def test_audience_is_required() -> None:
-    with pytest.raises(ValueError):
-        github_actions("")
+@pytest.mark.usefixtures("actions_env")
+def test_an_empty_audience_fails_before_a_request(mock: MockServer) -> None:
+    with pytest.raises(ValueError, match="audience is required"):
+        github_actions()("")
+
+    assert mock.requests == []
+
+
+@pytest.mark.usefixtures("actions_env")
+def test_the_provider_takes_the_audience_as_a_keyword(mock: MockServer) -> None:
+    # workos.WorkloadIdentityCredentials looks for a parameter with this name,
+    # and passes the audience of its client as a keyword argument.
+    provider = github_actions()
+    assert "audience" in inspect.signature(provider).parameters
+
+    assert provider(audience=AUDIENCE) == "gha-jwt"
+
+    assert mock.requests[0].path.endswith(
+        "&audience=urn%3Aworkos%3Aclient%3Aclient_123"
+    )
+
+
+@pytest.mark.usefixtures("actions_env")
+def test_each_call_requests_a_token_for_its_own_audience(mock: MockServer) -> None:
+    provider = github_actions()
+
+    provider("urn:workos:client:client_a")
+    provider("urn:workos:client:client_b")
+
+    assert [request.path.rpartition("&")[2] for request in mock.requests] == [
+        "audience=urn%3Aworkos%3Aclient%3Aclient_a",
+        "audience=urn%3Aworkos%3Aclient%3Aclient_b",
+    ]

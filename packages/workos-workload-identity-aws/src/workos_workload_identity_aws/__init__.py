@@ -2,9 +2,11 @@
 
 """AWS identity token provider for WorkOS workload identity federation.
 
-``aws_sts(audience, region)`` returns a callable that asks AWS STS
-(``GetWebIdentityToken``) for a JWT representing the calling AWS identity. Pass
-it to ``workos.WorkloadIdentityCredentials(identity_token_provider=...)``.
+``aws_sts(region)`` returns a callable that asks AWS STS
+(``GetWebIdentityToken``) for a JWT representing the calling AWS identity, for
+an audience. Pass it to
+``workos.WorkloadIdentityCredentials(identity_token_provider=...)``, which
+calls it with the audience of its client, ``urn:workos:client:<client_id>``.
 
 The provider keeps no cache and does no retries; the WorkOS SDK retries the
 call as part of the token exchange. One call is one STS request: the AWS SDK's
@@ -14,7 +16,7 @@ own retries are turned off on the provider's client.
 from __future__ import annotations
 
 import urllib.parse
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Optional, Protocol
 
 import boto3
 import botocore.session
@@ -35,6 +37,12 @@ _GLOBAL_ENDPOINT_HOSTS = ("sts.amazonaws.com",)
 
 class AwsStsProviderError(Exception):
     """AWS STS did not return a web identity token."""
+
+
+class _Provider(Protocol):
+    """What the factory returns: a callable that takes the audience."""
+
+    def __call__(self, audience: str) -> str: ...
 
 
 def _unreachable(exc: BotoCoreError, endpoint_url: str) -> AwsStsProviderError:
@@ -95,24 +103,26 @@ def _create_sts_client(region: Optional[str]) -> "STSClient":
     return client
 
 
-def aws_sts(audience: str, region: Optional[str] = None) -> Callable[[], str]:
-    """Return a provider of AWS STS web identity tokens for ``audience``.
+def aws_sts(region: Optional[str] = None) -> _Provider:
+    """Return a provider of AWS STS web identity tokens.
 
     The calling identity needs the ``sts:GetWebIdentityToken`` permission, and
     outbound identity federation must be enabled for the account.
 
-    ``audience`` is the audience of the client,
-    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
+    The provider takes the audience that the token is requested for.
+    ``workos.WorkloadIdentityCredentials`` calls it with the audience of its
+    client, ``urn:workos:client:<client_id>``, so you do not write the
+    audience.
 
     Raises ``AwsStsProviderError`` here, not on first use, when no region can
     be resolved.
     """
-    if not audience:
-        raise ValueError("audience is required")
     # Built once; the provider reuses it on every call.
     client = _create_sts_client(region)
 
-    def provider() -> str:
+    def provider(audience: str) -> str:
+        if not audience:
+            raise ValueError("audience is required")
         try:
             response = client.get_web_identity_token(
                 Audience=[audience], SigningAlgorithm=_SIGNING_ALGORITHM

@@ -2,9 +2,10 @@
 
 """GCP identity token provider for WorkOS workload identity federation.
 
-``gcp_metadata(audience)`` returns a callable that asks the GCP metadata server
-for the default service account's identity token for that audience. Pass it to
-``workos.WorkloadIdentityCredentials(identity_token_provider=...)``.
+``gcp_metadata()`` returns a callable that asks the GCP metadata server for
+the default service account's identity token for an audience. Pass it to
+``workos.WorkloadIdentityCredentials(identity_token_provider=...)``, which
+calls it with the audience of its client, ``urn:workos:client:<client_id>``.
 
 The provider keeps no cache and does no retries; the WorkOS SDK retries the
 call as part of the token exchange.
@@ -17,7 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from email.message import Message
-from typing import IO, Callable, Tuple
+from typing import IO, Protocol, Tuple
 
 __all__ = ["GcpMetadataProviderError", "gcp_metadata"]
 
@@ -31,6 +32,12 @@ _METADATA_BASE_URL = "http://metadata.google.internal"
 
 class GcpMetadataProviderError(Exception):
     """The GCP metadata server did not return an identity token."""
+
+
+class _Provider(Protocol):
+    """What the factory returns: a callable that takes the audience."""
+
+    def __call__(self, audience: str) -> str: ...
 
 
 def _unreachable(exc: OSError) -> GcpMetadataProviderError:
@@ -101,21 +108,23 @@ def _get(opener: urllib.request.OpenerDirector, url: str) -> Tuple[int, bytes]:
     raise GcpMetadataProviderError(message) from None
 
 
-def gcp_metadata(audience: str) -> Callable[[], str]:
-    """Return a provider of GCP metadata-server identity tokens for ``audience``.
+def gcp_metadata() -> _Provider:
+    """Return a provider of GCP metadata-server identity tokens.
 
-    ``audience`` is the audience of the client,
-    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
+    The provider takes the audience that the token is requested for.
+    ``workos.WorkloadIdentityCredentials`` calls it with the audience of its
+    client, ``urn:workos:client:<client_id>``, so you do not write the
+    audience.
     """
-    if not audience:
-        raise ValueError("audience is required")
-    query = f"audience={urllib.parse.quote(audience, safe='')}&format=full"
     # The metadata server is link-local. The request never goes through a
     # proxy named in the environment, which could not reach it or would answer
     # with its own identity.
     opener = urllib.request.build_opener(_NoRedirect, urllib.request.ProxyHandler({}))
 
-    def provider() -> str:
+    def provider(audience: str) -> str:
+        if not audience:
+            raise ValueError("audience is required")
+        query = f"audience={urllib.parse.quote(audience, safe='')}&format=full"
         status, body = _get(opener, f"{_METADATA_BASE_URL}{_IDENTITY_PATH}?{query}")
         if status != 200:
             raise GcpMetadataProviderError(

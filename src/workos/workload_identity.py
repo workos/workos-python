@@ -20,7 +20,9 @@ Build a :class:`WorkloadIdentityCredentials` and pass it as ``credentials=`` to
 
 The identity token provider is any callable that returns the workload's JWT.
 :func:`token_file` and :func:`token_env` are built in; the GitHub Actions, GCP
-and AWS providers are separate distributions.
+and AWS providers are separate distributions. A provider that has a parameter
+named ``audience`` is called with the audience of the client,
+``urn:workos:client:<client_id>``, so the caller does not write the audience.
 
 The token URL defaults to the WorkOS token endpoint. A token URL that you set
 must be an absolute ``https`` URL with no user name or password. Any other URL
@@ -82,6 +84,9 @@ ENVIRONMENT_ID_HEADER = "x-url-environment-id"
 GRANT_TYPE = "urn:ietf:params:oauth:grant-type:jwt-bearer"
 # The WorkOS token endpoint. One URL serves every environment.
 DEFAULT_TOKEN_URL = "https://signin.workos.com/oauth2/token"
+# The audience of a client is this prefix and its client ID. The token endpoint
+# accepts an identity token for no other audience.
+AUDIENCE_PREFIX = "urn:workos:client:"
 DEFAULT_RESOURCE = "https://api.workos.com"
 # A token is refreshed once less than min(60 seconds, 20% of its lifetime) is left.
 REFRESH_THRESHOLD_SECONDS = 60.0
@@ -203,21 +208,36 @@ class WorkloadIdentityError(WorkOSError):
 # --- providers ------------------------------------------------------------------
 
 
-class IdentityTokenProvider(Protocol):
-    """A callable that returns the workload's JWT.
-
-    Called once per exchange attempt; it may return the same token each time.
-    A plain function may block: it runs on the exchange's own thread, never on
-    an event loop. A coroutine function is awaited on the event loop of the
-    asynchronous client that started the exchange (asynchronous client only).
-    Either way it runs in a copy of the context of the caller that started the
-    exchange, so it reads the context variables that caller set.
-    """
+class _TokenProvider(Protocol):
+    """A provider that needs nothing from the credentials."""
 
     def __call__(self) -> Union[str, Awaitable[str]]: ...
 
 
-def token_file(path: Union[str, "os.PathLike[str]"]) -> IdentityTokenProvider:
+class _AudienceTokenProvider(Protocol):
+    """A provider that asks its platform for a token for an audience."""
+
+    def __call__(self, *, audience: str) -> Union[str, Awaitable[str]]: ...
+
+
+# A callable that returns the workload's JWT.
+#
+# Called once per exchange attempt; it may return the same token each time.
+# A plain function may block: it runs on the exchange's own thread, never on
+# an event loop. A coroutine function is awaited on the event loop of the
+# asynchronous client that started the exchange (asynchronous client only).
+# Either way it runs in a copy of the context of the caller that started the
+# exchange, so it reads the context variables that caller set.
+#
+# A provider that has a parameter named ``audience`` is called with the
+# audience of the client, ``urn:workos:client:<client_id>``, as a keyword
+# argument. The platform providers (GitHub Actions, GCP and AWS) are of this
+# kind: each asks its platform for a token for that audience. Any other
+# provider is called with no argument.
+IdentityTokenProvider = Union[_TokenProvider, _AudienceTokenProvider]
+
+
+def token_file(path: Union[str, "os.PathLike[str]"]) -> Callable[[], str]:
     """Return a provider that reads the identity token from a file.
 
     The file is read on every exchange, so a rotated token is picked up, and
@@ -234,7 +254,7 @@ def token_file(path: Union[str, "os.PathLike[str]"]) -> IdentityTokenProvider:
     return provider
 
 
-def token_env(name: str) -> IdentityTokenProvider:
+def token_env(name: str) -> Callable[[], str]:
     """Return a provider that reads the identity token from an environment variable.
 
     The variable is read on every exchange, and surrounding whitespace is
@@ -257,6 +277,24 @@ class _AsyncProviderInSyncClient(Exception):
 def _is_coroutine_callable(provider: object) -> bool:
     return inspect.iscoroutinefunction(provider) or inspect.iscoroutinefunction(
         getattr(provider, "__call__", None)
+    )
+
+
+def _takes_audience(provider: Callable[..., object]) -> bool:
+    """Whether ``provider`` has a parameter named ``audience`` that takes a keyword.
+
+    Such a provider is called with the audience of the client. A provider with
+    no such parameter, or with a signature that cannot be read, is called with
+    no argument. ``**kwargs`` alone does not count: the provider must name the
+    parameter.
+    """
+    try:
+        parameter = inspect.signature(provider).parameters.get("audience")
+    except (TypeError, ValueError):
+        return False
+    return parameter is not None and parameter.kind in (
+        inspect.Parameter.POSITIONAL_OR_KEYWORD,
+        inspect.Parameter.KEYWORD_ONLY,
     )
 
 
@@ -608,7 +646,9 @@ class WorkloadIdentityCredentials:
     Args:
         identity_token_provider: A callable returning the workload's JWT, such
             as :func:`token_file`, :func:`token_env`, a platform provider, or
-            your own function.
+            your own function. A provider that has a parameter named
+            ``audience`` is called with :attr:`audience` as a keyword
+            argument. The platform providers are of this kind.
         client_id: The M2M application's client ID. Falls back to
             ``WORKOS_CLIENT_ID``.
         token_url: The token exchange endpoint. Defaults to
@@ -678,7 +718,10 @@ class WorkloadIdentityCredentials:
         self._provider = identity_token_provider
         # Only an asynchronous caller can start an exchange with such a provider.
         self._provider_is_async = _is_coroutine_callable(identity_token_provider)
+        self._provider_takes_audience = _takes_audience(identity_token_provider)
         self._client_id = self._required("client_id", client_id, _CLIENT_ID_ENV)
+        # Not a setting: the token endpoint accepts no other audience.
+        self._audience = f"{AUDIENCE_PREFIX}{self._client_id}"
         # A token URL that is not set, or is an empty string, is the default one.
         self._token_url = _https_url(token_url or DEFAULT_TOKEN_URL)
         self._environment_id = environment_id or None
@@ -718,6 +761,15 @@ class WorkloadIdentityCredentials:
     def client_id(self) -> str:
         """The M2M application's client ID."""
         return self._client_id
+
+    @property
+    def audience(self) -> str:
+        """The audience an identity token must have: ``urn:workos:client:<client_id>``.
+
+        WorkOS sets it from the client ID, and the credentials pass it to a
+        provider that has a parameter named ``audience``.
+        """
+        return self._audience
 
     @property
     def token_url(self) -> str:
@@ -977,7 +1029,12 @@ class WorkloadIdentityCredentials:
         awaited on ``loop``, the event loop of the caller that started the
         exchange.
         """
-        result = self._provider()
+        if self._provider_takes_audience:
+            result = cast(_AudienceTokenProvider, self._provider)(
+                audience=self._audience
+            )
+        else:
+            result = cast(_TokenProvider, self._provider)()
         if inspect.isawaitable(result):
             if loop is None:
                 if inspect.iscoroutine(result):

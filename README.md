@@ -73,7 +73,7 @@ client = WorkOSClient(
     credentials=WorkloadIdentityCredentials(
         client_id="client_1234",  # the M2M application's client ID
         environment_id="environment_1234",  # optional, see below
-        identity_token_provider=github_actions("urn:workos:client:client_1234"),
+        identity_token_provider=github_actions(),
     )
 )
 
@@ -126,14 +126,14 @@ pip install "workos[gcp]"             # workos-workload-identity-gcp
 pip install "workos[aws]"             # workos-workload-identity-aws (depends on boto3)
 ```
 
-Every provider takes the audience the identity token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+WorkOS accepts an identity token for one audience only: the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. The credentials call each platform provider with that audience, so you do not write it.
 
 **GitHub Actions.** The job needs `permissions: id-token: write`.
 
 ```python
 from workos_workload_identity_github_actions import github_actions
 
-provider = github_actions("urn:workos:client:client_1234")
+provider = github_actions()
 ```
 
 **GCP.** Uses the default service account's identity token from the metadata server (Compute Engine, GKE, Cloud Run, Cloud Functions).
@@ -141,7 +141,7 @@ provider = github_actions("urn:workos:client:client_1234")
 ```python
 from workos_workload_identity_gcp import gcp_metadata
 
-provider = gcp_metadata("urn:workos:client:client_1234")
+provider = gcp_metadata()
 ```
 
 **AWS.** Calls STS `GetWebIdentityToken` with the default AWS credential chain. The calling identity needs the `sts:GetWebIdentityToken` permission. `region` is optional when boto3 can resolve one.
@@ -149,7 +149,7 @@ provider = gcp_metadata("urn:workos:client:client_1234")
 ```python
 from workos_workload_identity_aws import aws_sts
 
-provider = aws_sts("urn:workos:client:client_1234", region="us-east-1")
+provider = aws_sts(region="us-east-1")
 ```
 
 ### Custom Providers
@@ -173,6 +173,16 @@ def provider() -> str:
 # client_id comes from WORKOS_CLIENT_ID here
 credentials = WorkloadIdentityCredentials(identity_token_provider=provider)
 ```
+
+A provider that has a parameter named `audience` is called with the audience of the client as a keyword argument. Use it when your function asks a platform for the token:
+
+```python
+def provider(audience: str) -> str:
+    # audience is "urn:workos:client:<client_id>"
+    return fetch_identity_token_for(audience)
+```
+
+The same value is `credentials.audience`.
 
 WorkOS accepts an identity token for one exchange only. The SDK exchanges again about every four minutes. If the file or the variable still holds the same token then, that exchange fails with `invalid_grant`. So use `token_file` and `token_env` for a source that something rewrites before each exchange, or for a job shorter than four minutes. The platform providers (GitHub Actions, GCP and AWS) fetch a new token every time.
 

@@ -21,9 +21,9 @@ client = WorkOSClient(
     credentials=WorkloadIdentityCredentials(
         client_id="client_...",
         environment_id="environment_...",
-        identity_token_provider=gcp_metadata("urn:workos:client:client_..."),
+        identity_token_provider=gcp_metadata(),
     )
 )
 ```
 
-`gcp_metadata(audience)` returns a callable that requests an identity token for the default service account from the metadata server on every call. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+`gcp_metadata()` returns a callable that takes an audience and requests an identity token for it from the metadata server on every call. The token is for the default service account. `workos.WorkloadIdentityCredentials` calls it with the audience of its client, `urn:workos:client:<client_id>`, so you do not write the audience.

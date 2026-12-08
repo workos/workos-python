@@ -2,9 +2,10 @@
 
 """GitHub Actions identity token provider for WorkOS workload identity federation.
 
-``github_actions(audience)`` returns a callable that asks the GitHub Actions
-OIDC endpoint for a JWT issued for that audience. Pass it to
-``workos.WorkloadIdentityCredentials(identity_token_provider=...)``.
+``github_actions()`` returns a callable that asks the GitHub Actions OIDC
+endpoint for a JWT issued for an audience. Pass it to
+``workos.WorkloadIdentityCredentials(identity_token_provider=...)``, which
+calls it with the audience of its client, ``urn:workos:client:<client_id>``.
 
 The provider keeps no cache and does no retries; the WorkOS SDK retries the
 call as part of the token exchange.
@@ -19,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from email.message import Message
-from typing import IO, Callable, Tuple
+from typing import IO, Protocol, Tuple
 
 __all__ = ["GitHubActionsProviderError", "github_actions"]
 
@@ -46,6 +47,12 @@ _UNUSABLE_URL_MESSAGE = (
 
 class GitHubActionsProviderError(Exception):
     """The GitHub Actions OIDC token could not be fetched."""
+
+
+class _Provider(Protocol):
+    """What the factory returns: a callable that takes the audience."""
+
+    def __call__(self, audience: str) -> str: ...
 
 
 def _unreachable(exc: OSError, url: str) -> GitHubActionsProviderError:
@@ -154,18 +161,20 @@ def _get(url: str, request_token: str) -> Tuple[int, bytes]:
     raise GitHubActionsProviderError(message) from None
 
 
-def github_actions(audience: str) -> Callable[[], str]:
-    """Return a provider of GitHub Actions OIDC tokens for ``audience``.
+def github_actions() -> _Provider:
+    """Return a provider of GitHub Actions OIDC tokens.
 
     The job needs ``permissions: id-token: write``.
 
-    ``audience`` is the audience of the client,
-    ``urn:workos:client:<client_id>``, which WorkOS sets from the client ID.
+    The provider takes the audience that the token is requested for.
+    ``workos.WorkloadIdentityCredentials`` calls it with the audience of its
+    client, ``urn:workos:client:<client_id>``, so you do not write the
+    audience.
     """
-    if not audience:
-        raise ValueError("audience is required")
 
-    def provider() -> str:
+    def provider(audience: str) -> str:
+        if not audience:
+            raise ValueError("audience is required")
         # Both variables are read on every call; the runner may rotate them.
         url = os.environ.get(_URL_ENV, "")
         request_token = os.environ.get(_TOKEN_ENV, "")

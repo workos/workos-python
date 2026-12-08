@@ -23,13 +23,11 @@ client = WorkOSClient(
     credentials=WorkloadIdentityCredentials(
         client_id="client_...",
         environment_id="environment_...",
-        identity_token_provider=aws_sts(
-            "urn:workos:client:client_...", region="us-east-1"
-        ),
+        identity_token_provider=aws_sts(region="us-east-1"),
     )
 )
 ```
 
-`aws_sts(audience, region=None)` builds one STS client from the default AWS credential chain and returns a callable that requests an `RS256` token on every call. `region` is optional when boto3 can resolve one (`AWS_DEFAULT_REGION` or the shared config file); with no region, `aws_sts` raises. The request always goes to the regional STS endpoint. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+`aws_sts(region=None)` builds one STS client from the default AWS credential chain. It returns a callable that takes an audience and requests an `RS256` token for it on every call. `region` is optional when boto3 can resolve one (`AWS_DEFAULT_REGION` or the shared config file); with no region, `aws_sts` raises. The request always goes to the regional STS endpoint. `workos.WorkloadIdentityCredentials` calls it with the audience of its client, `urn:workos:client:<client_id>`, so you do not write the audience.
 
 Each call makes one STS request, with a 10-second limit on connecting and on waiting for the response. The AWS SDK's own retries are turned off on this client, because the WorkOS SDK retries the call as part of the token exchange.

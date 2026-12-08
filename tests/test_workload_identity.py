@@ -22,7 +22,9 @@ import asyncio
 import contextvars
 import datetime
 import errno
+import functools
 import http.server
+import inspect
 import ipaddress
 import json
 import logging
@@ -1804,6 +1806,203 @@ def a_public_client_still_exchanges_a_code_with_pkce(h: Harness) -> None:
     ]
     assert h.api.bearers() == [None, None]
     assert h.token.count == 0
+
+
+# --- the audience of the client ------------------------------------------------------
+
+# Written out here, not built from the SDK's prefix, so that a change of the
+# prefix fails a test.
+AUDIENCE = "urn:workos:client:client_wif_test"
+
+
+@scenario
+def a_provider_with_an_audience_parameter_gets_the_audience_of_the_client(
+    h: Harness,
+) -> None:
+    asked: List[str] = []
+
+    def provider(audience: str) -> str:
+        asked.append(audience)
+        return "assertion-1"
+
+    credentials = h.credentials(provider)
+    h.get(h.client(credentials))
+
+    assert asked == [AUDIENCE]
+    assert credentials.audience == AUDIENCE
+    form = h.token.forms()[0]
+    assert form["assertion"] == "assertion-1"
+    # The audience is for the platform that issues the identity token. The
+    # token endpoint gets the client ID, and sets the audience from it.
+    assert form["client_id"] == CLIENT_ID
+    assert "audience" not in form
+
+
+@scenario
+def the_audience_is_passed_on_every_attempt(h: Harness) -> None:
+    asked: List[str] = []
+
+    def provider(audience: str) -> str:
+        asked.append(audience)
+        return f"assertion-{len(asked)}"
+
+    h.token.script.append(Reply(503, {"error": "temporarily_unavailable"}))
+    h.get(h.client(h.credentials(provider)))
+
+    assert asked == [AUDIENCE, AUDIENCE]
+    assert [form["assertion"] for form in h.token.forms()] == [
+        "assertion-1",
+        "assertion-2",
+    ]
+
+
+@scenario
+def the_audience_comes_from_the_client_id_of_the_environment(h: Harness) -> None:
+    h.monkeypatch.setenv("WORKOS_CLIENT_ID", "client_env")
+    asked: List[str] = []
+
+    def provider(audience: str) -> str:
+        asked.append(audience)
+        return "assertion-1"
+
+    credentials = h.bare_credentials(provider, token_url=TOKEN_URL)
+    h.get(h.client(credentials))
+
+    assert asked == ["urn:workos:client:client_env"]
+    assert credentials.audience == "urn:workos:client:client_env"
+    assert h.token.forms()[0]["client_id"] == "client_env"
+
+
+def _positional_or_keyword(audience: str) -> str:
+    return f"for {audience}"
+
+
+def _keyword_only(*, audience: str) -> str:
+    return f"for {audience}"
+
+
+def _with_a_default(audience: Optional[str] = None) -> str:
+    return f"for {audience}"
+
+
+def _with_another_parameter(prefix: str, audience: str) -> str:
+    return f"{prefix} {audience}"
+
+
+class _CallableObject:
+    def __call__(self, audience: str) -> str:
+        return f"for {audience}"
+
+
+@pytest.mark.parametrize(
+    "provider",
+    [
+        _positional_or_keyword,
+        _keyword_only,
+        _with_a_default,
+        _CallableObject(),
+        _CallableObject().__call__,
+        functools.partial(_with_another_parameter, "for"),
+    ],
+    ids=[
+        "function",
+        "keyword-only",
+        "default",
+        "callable object",
+        "bound method",
+        "partial",
+    ],
+)
+def test_each_kind_of_provider_with_an_audience_parameter_gets_the_audience(
+    network: Network, provider: IdentityTokenProvider
+) -> None:
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=provider, client_id=CLIENT_ID, token_url=TOKEN_URL
+    )
+
+    credentials.resolve()
+
+    assert network.token.forms()[0]["assertion"] == f"for {AUDIENCE}"
+
+
+def _no_parameter() -> str:
+    return "called with nothing"
+
+
+def _only_keywords(**keywords: str) -> str:
+    return f"called with {sorted(keywords)}"
+
+
+def _positional_only(audience: str = "the default", /) -> str:
+    return f"called with {audience}"
+
+
+class _UnreadableSignature:
+    # inspect.signature() raises for an instance of this class.
+    @property
+    def __signature__(self) -> inspect.Signature:
+        raise ValueError("no signature")
+
+    def __call__(self) -> str:
+        return "called with nothing"
+
+
+@pytest.mark.parametrize(
+    ("provider", "assertion"),
+    [
+        (_no_parameter, "called with nothing"),
+        # The provider must name the parameter. ``**keywords`` is not a name.
+        (_only_keywords, "called with []"),
+        # A parameter that cannot take a keyword is not passed one.
+        (_positional_only, "called with the default"),
+        (_UnreadableSignature(), "called with nothing"),
+    ],
+    ids=["no parameter", "only **keywords", "positional-only", "no signature"],
+)
+def test_a_provider_with_no_audience_parameter_is_called_with_no_argument(
+    network: Network, provider: IdentityTokenProvider, assertion: str
+) -> None:
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=provider, client_id=CLIENT_ID, token_url=TOKEN_URL
+    )
+
+    credentials.resolve()
+
+    assert network.token.forms()[0]["assertion"] == assertion
+
+
+def test_async_client_awaits_a_provider_with_an_audience_parameter(
+    async_harness: Harness,
+) -> None:
+    h = async_harness
+    asked: List[str] = []
+
+    async def provider(audience: str) -> str:
+        asked.append(audience)
+        return "assertion-async"
+
+    h.get(h.client(h.credentials(provider)))
+
+    assert asked == [AUDIENCE]
+    assert h.token.forms()[0]["assertion"] == "assertion-async"
+
+
+def test_the_audience_is_not_a_setting(network: Network) -> None:
+    # The token endpoint accepts one audience for a client, so the credentials
+    # take no argument for it and the property cannot be set.
+    with pytest.raises(TypeError):
+        WorkloadIdentityCredentials(
+            identity_token_provider=Provider(),
+            client_id=CLIENT_ID,
+            audience="https://api.workos.com",  # type: ignore[call-arg]
+        )
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=Provider(), client_id=CLIENT_ID
+    )
+    with pytest.raises(AttributeError):
+        credentials.audience = "https://api.workos.com"  # type: ignore[misc]
+
+    assert credentials.audience == AUDIENCE
 
 
 # --- one client only -----------------------------------------------------------------

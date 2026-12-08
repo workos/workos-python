@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime
 import errno
 import http.server
+import inspect
 import os
 import socket
 import ssl
@@ -124,9 +125,9 @@ def test_WIF_AWS_01_calls_get_web_identity_token_on_a_regional_endpoint(
 ) -> None:
     sts.returns("aws-jwt")
 
-    provider = aws_sts(AUDIENCE, region="us-east-1")
+    provider = aws_sts(region="us-east-1")
 
-    assert provider() == "aws-jwt"
+    assert provider(AUDIENCE) == "aws-jwt"
     # The stubber rejects any call whose parameters differ from EXPECTED_PARAMS:
     # one call, the audience of the client, signing algorithm RS256.
     sts.stubbers[0].assert_no_pending_responses()
@@ -140,9 +141,9 @@ def test_WIF_AWS_01_builds_the_client_once(sts: StubbedSts) -> None:
     sts.returns("aws-jwt-1")
     sts.returns("aws-jwt-2")
 
-    provider = aws_sts(AUDIENCE, region="eu-west-1")
+    provider = aws_sts(region="eu-west-1")
 
-    assert [provider(), provider()] == ["aws-jwt-1", "aws-jwt-2"]
+    assert [provider(AUDIENCE), provider(AUDIENCE)] == ["aws-jwt-1", "aws-jwt-2"]
     assert len(sts.clients) == 1
     assert sts.clients[0].meta.endpoint_url == "https://sts.eu-west-1.amazonaws.com"
 
@@ -152,7 +153,7 @@ def test_WIF_AWS_01_stays_regional_under_the_legacy_endpoint_setting(
 ) -> None:
     monkeypatch.setenv("AWS_STS_REGIONAL_ENDPOINTS", "legacy")
 
-    aws_sts(AUDIENCE, region="us-east-1")
+    aws_sts(region="us-east-1")
 
     assert sts.clients[0].meta.endpoint_url == "https://sts.us-east-1.amazonaws.com"
 
@@ -162,7 +163,7 @@ def test_WIF_AWS_01_region_falls_back_to_what_the_aws_sdk_resolves(
 ) -> None:
     monkeypatch.setenv("AWS_DEFAULT_REGION", "ap-southeast-2")
 
-    aws_sts(AUDIENCE)
+    aws_sts()
 
     assert sts.clients[0].meta.region_name == "ap-southeast-2"
     assert (
@@ -172,12 +173,12 @@ def test_WIF_AWS_01_region_falls_back_to_what_the_aws_sdk_resolves(
 
 def test_WIF_AWS_01_no_region_is_an_error_at_construction() -> None:
     with pytest.raises(AwsStsProviderError, match="region"):
-        aws_sts(AUDIENCE)
+        aws_sts()
 
 
 def test_WIF_AWS_01_the_global_endpoint_is_rejected() -> None:
     with pytest.raises(AwsStsProviderError, match="regional"):
-        aws_sts(AUDIENCE, region="aws-global")
+        aws_sts(region="aws-global")
 
 
 def test_WIF_AWS_02_sts_error_names_the_call_and_the_code(sts: StubbedSts) -> None:
@@ -187,10 +188,10 @@ def test_WIF_AWS_02_sts_error_names_the_call_and_the_code(sts: StubbedSts) -> No
         "sts:GetWebIdentityToken",
         403,
     )
-    provider = aws_sts(AUDIENCE, region="us-east-1")
+    provider = aws_sts(region="us-east-1")
 
     with pytest.raises(AwsStsProviderError) as excinfo:
-        provider()
+        provider(AUDIENCE)
 
     message = str(excinfo.value)
     assert "sts:GetWebIdentityToken" in message
@@ -201,10 +202,10 @@ def test_WIF_AWS_02_sts_error_names_the_call_and_the_code(sts: StubbedSts) -> No
 
 def test_WIF_AWS_02_missing_token_in_the_response_is_an_error(sts: StubbedSts) -> None:
     sts.returns("")
-    provider = aws_sts(AUDIENCE, region="us-east-1")
+    provider = aws_sts(region="us-east-1")
 
     with pytest.raises(AwsStsProviderError, match="sts:GetWebIdentityToken"):
-        provider()
+        provider(AUDIENCE)
 
 
 @pytest.fixture
@@ -241,7 +242,7 @@ def test_name_resolution_failure_names_the_reason(
     monkeypatch.setattr(socket, "getaddrinfo", no_such_name)
 
     with pytest.raises(AwsStsProviderError) as excinfo:
-        aws_sts(AUDIENCE, region="us-east-1")()
+        aws_sts(region="us-east-1")(AUDIENCE)
 
     assert str(excinfo.value) == unreachable("[Errno -2] Name or service not known")
     assert asked == [STS_HOST]
@@ -256,7 +257,7 @@ def test_connection_refused_names_the_reason(
     asked = resolves_to(port)
 
     with pytest.raises(AwsStsProviderError) as excinfo:
-        aws_sts(AUDIENCE, region="us-east-1")()
+        aws_sts(region="us-east-1")(AUDIENCE)
 
     # The number differs by platform: 111 on Linux, 61 on macOS.
     refused = f"[Errno {errno.ECONNREFUSED}] {os.strerror(errno.ECONNREFUSED)}"
@@ -287,7 +288,7 @@ def test_connect_failure_always_names_a_reason(
     monkeypatch.setattr(socket.socket, "connect", fail)
 
     with pytest.raises(AwsStsProviderError) as excinfo:
-        aws_sts(AUDIENCE, region="us-east-1")()
+        aws_sts(region="us-east-1")(AUDIENCE)
 
     assert str(excinfo.value) == unreachable(reason)
     # Not chained: nothing of the request is reachable from the error.
@@ -309,7 +310,7 @@ def test_timeout_waiting_for_the_response_names_the_reason(
         resolves_to(silent.getsockname()[1])
 
         with pytest.raises(AwsStsProviderError) as excinfo:
-            aws_sts(AUDIENCE, region="us-east-1")()
+            aws_sts(region="us-east-1")(AUDIENCE)
 
     assert str(excinfo.value) == unreachable("The read operation timed out")
 
@@ -383,17 +384,17 @@ def test_one_provider_call_is_one_sts_request(
     # not follow them: the WorkOS SDK retries the provider call itself.
     monkeypatch.setenv("AWS_MAX_ATTEMPTS", "5")
     monkeypatch.setenv("AWS_RETRY_MODE", "standard")
-    provider = aws_sts(AUDIENCE, region="us-east-1")
+    provider = aws_sts(region="us-east-1")
 
     with pytest.raises(AwsStsProviderError) as excinfo:
-        provider()
+        provider(AUDIENCE)
 
     assert str(excinfo.value) == f"sts:GetWebIdentityToken failed with {code}."
     assert counting_sts.requests == 1
 
 
 def test_the_sts_client_waits_ten_seconds_at_most(sts: StubbedSts) -> None:
-    aws_sts(AUDIENCE, region="us-east-1")
+    aws_sts(region="us-east-1")
 
     # The type stubs do not declare the settings of a client's configuration.
     limits = vars(sts.clients[0].meta.config)
@@ -403,6 +404,19 @@ def test_the_sts_client_waits_ten_seconds_at_most(sts: StubbedSts) -> None:
     assert limits["read_timeout"] == 10
 
 
-def test_audience_is_required() -> None:
-    with pytest.raises(ValueError):
-        aws_sts("", region="us-east-1")
+def test_an_empty_audience_fails_before_a_request(sts: StubbedSts) -> None:
+    # Nothing is queued on the stub, so a request would fail in another way.
+    with pytest.raises(ValueError, match="audience is required"):
+        aws_sts(region="us-east-1")("")
+
+
+def test_the_provider_takes_the_audience_as_a_keyword(sts: StubbedSts) -> None:
+    # workos.WorkloadIdentityCredentials looks for a parameter with this name,
+    # and passes the audience of its client as a keyword argument.
+    sts.returns("aws-jwt")
+    provider = aws_sts(region="us-east-1")
+    assert "audience" in inspect.signature(provider).parameters
+
+    # The stubber rejects a call whose audience is not the one that was passed.
+    assert provider(audience=AUDIENCE) == "aws-jwt"
+    sts.stubbers[0].assert_no_pending_responses()

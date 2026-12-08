@@ -190,6 +190,39 @@ class TestAgents:
         assert body["type"] == AgentAdminValidateCredentialRequestType("api_key")
         assert body["credential"] == "test_credential"
 
+    def test_list_registrations(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("list_agent_registration.json"),
+        )
+        page = workos.agents.list_registrations()
+        assert isinstance(page, SyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], AgentRegistration)
+
+    def test_list_registrations_empty_page(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = workos.agents.list_registrations()
+        assert isinstance(page, SyncPage)
+        assert page.data == []
+
+    def test_list_registrations_encodes_query_params(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        workos.agents.list_registrations(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            order=PaginationOrder("value_order"),
+            user_id="value user_id/test",
+            organization_id="value organization_id/test",
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["order"] == "value_order"
+        assert request.url.params["user_id"] == "value user_id/test"
+        assert request.url.params["organization_id"] == "value organization_id/test"
+
     def test_get_registration(self, workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture("agent_registration.json"),
@@ -546,6 +579,42 @@ class TestAsyncAgents:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/agents/credentials/validate")
+
+    @pytest.mark.asyncio
+    async def test_list_registrations(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("list_agent_registration.json"))
+        page = await async_workos.agents.list_registrations()
+        assert isinstance(page, AsyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], AgentRegistration)
+
+    @pytest.mark.asyncio
+    async def test_list_registrations_empty_page(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = await async_workos.agents.list_registrations()
+        assert isinstance(page, AsyncPage)
+        assert page.data == []
+
+    @pytest.mark.asyncio
+    async def test_list_registrations_encodes_query_params(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        await async_workos.agents.list_registrations(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            order=PaginationOrder("value_order"),
+            user_id="value user_id/test",
+            organization_id="value organization_id/test",
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["order"] == "value_order"
+        assert request.url.params["user_id"] == "value user_id/test"
+        assert request.url.params["organization_id"] == "value organization_id/test"
 
     @pytest.mark.asyncio
     async def test_get_registration(self, async_workos, httpx_mock):

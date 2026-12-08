@@ -49,6 +49,15 @@ from .agent_blueprint_created_data_invocable_as_instance_types import (
 from .agent_blueprint_created_data_invocable_by import (
     AgentBlueprintCreatedDataInvocableBy as AgentBlueprintCreatedDataInvocableBy,
 )
+from .agent_blueprint_created_data_scoped_permission import (
+    AgentBlueprintCreatedDataScopedPermission as AgentBlueprintCreatedDataScopedPermission,
+)
+from .agent_blueprint_created_data_scoped_permission_instance_types import (
+    AgentBlueprintCreatedDataScopedPermissionInstanceTypes as AgentBlueprintCreatedDataScopedPermissionInstanceTypes,
+)
+from .agent_blueprint_created_data_scoped_permission_instance_types import (
+    AgentBlueprintCreatedDataScopedPermissionInstanceTypesLiteral as AgentBlueprintCreatedDataScopedPermissionInstanceTypesLiteral,
+)
 from .agent_blueprint_created_data_session_setting import (
     AgentBlueprintCreatedDataSessionSetting as AgentBlueprintCreatedDataSessionSetting,
 )
@@ -58,6 +67,15 @@ from .agent_blueprint_deleted_data import (
 )
 from .agent_blueprint_invocable_as_instance_types import (
     AgentBlueprintInvocableAsInstanceTypes as AgentBlueprintInvocableAsInstanceTypes,
+)
+from .agent_blueprint_invocable_as_instance_types import (
+    AgentBlueprintInvocableAsInstanceTypesLiteral as AgentBlueprintInvocableAsInstanceTypesLiteral,
+)
+from .agent_blueprint_scoped_permission_instance_types import (
+    AgentBlueprintScopedPermissionInstanceTypes as AgentBlueprintScopedPermissionInstanceTypes,
+)
+from .agent_blueprint_scoped_permission_instance_types import (
+    AgentBlueprintScopedPermissionInstanceTypesLiteral as AgentBlueprintScopedPermissionInstanceTypesLiteral,
 )
 from .agent_blueprint_updated import AgentBlueprintUpdated as AgentBlueprintUpdated
 from .agent_blueprint_updated_data import (
@@ -72,11 +90,26 @@ from .agent_blueprint_updated_data_invocable_as_instance_types import (
 from .agent_blueprint_updated_data_invocable_by import (
     AgentBlueprintUpdatedDataInvocableBy as AgentBlueprintUpdatedDataInvocableBy,
 )
+from .agent_blueprint_updated_data_scoped_permission import (
+    AgentBlueprintUpdatedDataScopedPermission as AgentBlueprintUpdatedDataScopedPermission,
+)
+from .agent_blueprint_updated_data_scoped_permission_instance_types import (
+    AgentBlueprintUpdatedDataScopedPermissionInstanceTypes as AgentBlueprintUpdatedDataScopedPermissionInstanceTypes,
+)
 from .agent_blueprint_updated_data_session_setting import (
     AgentBlueprintUpdatedDataSessionSetting as AgentBlueprintUpdatedDataSessionSetting,
 )
 from .agent_blueprints_create_request_invocable_as_instance_types import (
     AgentBlueprintsCreateRequestInvocableAsInstanceTypes as AgentBlueprintsCreateRequestInvocableAsInstanceTypes,
+)
+from .agent_blueprints_create_request_invocable_as_instance_types import (
+    AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral,
+)
+from .agent_blueprints_create_request_permission_instance_types import (
+    AgentBlueprintsCreateRequestPermissionInstanceTypes as AgentBlueprintsCreateRequestPermissionInstanceTypes,
+)
+from .agent_blueprints_create_request_permission_instance_types import (
+    AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral as AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral,
 )
 from .agent_blueprints_token_mint_token_request_type import (
     AgentBlueprintsTokenMintTokenRequestType as AgentBlueprintsTokenMintTokenRequestType,
@@ -86,6 +119,15 @@ from .agent_blueprints_token_mint_token_request_type import (
 )
 from .agent_blueprints_update_request_invocable_as_instance_types import (
     AgentBlueprintsUpdateRequestInvocableAsInstanceTypes as AgentBlueprintsUpdateRequestInvocableAsInstanceTypes,
+)
+from .agent_blueprints_update_request_invocable_as_instance_types import (
+    AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral,
+)
+from .agent_blueprints_update_request_permission_instance_types import (
+    AgentBlueprintsUpdateRequestPermissionInstanceTypes as AgentBlueprintsUpdateRequestPermissionInstanceTypes,
+)
+from .agent_blueprints_update_request_permission_instance_types import (
+    AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral as AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral,
 )
 from .agent_instance_created import AgentInstanceCreated as AgentInstanceCreated
 from .agent_instance_created_data import (
@@ -120,6 +162,7 @@ from .agent_instance_session_status import (
     AgentInstanceSessionStatusLiteral as AgentInstanceSessionStatusLiteral,
 )
 from .agent_instance_type import AgentInstanceType as AgentInstanceType
+from .agent_instance_type import AgentInstanceTypeLiteral as AgentInstanceTypeLiteral
 from .agent_registration_claim_attempt_created import (
     AgentRegistrationClaimAttemptCreated as AgentRegistrationClaimAttemptCreated,
 )
@@ -184,6 +227,9 @@ from .agent_registration_expired_data import (
     AgentRegistrationExpiredData as AgentRegistrationExpiredData,
 )
 from .agent_registration_kind import AgentRegistrationKind as AgentRegistrationKind
+from .agent_registration_kind import (
+    AgentRegistrationKindLiteral as AgentRegistrationKindLiteral,
+)
 from .agent_registration_organization_switched import (
     AgentRegistrationOrganizationSwitched as AgentRegistrationOrganizationSwitched,
 )
@@ -205,6 +251,9 @@ from .agent_registration_revoked_data import (
 from .agent_registration_status import (
     AgentRegistrationStatus as AgentRegistrationStatus,
 )
+from .agent_registration_status import (
+    AgentRegistrationStatusLiteral as AgentRegistrationStatusLiteral,
+)
 from .already_claimed_error_body import (
     AlreadyClaimedErrorBody as AlreadyClaimedErrorBody,
 )
@@ -225,6 +274,21 @@ from .api_key_updated_data_previous_attribute import (
 )
 from .application_consent_required_error_body import (
     ApplicationConsentRequiredErrorBody as ApplicationConsentRequiredErrorBody,
+)
+from .application_token_exchange_failed import (
+    ApplicationTokenExchangeFailed as ApplicationTokenExchangeFailed,
+)
+from .application_token_exchange_failed_data import (
+    ApplicationTokenExchangeFailedData as ApplicationTokenExchangeFailedData,
+)
+from .application_token_exchange_failed_data_error import (
+    ApplicationTokenExchangeFailedDataError as ApplicationTokenExchangeFailedDataError,
+)
+from .application_token_exchange_succeeded import (
+    ApplicationTokenExchangeSucceeded as ApplicationTokenExchangeSucceeded,
+)
+from .application_token_exchange_succeeded_data import (
+    ApplicationTokenExchangeSucceededData as ApplicationTokenExchangeSucceededData,
 )
 from .audit_log_configuration_log_stream_state import (
     AuditLogConfigurationLogStreamState as AuditLogConfigurationLogStreamState,
@@ -473,8 +537,14 @@ from .authorization_url_request_error_body_code import (
 from .authorization_url_request_error_body_code import (
     AuthorizationUrlRequestErrorBodyCodeLiteral as AuthorizationUrlRequestErrorBodyCodeLiteral,
 )
+from .blocked_tld import BlockedTld as BlockedTld
+from .bot_detection import BotDetection as BotDetection
+from .brute_force_attack import BruteForceAttack as BruteForceAttack
 from .claim_view_response_status import (
     ClaimViewResponseStatus as ClaimViewResponseStatus,
+)
+from .claim_view_response_status import (
+    ClaimViewResponseStatusLiteral as ClaimViewResponseStatusLiteral,
 )
 from .client_credentials_data_integration_vended_credential import (
     ClientCredentialsDataIntegrationVendedCredential as ClientCredentialsDataIntegrationVendedCredential,
@@ -633,17 +703,37 @@ from .connection_saml_certificate_renewed_data_certificate_certificate_type impo
 from .connection_saml_certificate_renewed_data_connection import (
     ConnectionSAMLCertificateRenewedDataConnection as ConnectionSAMLCertificateRenewedDataConnection,
 )
+from .connection_saml_certificate_replaced import (
+    ConnectionSAMLCertificateReplaced as ConnectionSAMLCertificateReplaced,
+)
+from .connection_saml_certificate_replaced_data import (
+    ConnectionSAMLCertificateReplacedData as ConnectionSAMLCertificateReplacedData,
+)
+from .connection_saml_certificate_replaced_data_certificate import (
+    ConnectionSAMLCertificateReplacedDataCertificate as ConnectionSAMLCertificateReplacedDataCertificate,
+)
+from .connection_saml_certificate_replaced_data_certificate_certificate_type import (
+    ConnectionSAMLCertificateReplacedDataCertificateCertificateType as ConnectionSAMLCertificateReplacedDataCertificateCertificateType,
+)
+from .connection_saml_certificate_replaced_data_connection import (
+    ConnectionSAMLCertificateReplacedDataConnection as ConnectionSAMLCertificateReplacedDataConnection,
+)
 from .connection_state import ConnectionState as ConnectionState
 from .connection_state import ConnectionStateLiteral as ConnectionStateLiteral
 from .connection_status import ConnectionStatus as ConnectionStatus
-from .connection_status import ConnectionStatusLiteral as ConnectionStatusLiteral
 from .connection_type import ConnectionType as ConnectionType
 from .connection_type import ConnectionTypeLiteral as ConnectionTypeLiteral
 from .connection_type_not_updatable_error_body import (
     ConnectionTypeNotUpdatableErrorBody as ConnectionTypeNotUpdatableErrorBody,
 )
+from .create_application_secret import (
+    CreateApplicationSecret as CreateApplicationSecret,
+)
 from .create_connected_account_state import (
     CreateConnectedAccountState as CreateConnectedAccountState,
+)
+from .create_connected_account_state import (
+    CreateConnectedAccountStateLiteral as CreateConnectedAccountStateLiteral,
 )
 from .create_connection_oidc_options_id_token_signature_algorithm import (
     CreateConnectionOIDCOptionsIdTokenSignatureAlgorithm as CreateConnectionOIDCOptionsIdTokenSignatureAlgorithm,
@@ -660,6 +750,9 @@ from .create_connection_oidc_options_token_authentication_method import (
 from .create_data_integration_auth_methods import (
     CreateDataIntegrationAuthMethods as CreateDataIntegrationAuthMethods,
 )
+from .create_data_integration_auth_methods import (
+    CreateDataIntegrationAuthMethodsLiteral as CreateDataIntegrationAuthMethodsLiteral,
+)
 from .create_data_integration_ownership import (
     CreateDataIntegrationOwnership as CreateDataIntegrationOwnership,
 )
@@ -675,11 +768,20 @@ from .create_magic_code_and_return_locale import (
 from .create_organization_connected_account_state import (
     CreateOrganizationConnectedAccountState as CreateOrganizationConnectedAccountState,
 )
+from .create_organization_connected_account_state import (
+    CreateOrganizationConnectedAccountStateLiteral as CreateOrganizationConnectedAccountStateLiteral,
+)
 from .create_password_reset_token_locale import (
     CreatePasswordResetTokenLocale as CreatePasswordResetTokenLocale,
 )
+from .create_password_reset_token_locale import (
+    CreatePasswordResetTokenLocaleLiteral as CreatePasswordResetTokenLocaleLiteral,
+)
 from .create_user_invite_options_locale import (
     CreateUserInviteOptionsLocale as CreateUserInviteOptionsLocale,
+)
+from .create_user_invite_options_locale import (
+    CreateUserInviteOptionsLocaleLiteral as CreateUserInviteOptionsLocaleLiteral,
 )
 from .create_user_password_hash_type import (
     CreateUserPasswordHashType as CreateUserPasswordHashType,
@@ -729,8 +831,14 @@ from .data_integration_access_token_response_with_error import (
 from .data_integration_access_token_response_with_error_error import (
     DataIntegrationAccessTokenResponseWithErrorError as DataIntegrationAccessTokenResponseWithErrorError,
 )
+from .data_integration_access_token_response_with_error_error import (
+    DataIntegrationAccessTokenResponseWithErrorErrorLiteral as DataIntegrationAccessTokenResponseWithErrorErrorLiteral,
+)
 from .data_integration_auth_methods import (
     DataIntegrationAuthMethods as DataIntegrationAuthMethods,
+)
+from .data_integration_auth_methods import (
+    DataIntegrationAuthMethodsLiteral as DataIntegrationAuthMethodsLiteral,
 )
 from .data_integration_credential_type import (
     DataIntegrationCredentialType as DataIntegrationCredentialType,
@@ -747,8 +855,14 @@ from .data_integration_credentials_credentials_type import (
 from .data_integration_credentials_input_type import (
     DataIntegrationCredentialsInputType as DataIntegrationCredentialsInputType,
 )
+from .data_integration_credentials_input_type import (
+    DataIntegrationCredentialsInputTypeLiteral as DataIntegrationCredentialsInputTypeLiteral,
+)
 from .data_integration_credentials_response_error import (
     DataIntegrationCredentialsResponseError as DataIntegrationCredentialsResponseError,
+)
+from .data_integration_credentials_response_error import (
+    DataIntegrationCredentialsResponseErrorLiteral as DataIntegrationCredentialsResponseErrorLiteral,
 )
 from .data_integration_credentials_response_with_credential import (
     DataIntegrationCredentialsResponseWithCredential as DataIntegrationCredentialsResponseWithCredential,
@@ -759,14 +873,26 @@ from .data_integration_credentials_response_with_error import (
 from .data_integration_credentials_response_with_error_error import (
     DataIntegrationCredentialsResponseWithErrorError as DataIntegrationCredentialsResponseWithErrorError,
 )
+from .data_integration_credentials_response_with_error_error import (
+    DataIntegrationCredentialsResponseWithErrorErrorLiteral as DataIntegrationCredentialsResponseWithErrorErrorLiteral,
+)
 from .data_integration_custom_provider_authenticate_via import (
     DataIntegrationCustomProviderAuthenticateVia as DataIntegrationCustomProviderAuthenticateVia,
+)
+from .data_integration_custom_provider_authenticate_via import (
+    DataIntegrationCustomProviderAuthenticateViaLiteral as DataIntegrationCustomProviderAuthenticateViaLiteral,
 )
 from .data_integration_installation_connection_role import (
     DataIntegrationInstallationConnectionRole as DataIntegrationInstallationConnectionRole,
 )
+from .data_integration_installation_connection_role import (
+    DataIntegrationInstallationConnectionRoleLiteral as DataIntegrationInstallationConnectionRoleLiteral,
+)
 from .data_integration_ownership import (
     DataIntegrationOwnership as DataIntegrationOwnership,
+)
+from .data_integration_ownership import (
+    DataIntegrationOwnershipLiteral as DataIntegrationOwnershipLiteral,
 )
 from .data_integration_state import DataIntegrationState as DataIntegrationState
 from .data_integration_state import (
@@ -784,11 +910,20 @@ from .data_integration_vended_credential import (
 from .data_integration_vended_credential_auth_method import (
     DataIntegrationVendedCredentialAuthMethod as DataIntegrationVendedCredentialAuthMethod,
 )
+from .data_integration_vended_credential_auth_method import (
+    DataIntegrationVendedCredentialAuthMethodLiteral as DataIntegrationVendedCredentialAuthMethodLiteral,
+)
 from .data_integrations_create_api_key_connection_request_connection_owner import (
     DataIntegrationsCreateApiKeyConnectionRequestConnectionOwner as DataIntegrationsCreateApiKeyConnectionRequestConnectionOwner,
 )
+from .data_integrations_create_api_key_connection_request_connection_owner import (
+    DataIntegrationsCreateApiKeyConnectionRequestConnectionOwnerLiteral as DataIntegrationsCreateApiKeyConnectionRequestConnectionOwnerLiteral,
+)
 from .data_integrations_create_client_credentials_connection_request_connection_owner import (
     DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwner as DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwner,
+)
+from .data_integrations_create_client_credentials_connection_request_connection_owner import (
+    DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwnerLiteral as DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwnerLiteral,
 )
 from .data_integrations_get_data_integration_authorize_url_request_connection_intent import (
     DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent as DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent,
@@ -799,8 +934,14 @@ from .data_integrations_get_data_integration_authorize_url_request_connection_in
 from .data_integrations_get_data_integration_authorize_url_request_connection_owner import (
     DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner as DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner,
 )
+from .data_integrations_get_data_integration_authorize_url_request_connection_owner import (
+    DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwnerLiteral as DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwnerLiteral,
+)
 from .data_integrations_get_user_token_request_connection_owner import (
     DataIntegrationsGetUserTokenRequestConnectionOwner as DataIntegrationsGetUserTokenRequestConnectionOwner,
+)
+from .data_integrations_get_user_token_request_connection_owner import (
+    DataIntegrationsGetUserTokenRequestConnectionOwnerLiteral as DataIntegrationsGetUserTokenRequestConnectionOwnerLiteral,
 )
 from .data_integrations_list_response import (
     DataIntegrationsListResponse as DataIntegrationsListResponse,
@@ -811,23 +952,38 @@ from .data_integrations_list_response_data import (
 from .data_integrations_list_response_data_auth_methods import (
     DataIntegrationsListResponseDataAuthMethods as DataIntegrationsListResponseDataAuthMethods,
 )
+from .data_integrations_list_response_data_auth_methods import (
+    DataIntegrationsListResponseDataAuthMethodsLiteral as DataIntegrationsListResponseDataAuthMethodsLiteral,
+)
 from .data_integrations_list_response_data_connected_account import (
     DataIntegrationsListResponseDataConnectedAccount as DataIntegrationsListResponseDataConnectedAccount,
 )
 from .data_integrations_list_response_data_connected_account_auth_method import (
     DataIntegrationsListResponseDataConnectedAccountAuthMethod as DataIntegrationsListResponseDataConnectedAccountAuthMethod,
 )
+from .data_integrations_list_response_data_connected_account_auth_method import (
+    DataIntegrationsListResponseDataConnectedAccountAuthMethodLiteral as DataIntegrationsListResponseDataConnectedAccountAuthMethodLiteral,
+)
 from .data_integrations_list_response_data_connected_account_connection_role import (
     DataIntegrationsListResponseDataConnectedAccountConnectionRole as DataIntegrationsListResponseDataConnectedAccountConnectionRole,
 )
+from .data_integrations_list_response_data_connected_account_connection_role import (
+    DataIntegrationsListResponseDataConnectedAccountConnectionRoleLiteral as DataIntegrationsListResponseDataConnectedAccountConnectionRoleLiteral,
+)
 from .data_integrations_list_response_data_connected_account_state import (
     DataIntegrationsListResponseDataConnectedAccountState as DataIntegrationsListResponseDataConnectedAccountState,
+)
+from .data_integrations_list_response_data_connected_account_state import (
+    DataIntegrationsListResponseDataConnectedAccountStateLiteral as DataIntegrationsListResponseDataConnectedAccountStateLiteral,
 )
 from .data_integrations_list_response_data_connected_account_warning import (
     DataIntegrationsListResponseDataConnectedAccountWarning as DataIntegrationsListResponseDataConnectedAccountWarning,
 )
 from .data_integrations_list_response_data_connection_owner import (
     DataIntegrationsListResponseDataConnectionOwner as DataIntegrationsListResponseDataConnectionOwner,
+)
+from .data_integrations_list_response_data_connection_owner import (
+    DataIntegrationsListResponseDataConnectionOwnerLiteral as DataIntegrationsListResponseDataConnectionOwnerLiteral,
 )
 from .data_integrations_list_response_data_ownership import (
     DataIntegrationsListResponseDataOwnership as DataIntegrationsListResponseDataOwnership,
@@ -838,11 +994,20 @@ from .data_integrations_list_response_data_ownership import (
 from .data_integrations_upsert_api_key_request_connection_owner import (
     DataIntegrationsUpsertApiKeyRequestConnectionOwner as DataIntegrationsUpsertApiKeyRequestConnectionOwner,
 )
+from .data_integrations_upsert_api_key_request_connection_owner import (
+    DataIntegrationsUpsertApiKeyRequestConnectionOwnerLiteral as DataIntegrationsUpsertApiKeyRequestConnectionOwnerLiteral,
+)
 from .data_integrations_upsert_client_credentials_request_connection_owner import (
     DataIntegrationsUpsertClientCredentialsRequestConnectionOwner as DataIntegrationsUpsertClientCredentialsRequestConnectionOwner,
 )
+from .data_integrations_upsert_client_credentials_request_connection_owner import (
+    DataIntegrationsUpsertClientCredentialsRequestConnectionOwnerLiteral as DataIntegrationsUpsertClientCredentialsRequestConnectionOwnerLiteral,
+)
 from .data_integrations_vend_credentials_request_connection_owner import (
     DataIntegrationsVendCredentialsRequestConnectionOwner as DataIntegrationsVendCredentialsRequestConnectionOwner,
+)
+from .data_integrations_vend_credentials_request_connection_owner import (
+    DataIntegrationsVendCredentialsRequestConnectionOwnerLiteral as DataIntegrationsVendCredentialsRequestConnectionOwnerLiteral,
 )
 from .directory_group import DirectoryGroup as DirectoryGroup
 from .directory_state import DirectoryState as DirectoryState
@@ -859,6 +1024,7 @@ from .directory_user_state import DirectoryUserStateLiteral as DirectoryUserStat
 from .directory_user_with_groups_state import (
     DirectoryUserWithGroupsState as DirectoryUserWithGroupsState,
 )
+from .domain_protections import DomainProtections as DomainProtections
 from .dsync_activated import DsyncActivated as DsyncActivated
 from .dsync_activated_data import DsyncActivatedData as DsyncActivatedData
 from .dsync_activated_data_domain import (
@@ -936,6 +1102,12 @@ from .email_verification_required_error_body import (
 )
 from .entity_not_found_error_body import (
     EntityNotFoundErrorBody as EntityNotFoundErrorBody,
+)
+from .entity_not_found_error_body_with_entity_id import (
+    EntityNotFoundErrorBodyWithEntityId as EntityNotFoundErrorBodyWithEntityId,
+)
+from .entity_not_found_error_body_with_ids_list import (
+    EntityNotFoundErrorBodyWithIdsList as EntityNotFoundErrorBodyWithIdsList,
 )
 from .error_body import ErrorBody as ErrorBody
 from .error_body_code import ErrorBodyCode as ErrorBodyCode
@@ -1235,6 +1407,7 @@ from .group_updated import GroupUpdated as GroupUpdated
 from .idp_metadata_fetch_failed_error_body import (
     IdpMetadataFetchFailedErrorBody as IdpMetadataFetchFailedErrorBody,
 )
+from .impossible_travel import ImpossibleTravel as ImpossibleTravel
 from .invalid_client_oauth_error_body import (
     InvalidClientOAuthErrorBody as InvalidClientOAuthErrorBody,
 )
@@ -1263,6 +1436,9 @@ from .invalid_one_time_code_error_body import (
 )
 from .invalid_organization_id_error_body import (
     InvalidOrganizationIdErrorBody as InvalidOrganizationIdErrorBody,
+)
+from .invalid_organization_membership_error_body import (
+    InvalidOrganizationMembershipErrorBody as InvalidOrganizationMembershipErrorBody,
 )
 from .invalid_password_hash_error_body import (
     InvalidPasswordHashErrorBody as InvalidPasswordHashErrorBody,
@@ -1317,10 +1493,15 @@ from .invitation_revoked_data_state import (
     InvitationRevokedDataState as InvitationRevokedDataState,
 )
 from .invitation_state import InvitationState as InvitationState
+from .invitation_state import InvitationStateLiteral as InvitationStateLiteral
 from .invite_it_contact_intents import InviteItContactIntents as InviteItContactIntents
 from .invite_it_contact_intents import (
     InviteItContactIntentsLiteral as InviteItContactIntentsLiteral,
 )
+from .issuer_trust import IssuerTrust as IssuerTrust
+from .issuer_trust_created import IssuerTrustCreated as IssuerTrustCreated
+from .issuer_trust_deleted import IssuerTrustDeleted as IssuerTrustDeleted
+from .issuer_trust_updated import IssuerTrustUpdated as IssuerTrustUpdated
 from .list_metadata import ListMetadata as ListMetadata
 from .magic_auth_created import MagicAuthCreated as MagicAuthCreated
 from .magic_auth_created_data import MagicAuthCreatedData as MagicAuthCreatedData
@@ -1335,6 +1516,7 @@ from .multiple_roles_not_enabled_error_body import (
 from .must_use_sso_for_selected_organization_message_error_body import (
     MustUseSSOForSelectedOrganizationMessageErrorBody as MustUseSSOForSelectedOrganizationMessageErrorBody,
 )
+from .normalized_email import NormalizedEmail as NormalizedEmail
 from .oauth_data_integration_vended_credential import (
     OAuthDataIntegrationVendedCredential as OAuthDataIntegrationVendedCredential,
 )
@@ -1362,6 +1544,9 @@ from .organization_connected_account_import_error_body_code import (
 )
 from .organization_connected_account_state import (
     OrganizationConnectedAccountState as OrganizationConnectedAccountState,
+)
+from .organization_connected_account_state import (
+    OrganizationConnectedAccountStateLiteral as OrganizationConnectedAccountStateLiteral,
 )
 from .organization_created import OrganizationCreated as OrganizationCreated
 from .organization_created_data import (
@@ -1584,14 +1769,8 @@ from .password_strength_error_error_body_with_errors import (
 from .patch_connection_oidc_options_id_token_signature_algorithm import (
     PatchConnectionOIDCOptionsIdTokenSignatureAlgorithm as PatchConnectionOIDCOptionsIdTokenSignatureAlgorithm,
 )
-from .patch_connection_oidc_options_id_token_signature_algorithm import (
-    PatchConnectionOIDCOptionsIdTokenSignatureAlgorithmLiteral as PatchConnectionOIDCOptionsIdTokenSignatureAlgorithmLiteral,
-)
 from .patch_connection_oidc_options_token_authentication_method import (
     PatchConnectionOIDCOptionsTokenAuthenticationMethod as PatchConnectionOIDCOptionsTokenAuthenticationMethod,
-)
-from .patch_connection_oidc_options_token_authentication_method import (
-    PatchConnectionOIDCOptionsTokenAuthenticationMethodLiteral as PatchConnectionOIDCOptionsTokenAuthenticationMethodLiteral,
 )
 from .permission_created import PermissionCreated as PermissionCreated
 from .permission_created_data import PermissionCreatedData as PermissionCreatedData
@@ -1653,9 +1832,6 @@ from .pkce_not_supported_oauth_error_body import (
 )
 from .policy_denied_error_body import PolicyDeniedErrorBody as PolicyDeniedErrorBody
 from .profile_connection_type import ProfileConnectionType as ProfileConnectionType
-from .profile_connection_type import (
-    ProfileConnectionTypeLiteral as ProfileConnectionTypeLiteral,
-)
 from .radar_challenge_created import RadarChallengeCreated as RadarChallengeCreated
 from .radar_challenge_created_data import (
     RadarChallengeCreatedData as RadarChallengeCreatedData,
@@ -1663,11 +1839,149 @@ from .radar_challenge_created_data import (
 from .radar_challenge_error_body import (
     RadarChallengeErrorBody as RadarChallengeErrorBody,
 )
+from .radar_detection_action import RadarDetectionAction as RadarDetectionAction
+from .radar_detection_allowed_by import (
+    RadarDetectionAllowedBy as RadarDetectionAllowedBy,
+)
+from .radar_detection_auth_method import (
+    RadarDetectionAuthMethod as RadarDetectionAuthMethod,
+)
+from .radar_detection_auth_method import (
+    RadarDetectionAuthMethodLiteral as RadarDetectionAuthMethodLiteral,
+)
+from .radar_detection_bot_detection_details import (
+    RadarDetectionBotDetectionDetails as RadarDetectionBotDetectionDetails,
+)
+from .radar_detection_bot_detection_details_browser_signals import (
+    RadarDetectionBotDetectionDetailsBrowserSignals as RadarDetectionBotDetectionDetailsBrowserSignals,
+)
+from .radar_detection_bot_detection_details_browser_signals import (
+    RadarDetectionBotDetectionDetailsBrowserSignalsLiteral as RadarDetectionBotDetectionDetailsBrowserSignalsLiteral,
+)
+from .radar_detection_bot_detection_details_decided_by import (
+    RadarDetectionBotDetectionDetailsDecidedBy as RadarDetectionBotDetectionDetailsDecidedBy,
+)
+from .radar_detection_bot_detection_details_decided_by import (
+    RadarDetectionBotDetectionDetailsDecidedByLiteral as RadarDetectionBotDetectionDetailsDecidedByLiteral,
+)
+from .radar_detection_bot_detection_details_email_pattern import (
+    RadarDetectionBotDetectionDetailsEmailPattern as RadarDetectionBotDetectionDetailsEmailPattern,
+)
+from .radar_detection_bot_detection_details_email_pattern import (
+    RadarDetectionBotDetectionDetailsEmailPatternLiteral as RadarDetectionBotDetectionDetailsEmailPatternLiteral,
+)
+from .radar_detection_bot_detection_details_ip_risk import (
+    RadarDetectionBotDetectionDetailsIpRisk as RadarDetectionBotDetectionDetailsIpRisk,
+)
+from .radar_detection_bot_detection_details_ip_risk import (
+    RadarDetectionBotDetectionDetailsIpRiskLiteral as RadarDetectionBotDetectionDetailsIpRiskLiteral,
+)
+from .radar_detection_bot_detection_signal import (
+    RadarDetectionBotDetectionSignal as RadarDetectionBotDetectionSignal,
+)
+from .radar_detection_bot_detection_signal_action import (
+    RadarDetectionBotDetectionSignalAction as RadarDetectionBotDetectionSignalAction,
+)
+from .radar_detection_bot_detection_signal_action import (
+    RadarDetectionBotDetectionSignalActionLiteral as RadarDetectionBotDetectionSignalActionLiteral,
+)
+from .radar_detection_bot_detection_signal_signal import (
+    RadarDetectionBotDetectionSignalSignal as RadarDetectionBotDetectionSignalSignal,
+)
+from .radar_detection_brute_force_attack_details import (
+    RadarDetectionBruteForceAttackDetails as RadarDetectionBruteForceAttackDetails,
+)
+from .radar_detection_brute_force_attack_details_matched_on import (
+    RadarDetectionBruteForceAttackDetailsMatchedOn as RadarDetectionBruteForceAttackDetailsMatchedOn,
+)
+from .radar_detection_brute_force_attack_details_matched_on import (
+    RadarDetectionBruteForceAttackDetailsMatchedOnLiteral as RadarDetectionBruteForceAttackDetailsMatchedOnLiteral,
+)
+from .radar_detection_challenge_type import (
+    RadarDetectionChallengeType as RadarDetectionChallengeType,
+)
+from .radar_detection_challenge_type import (
+    RadarDetectionChallengeTypeLiteral as RadarDetectionChallengeTypeLiteral,
+)
+from .radar_detection_control import RadarDetectionControl as RadarDetectionControl
+from .radar_detection_control import (
+    RadarDetectionControlLiteral as RadarDetectionControlLiteral,
+)
+from .radar_detection_domain_protections_details import (
+    RadarDetectionDomainProtectionsDetails as RadarDetectionDomainProtectionsDetails,
+)
+from .radar_detection_domain_sign_ups import (
+    RadarDetectionDomainSignUps as RadarDetectionDomainSignUps,
+)
+from .radar_detection_evidence_restriction import (
+    RadarDetectionEvidenceRestriction as RadarDetectionEvidenceRestriction,
+)
+from .radar_detection_impossible_travel_details import (
+    RadarDetectionImpossibleTravelDetails as RadarDetectionImpossibleTravelDetails,
+)
+from .radar_detection_ip_sign_ups import (
+    RadarDetectionIpSignUps as RadarDetectionIpSignUps,
+)
+from .radar_detection_list import RadarDetectionList as RadarDetectionList
+from .radar_detection_list_action import (
+    RadarDetectionListAction as RadarDetectionListAction,
+)
+from .radar_detection_list_action import (
+    RadarDetectionListActionLiteral as RadarDetectionListActionLiteral,
+)
+from .radar_detection_list_type import RadarDetectionListType as RadarDetectionListType
+from .radar_detection_list_type import (
+    RadarDetectionListTypeLiteral as RadarDetectionListTypeLiteral,
+)
+from .radar_detection_location import RadarDetectionLocation as RadarDetectionLocation
+from .radar_detection_previous_attempt import (
+    RadarDetectionPreviousAttempt as RadarDetectionPreviousAttempt,
+)
+from .radar_detection_previous_attempt_location import (
+    RadarDetectionPreviousAttemptLocation as RadarDetectionPreviousAttemptLocation,
+)
+from .radar_detection_repeat_sign_up_details import (
+    RadarDetectionRepeatSignUpDetails as RadarDetectionRepeatSignUpDetails,
+)
+from .radar_detection_repeat_sign_up_details import (
+    RadarDetectionRepeatSignUpDetailsUnknown as RadarDetectionRepeatSignUpDetailsUnknown,
+)
+from .radar_detection_repeat_sign_up_details import (
+    RadarDetectionRepeatSignUpDetailsVariant as RadarDetectionRepeatSignUpDetailsVariant,
+)
+from .radar_detection_repeat_sign_up_details_email import (
+    RadarDetectionRepeatSignUpDetailsEmail as RadarDetectionRepeatSignUpDetailsEmail,
+)
+from .radar_detection_restriction_details import (
+    RadarDetectionRestrictionDetails as RadarDetectionRestrictionDetails,
+)
+from .radar_detection_restriction_details import (
+    RadarDetectionRestrictionDetailsUnknown as RadarDetectionRestrictionDetailsUnknown,
+)
+from .radar_detection_restriction_details import (
+    RadarDetectionRestrictionDetailsVariant as RadarDetectionRestrictionDetailsVariant,
+)
+from .radar_detection_restriction_details_list import (
+    RadarDetectionRestrictionDetailsList as RadarDetectionRestrictionDetailsList,
+)
+from .radar_detection_stale_account_details import (
+    RadarDetectionStaleAccountDetails as RadarDetectionStaleAccountDetails,
+)
+from .radar_detection_unrecognized_device_details import (
+    RadarDetectionUnrecognizedDeviceDetails as RadarDetectionUnrecognizedDeviceDetails,
+)
+from .radar_detection_verdict import RadarDetectionVerdict as RadarDetectionVerdict
+from .radar_email_challenge_error_body import (
+    RadarEmailChallengeErrorBody as RadarEmailChallengeErrorBody,
+)
 from .radar_list_entry_already_present_response import (
     RadarListEntryAlreadyPresentResponse as RadarListEntryAlreadyPresentResponse,
 )
 from .radar_sign_up_challenge_error_body import (
     RadarSignUpChallengeErrorBody as RadarSignUpChallengeErrorBody,
+)
+from .radar_sms_challenge_error_body import (
+    RadarSmsChallengeErrorBody as RadarSmsChallengeErrorBody,
 )
 from .radar_sms_sign_in_challenge_error_body import (
     RadarSmsSignInChallengeErrorBody as RadarSmsSignInChallengeErrorBody,
@@ -1702,8 +2016,12 @@ from .radar_standalone_response_verdict import (
 from .rate_limit_exceeded_error_body_with_retry_after import (
     RateLimitExceededErrorBodyWithRetryAfter as RateLimitExceededErrorBodyWithRetryAfter,
 )
+from .repeat_sign_up import RepeatSignUp as RepeatSignUp
 from .resend_user_invite_options_locale import (
     ResendUserInviteOptionsLocale as ResendUserInviteOptionsLocale,
+)
+from .resend_user_invite_options_locale import (
+    ResendUserInviteOptionsLocaleLiteral as ResendUserInviteOptionsLocaleLiteral,
 )
 from .resource_export_completed import (
     ResourceExportCompleted as ResourceExportCompleted,
@@ -1740,6 +2058,9 @@ from .resource_export_failed_data import (
 from .resource_export_failed_data_resource_type import (
     ResourceExportFailedDataResourceType as ResourceExportFailedDataResourceType,
 )
+from .role_assignment_update_overlap_error_body import (
+    RoleAssignmentUpdateOverlapErrorBody as RoleAssignmentUpdateOverlapErrorBody,
+)
 from .role_created import RoleCreated as RoleCreated
 from .role_created_data import RoleCreatedData as RoleCreatedData
 from .role_deleted import RoleDeleted as RoleDeleted
@@ -1749,8 +2070,14 @@ from .role_type import RoleTypeLiteral as RoleTypeLiteral
 from .role_updated import RoleUpdated as RoleUpdated
 from .role_updated_data import RoleUpdatedData as RoleUpdatedData
 from .send_email_change_locale import SendEmailChangeLocale as SendEmailChangeLocale
+from .send_email_change_locale import (
+    SendEmailChangeLocaleLiteral as SendEmailChangeLocaleLiteral,
+)
 from .send_verification_email_locale import (
     SendVerificationEmailLocale as SendVerificationEmailLocale,
+)
+from .send_verification_email_locale import (
+    SendVerificationEmailLocaleLiteral as SendVerificationEmailLocaleLiteral,
 )
 from .session_created import SessionCreated as SessionCreated
 from .session_created_data import SessionCreatedData as SessionCreatedData
@@ -1777,6 +2104,7 @@ from .session_revoked_data_impersonator import (
 from .session_revoked_data_status import (
     SessionRevokedDataStatus as SessionRevokedDataStatus,
 )
+from .sign_up import SignUp as SignUp
 from .sign_up_not_allowed_oauth_error_body import (
     SignUpNotAllowedOAuthErrorBody as SignUpNotAllowedOAuthErrorBody,
 )
@@ -1788,9 +2116,13 @@ from .sms_challenge_quota_reached_error_body import (
 from .sms_challenge_rate_limited_error_body import (
     SmsChallengeRateLimitedErrorBody as SmsChallengeRateLimitedErrorBody,
 )
+from .sms_sign_in import SmsSignIn as SmsSignIn
+from .sms_sign_in_trigger import SmsSignInTrigger as SmsSignInTrigger
+from .sms_sign_in_trigger import SmsSignInTriggerLiteral as SmsSignInTriggerLiteral
 from .sso_required_oauth_error_body_with_connection_ids_list_email import (
     SSORequiredOAuthErrorBodyWithConnectionIdsListEmail as SSORequiredOAuthErrorBodyWithConnectionIdsListEmail,
 )
+from .stale_account import StaleAccount as StaleAccount
 from .sub_resource_scoped_role_not_allowed_error_body_with_role_slug import (
     SubResourceScopedRoleNotAllowedErrorBodyWithRoleSlug as SubResourceScopedRoleNotAllowedErrorBodyWithRoleSlug,
 )
@@ -1799,9 +2131,6 @@ from .team_production_state import (
     TeamProductionStateLiteral as TeamProductionStateLiteral,
 )
 from .token_query_grant_type import TokenQueryGrantType as TokenQueryGrantType
-from .token_query_grant_type import (
-    TokenQueryGrantTypeLiteral as TokenQueryGrantTypeLiteral,
-)
 from .token_too_big_oauth_error_body import (
     TokenTooBigOAuthErrorBody as TokenTooBigOAuthErrorBody,
 )
@@ -1815,6 +2144,7 @@ from .unauthorized_client_oauth_error_body import (
     UnauthorizedClientOAuthErrorBody as UnauthorizedClientOAuthErrorBody,
 )
 from .unauthorized_error_body import UnauthorizedErrorBody as UnauthorizedErrorBody
+from .unrecognized_device import UnrecognizedDevice as UnrecognizedDevice
 from .update_audit_logs_retention_retention_period import (
     UpdateAuditLogsRetentionRetentionPeriod as UpdateAuditLogsRetentionRetentionPeriod,
 )
@@ -1833,6 +2163,9 @@ from .update_audit_logs_retention_with_retention_period_retention_period import 
 from .update_custom_provider_definition_authenticate_via import (
     UpdateCustomProviderDefinitionAuthenticateVia as UpdateCustomProviderDefinitionAuthenticateVia,
 )
+from .update_custom_provider_definition_authenticate_via import (
+    UpdateCustomProviderDefinitionAuthenticateViaLiteral as UpdateCustomProviderDefinitionAuthenticateViaLiteral,
+)
 from .update_user_organization_membership_with_role_slug import (
     UpdateUserOrganizationMembershipWithRoleSlug as UpdateUserOrganizationMembershipWithRoleSlug,
 )
@@ -1842,8 +2175,14 @@ from .update_user_organization_membership_with_role_slugs import (
 from .update_user_password_hash_type import (
     UpdateUserPasswordHashType as UpdateUserPasswordHashType,
 )
+from .update_user_password_hash_type import (
+    UpdateUserPasswordHashTypeLiteral as UpdateUserPasswordHashTypeLiteral,
+)
 from .update_user_password_salt_position import (
     UpdateUserPasswordSaltPosition as UpdateUserPasswordSaltPosition,
+)
+from .update_user_password_salt_position import (
+    UpdateUserPasswordSaltPositionLiteral as UpdateUserPasswordSaltPositionLiteral,
 )
 from .update_webhook_endpoint_events import (
     UpdateWebhookEndpointEvents as UpdateWebhookEndpointEvents,
@@ -1888,6 +2227,7 @@ from .user_identities_get_item_provider import (
     UserIdentitiesGetItemProviderLiteral as UserIdentitiesGetItemProviderLiteral,
 )
 from .user_invite_state import UserInviteState as UserInviteState
+from .user_invite_state import UserInviteStateLiteral as UserInviteStateLiteral
 from .user_mismatch_error_body import UserMismatchErrorBody as UserMismatchErrorBody
 from .user_organization_membership_base_list_data import (
     UserOrganizationMembershipBaseListData as UserOrganizationMembershipBaseListData,
@@ -1905,11 +2245,15 @@ from .user_role_assignment_source_type import (
     UserRoleAssignmentSourceTypeLiteral as UserRoleAssignmentSourceTypeLiteral,
 )
 from .user_sessions_auth_method import UserSessionsAuthMethod as UserSessionsAuthMethod
+from .user_sessions_auth_method import (
+    UserSessionsAuthMethodLiteral as UserSessionsAuthMethodLiteral,
+)
 from .user_sessions_impersonator import (
     UserSessionsImpersonator as UserSessionsImpersonator,
 )
 from .user_sessions_list_item import UserSessionsListItem as UserSessionsListItem
 from .user_sessions_status import UserSessionsStatus as UserSessionsStatus
+from .user_sessions_status import UserSessionsStatusLiteral as UserSessionsStatusLiteral
 from .user_updated import UserUpdated as UserUpdated
 from .vault_byok_key_deleted import VaultByokKeyDeleted as VaultByokKeyDeleted
 from .vault_byok_key_deleted_data import (
@@ -1987,6 +2331,7 @@ from .verification_id_required_error_body import (
     VerificationIdRequiredErrorBody as VerificationIdRequiredErrorBody,
 )
 from .waitlist_entry_state import WaitlistEntryState as WaitlistEntryState
+from .waitlist_entry_state import WaitlistEntryStateLiteral as WaitlistEntryStateLiteral
 from .waitlist_user import WaitlistUser as WaitlistUser
 from .waitlist_user_approved import WaitlistUserApproved as WaitlistUserApproved
 from .waitlist_user_created import WaitlistUserCreated as WaitlistUserCreated

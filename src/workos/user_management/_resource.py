@@ -1040,6 +1040,32 @@ class UserManagement:
             request_options=request_options,
         )
 
+    def delete_cors_origin(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> None:
+        """Delete a CORS origin
+
+        Deletes a CORS origin from the API key's application.
+
+        Args:
+            id: The ID of the CORS origin to delete.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        self._client.request(
+            method="delete",
+            path=("user_management", "cors_origins", str(id)),
+            request_options=request_options,
+        )
+
     def get_email_verification(
         self,
         id: str,
@@ -1353,6 +1379,39 @@ class UserManagement:
         return self._client.request(
             method="get",
             path=("user_management", "users", "external_id", str(external_id)),
+            model=User,
+            request_options=request_options,
+        )
+
+    def get_identity(
+        self,
+        provider: str,
+        idp_id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> User:
+        """Get a user by identity
+
+        Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+
+        Args:
+            provider: The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+            idp_id: The unique ID of the user in the external identity provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            User
+
+        Raises:
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return self._client.request(
+            method="get",
+            path=("user_management", "users", "identities", str(provider), str(idp_id)),
             model=User,
             request_options=request_options,
         )
@@ -3817,6 +3876,32 @@ class AsyncUserManagement:
             request_options=request_options,
         )
 
+    async def delete_cors_origin(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> None:
+        """Delete a CORS origin
+
+        Deletes a CORS origin from the API key's application.
+
+        Args:
+            id: The ID of the CORS origin to delete.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        await self._client.request(
+            method="delete",
+            path=("user_management", "cors_origins", str(id)),
+            request_options=request_options,
+        )
+
     async def get_email_verification(
         self,
         id: str,
@@ -4130,6 +4215,39 @@ class AsyncUserManagement:
         return await self._client.request(
             method="get",
             path=("user_management", "users", "external_id", str(external_id)),
+            model=User,
+            request_options=request_options,
+        )
+
+    async def get_identity(
+        self,
+        provider: str,
+        idp_id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> User:
+        """Get a user by identity
+
+        Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+
+        Args:
+            provider: The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+            idp_id: The unique ID of the user in the external identity provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            User
+
+        Raises:
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return await self._client.request(
+            method="get",
+            path=("user_management", "users", "identities", str(provider), str(idp_id)),
             model=User,
             request_options=request_options,
         )

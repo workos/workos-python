@@ -21,6 +21,8 @@ class UserManagementLoginRequest:
     """The user to create or update in AuthKit."""
     user_consent_options: list[UserConsentOption] | None = None
     """Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session."""
+    organization_id: str | None = None
+    """The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> UserManagementLoginRequest:
@@ -36,6 +38,7 @@ class UserManagementLoginRequest:
                 if (_v_user_consent_options := data.get("user_consent_options"))
                 is not None
                 else None,
+                organization_id=data.get("organization_id"),
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("UserManagementLoginRequest", e)
@@ -49,4 +52,6 @@ class UserManagementLoginRequest:
             result["user_consent_options"] = [
                 item.to_dict() for item in self.user_consent_options
             ]
+        if self.organization_id is not None:
+            result["organization_id"] = self.organization_id
         return result

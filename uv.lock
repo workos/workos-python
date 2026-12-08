@@ -1538,7 +1538,7 @@ type-check = [
 requires-dist = [
     { name = "cryptography", specifier = "~=50.0" },
     { name = "httpx2", specifier = "~=2.13" },
-    { name = "pyjwt", specifier = "~=2.12" },
+    { name = "pyjwt", specifier = "~=2.15" },
     { name = "typing-extensions", marker = "python_full_version < '3.11'", specifier = "~=4.0" },
     { name = "workos-workload-identity-aws", marker = "extra == 'aws'", editable = "packages/workos-workload-identity-aws" },
     { name = "workos-workload-identity-gcp", marker = "extra == 'gcp'", editable = "packages/workos-workload-identity-gcp" },

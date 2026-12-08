@@ -166,11 +166,13 @@ class AsyncFeatureFlagsRuntimeClient(RuntimeClientCore):
             return
         # Nothing can make the client ready in a forked child that cannot poll.
         self._raise_if_fork_blocked()
-        try:
-            await asyncio.wait_for(self._ready.wait(), timeout)
-        except asyncio.TimeoutError:
-            # The readiness timeout names the last refresh error as its cause.
-            raise self._readiness_timeout(timeout)
+        # A zero timeout cancels Event.wait() before it can observe a set event.
+        if not self._ready.is_set():
+            try:
+                await asyncio.wait_for(self._ready.wait(), timeout)
+            except asyncio.TimeoutError:
+                # The readiness timeout names the last refresh error as its cause.
+                raise self._readiness_timeout(timeout)
         if not self._status.ready:
             raise self._readiness_failure()
 

@@ -10,7 +10,7 @@ UpdateCustomProviderDefinitionAuthenticateVia: TypeAlias = (
     CustomProviderDefinitionAuthenticateVia
 )
 UpdateCustomProviderDefinitionAuthenticateViaLiteral: TypeAlias = Literal[
-    "request_body", "basic_auth_header"
+    "request_body", "basic_auth_header", "none"
 ]
 __all__ = [
     "UpdateCustomProviderDefinitionAuthenticateVia",

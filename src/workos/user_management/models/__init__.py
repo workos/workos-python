@@ -15,7 +15,6 @@ from .authenticate_response import AuthenticateResponse as AuthenticateResponse
 from .authenticate_response_oauth_token import (
     AuthenticateResponseOAuthToken as AuthenticateResponseOAuthToken,
 )
-from .authkit_oauth_resource import AuthkitOAuthResource as AuthkitOAuthResource
 from .authorization_code_session_authenticate_request import (
     AuthorizationCodeSessionAuthenticateRequest as AuthorizationCodeSessionAuthenticateRequest,
 )
@@ -66,6 +65,10 @@ from .invitation import Invitation as Invitation
 from .jwks_response import JwksResponse as JwksResponse
 from .jwks_response_keys import JwksResponseKeys as JwksResponseKeys
 from .jwt_template_response import JWTTemplateResponse as JWTTemplateResponse
+from .logout_uri import LogoutUri as LogoutUri
+from .logout_uris_create_request import (
+    LogoutUrisCreateRequest as LogoutUrisCreateRequest,
+)
 from .magic_auth import MagicAuth as MagicAuth
 from .magic_auth_code_session_authenticate_request import (
     MagicAuthCodeSessionAuthenticateRequest as MagicAuthCodeSessionAuthenticateRequest,
@@ -112,6 +115,7 @@ from .sso_device_authorization_request import (
     SSODeviceAuthorizationRequest as SSODeviceAuthorizationRequest,
 )
 from .update_jwt_template import UpdateJWTTemplate as UpdateJWTTemplate
+from .update_redirect_uri import UpdateRedirectUri as UpdateRedirectUri
 from .update_user import UpdateUser as UpdateUser
 from .user_api_key import UserApiKey as UserApiKey
 from .user_api_key_owner import UserApiKeyOwner as UserApiKeyOwner

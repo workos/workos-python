@@ -13,6 +13,8 @@ from workos.common.models.action_user_registration_denied import (
 from workos.common.models.agent_blueprint_created import AgentBlueprintCreated
 from workos.common.models.agent_blueprint_deleted import AgentBlueprintDeleted
 from workos.common.models.agent_blueprint_updated import AgentBlueprintUpdated
+from workos.common.models.agent_identity_deleted import AgentIdentityDeleted
+from workos.common.models.agent_identity_merged import AgentIdentityMerged
 from workos.common.models.agent_instance_created import AgentInstanceCreated
 from workos.common.models.agent_instance_deleted import AgentInstanceDeleted
 from workos.common.models.agent_instance_session_created import (
@@ -41,6 +43,12 @@ from workos.common.models.agent_registration_revoked import AgentRegistrationRev
 from workos.common.models.api_key_created import ApiKeyCreated
 from workos.common.models.api_key_revoked import ApiKeyRevoked
 from workos.common.models.api_key_updated import ApiKeyUpdated
+from workos.common.models.application_client_access_denied import (
+    ApplicationClientAccessDenied,
+)
+from workos.common.models.application_grant_created import ApplicationGrantCreated
+from workos.common.models.application_grant_downscoped import ApplicationGrantDownscoped
+from workos.common.models.application_grant_revoked import ApplicationGrantRevoked
 from workos.common.models.application_token_exchange_failed import (
     ApplicationTokenExchangeFailed,
 )
@@ -201,6 +209,9 @@ from workos.common.models.pipes_connected_account_disconnected import (
 from workos.common.models.pipes_connected_account_reauthorization_needed import (
     PipesConnectedAccountReauthorizationNeeded,
 )
+from workos.common.models.protected_resource_created import ProtectedResourceCreated
+from workos.common.models.protected_resource_deleted import ProtectedResourceDeleted
+from workos.common.models.protected_resource_updated import ProtectedResourceUpdated
 from workos.common.models.radar_challenge_created import RadarChallengeCreated
 from workos.common.models.resource_export_completed import ResourceExportCompleted
 from workos.common.models.resource_export_created import ResourceExportCreated
@@ -257,6 +268,8 @@ EventSchemaVariant = Union[
     AgentBlueprintCreated,
     AgentBlueprintDeleted,
     AgentBlueprintUpdated,
+    AgentIdentityDeleted,
+    AgentIdentityMerged,
     AgentInstanceCreated,
     AgentInstanceDeleted,
     AgentInstanceSessionCreated,
@@ -273,6 +286,10 @@ EventSchemaVariant = Union[
     ApiKeyCreated,
     ApiKeyRevoked,
     ApiKeyUpdated,
+    ApplicationClientAccessDenied,
+    ApplicationGrantCreated,
+    ApplicationGrantDownscoped,
+    ApplicationGrantRevoked,
     ApplicationTokenExchangeFailed,
     ApplicationTokenExchangeSucceeded,
     AuthenticationEmailVerificationFailed,
@@ -365,6 +382,9 @@ EventSchemaVariant = Union[
     PipesConnectedAccountConnectionFailed,
     PipesConnectedAccountDisconnected,
     PipesConnectedAccountReauthorizationNeeded,
+    ProtectedResourceCreated,
+    ProtectedResourceDeleted,
+    ProtectedResourceUpdated,
     RadarChallengeCreated,
     ResourceExportCompleted,
     ResourceExportCreated,
@@ -407,6 +427,8 @@ class EventSchema:
         "agent.blueprint.created": AgentBlueprintCreated,
         "agent.blueprint.deleted": AgentBlueprintDeleted,
         "agent.blueprint.updated": AgentBlueprintUpdated,
+        "agent.identity.deleted": AgentIdentityDeleted,
+        "agent.identity.merged": AgentIdentityMerged,
         "agent.instance.created": AgentInstanceCreated,
         "agent.instance.deleted": AgentInstanceDeleted,
         "agent.instance.session.created": AgentInstanceSessionCreated,
@@ -423,6 +445,10 @@ class EventSchema:
         "api_key.created": ApiKeyCreated,
         "api_key.revoked": ApiKeyRevoked,
         "api_key.updated": ApiKeyUpdated,
+        "application.client_access_denied": ApplicationClientAccessDenied,
+        "application.grant.created": ApplicationGrantCreated,
+        "application.grant.downscoped": ApplicationGrantDownscoped,
+        "application.grant.revoked": ApplicationGrantRevoked,
         "application.token_exchange_failed": ApplicationTokenExchangeFailed,
         "application.token_exchange_succeeded": ApplicationTokenExchangeSucceeded,
         "authentication.email_verification_failed": AuthenticationEmailVerificationFailed,
@@ -515,6 +541,9 @@ class EventSchema:
         "pipes.connected_account.connection_failed": PipesConnectedAccountConnectionFailed,
         "pipes.connected_account.disconnected": PipesConnectedAccountDisconnected,
         "pipes.connected_account.reauthorization_needed": PipesConnectedAccountReauthorizationNeeded,
+        "protected_resource.created": ProtectedResourceCreated,
+        "protected_resource.deleted": ProtectedResourceDeleted,
+        "protected_resource.updated": ProtectedResourceUpdated,
         "radar.challenge_created": RadarChallengeCreated,
         "resource_export.completed": ResourceExportCompleted,
         "resource_export.created": ResourceExportCreated,

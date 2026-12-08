@@ -1,0 +1,12 @@
+{
+  "object": "application_grant",
+  "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "kind": "connect",
+  "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "revoked_at": null,
+  "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY"
+}

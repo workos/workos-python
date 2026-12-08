@@ -77,6 +77,15 @@ from .agent_registration_claim_claim_completion import (
 from .agent_token import AgentToken as AgentToken
 from .agent_token_validation import AgentTokenValidation as AgentTokenValidation
 from .claim_view_response import ClaimViewResponse as ClaimViewResponse
+from .claim_view_response_agent_client import (
+    ClaimViewResponseAgentClient as ClaimViewResponseAgentClient,
+)
+from .claim_view_response_agent_profile import (
+    ClaimViewResponseAgentProfile as ClaimViewResponseAgentProfile,
+)
 from .claim_view_response_organization import (
     ClaimViewResponseOrganization as ClaimViewResponseOrganization,
+)
+from .claim_view_response_resource import (
+    ClaimViewResponseResource as ClaimViewResponseResource,
 )

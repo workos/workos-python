@@ -26,7 +26,7 @@ class AgentInstance:
     organization_membership_id: str | None
     """The organization membership of the delegating user; `null` for autonomous instances."""
     type: AgentInstanceType
-    """Whether the instance acts on behalf of a specific user (`delegated`) or as itself (`autonomous`)."""
+    """Whether the instance acts on behalf of a specific user (`delegated`), as itself (`autonomous`), or for no user through an unclaimed agent registration (`anonymous`)."""
     created_at: datetime
     """Timestamp when the agent instance was created."""
     updated_at: datetime

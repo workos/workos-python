@@ -13,6 +13,7 @@ class CustomProviderDefinitionAuthenticateVia(str, Enum):
 
     REQUEST_BODY = "request_body"
     BASIC_AUTH_HEADER = "basic_auth_header"
+    NONE = "none"
 
     @classmethod
     def _missing_(cls, value: object) -> CustomProviderDefinitionAuthenticateVia | None:
@@ -25,5 +26,5 @@ class CustomProviderDefinitionAuthenticateVia(str, Enum):
 
 
 CustomProviderDefinitionAuthenticateViaLiteral: TypeAlias = Literal[
-    "request_body", "basic_auth_header"
+    "request_body", "basic_auth_header", "none"
 ]

@@ -9,8 +9,8 @@ from workos._types import _raise_deserialize_error
 
 
 @dataclass(slots=True)
-class RadarDetectionIpSignUps:
-    """Radar Detection Ip Sign Ups model."""
+class RadarDetectionIPSignUps:
+    """Radar Detection IP Sign Ups model."""
 
     count: int
     """The number of sign-ups."""
@@ -18,7 +18,7 @@ class RadarDetectionIpSignUps:
     """The window the sign-ups were counted in."""
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> RadarDetectionIpSignUps:
+    def from_dict(cls, data: dict[str, Any]) -> RadarDetectionIPSignUps:
         """Deserialize from a dictionary."""
         try:
             return cls(
@@ -26,7 +26,7 @@ class RadarDetectionIpSignUps:
                 window_minutes=data["window_minutes"],
             )
         except (KeyError, ValueError) as e:
-            _raise_deserialize_error("RadarDetectionIpSignUps", e)
+            _raise_deserialize_error("RadarDetectionIPSignUps", e)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dictionary."""

@@ -26,7 +26,7 @@ class AgentInstanceCreatedData:
     organization_membership_id: str | None
     """The organization membership the instance acts on behalf of; `null` for an autonomous instance."""
     type: AgentInstanceCreatedDataType
-    """Whether the instance acts on behalf of a user (`delegated`) or as itself within an organization (`autonomous`)."""
+    """Whether the instance acts on behalf of a user (`delegated`), as itself within an organization (`autonomous`), or for no user through an unclaimed agent registration (`anonymous`)."""
     created_at: str
     """The timestamp when the agent instance was created."""
     updated_at: str

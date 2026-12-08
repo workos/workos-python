@@ -28,7 +28,10 @@ from workos.agents.models import (
     AgentToken,
     AgentTokenValidation,
     ClaimViewResponse,
+    ClaimViewResponseAgentClient,
+    ClaimViewResponseAgentProfile,
     ClaimViewResponseOrganization,
+    ClaimViewResponseResource,
     ListMetadata,
 )
 
@@ -180,7 +183,7 @@ class TestModelRoundTrip:
         data = {
             "id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "status": "unverified",
-            "user_code": "BCDF-GHJK",
+            "user_code": None,
             "organizations": [
                 {"id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY", "name": "Acme Corp"}
             ],
@@ -192,6 +195,54 @@ class TestModelRoundTrip:
         assert serialized["user_code"] == data["user_code"]
         assert serialized["organizations"] == data["organizations"]
 
+    def test_claim_view_response_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "status": "unverified",
+            "user_code": "BCDF-GHJK",
+            "organizations": [
+                {"id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY", "name": "Acme Corp"}
+            ],
+            "resource": {"uri": "https://mcp.example.com/mcp"},
+            "organization": {
+                "id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "name": "Acme Corp",
+            },
+        }
+        instance = ClaimViewResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert "agent_client" not in serialized
+        assert "agent_profiles" not in serialized
+
+    def test_claim_view_response_preserves_nullable_fields(self):
+        data = {
+            "id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "status": "unverified",
+            "user_code": None,
+            "organizations": [
+                {"id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY", "name": "Acme Corp"}
+            ],
+            "agent_client": {
+                "id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "name": "Gift Assistant",
+            },
+            "resource": None,
+            "organization": None,
+            "agent_profiles": [
+                {
+                    "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "name": "Personal Shopper",
+                    "permissions_enforcement": "rbac",
+                    "permissions": ["gifts:read", "gifts:claim"],
+                }
+            ],
+        }
+        instance = ClaimViewResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["user_code"] is None
+        assert serialized["resource"] is None
+        assert serialized["organization"] is None
+
     def test_claim_view_response_round_trips_unknown_enum_values(self):
         data = {
             "id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
@@ -199,6 +250,23 @@ class TestModelRoundTrip:
             "user_code": "BCDF-GHJK",
             "organizations": [
                 {"id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY", "name": "Acme Corp"}
+            ],
+            "agent_client": {
+                "id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "name": "Gift Assistant",
+            },
+            "resource": {"uri": "https://mcp.example.com/mcp"},
+            "organization": {
+                "id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "name": "Acme Corp",
+            },
+            "agent_profiles": [
+                {
+                    "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "name": "Personal Shopper",
+                    "permissions_enforcement": "rbac",
+                    "permissions": ["gifts:read", "gifts:claim"],
+                }
             ],
         }
         instance = ClaimViewResponse.from_dict(data)
@@ -218,6 +286,8 @@ class TestModelRoundTrip:
             "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "name": "Prospecting Agent",
             "description": None,
+            "permissions_enforcement": "rbac",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
             "permissions": ["crm:read", "email:send"],
             "scoped_permissions": [
                 {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -242,6 +312,8 @@ class TestModelRoundTrip:
         assert serialized["id"] == data["id"]
         assert serialized["name"] == data["name"]
         assert serialized["description"] == data["description"]
+        assert serialized["permissions_enforcement"] == data["permissions_enforcement"]
+        assert serialized["allowed_auth_methods"] == data["allowed_auth_methods"]
         assert serialized["permissions"] == data["permissions"]
         assert serialized["scoped_permissions"] == data["scoped_permissions"]
         assert serialized["invocable_by"] == data["invocable_by"]
@@ -256,6 +328,8 @@ class TestModelRoundTrip:
             "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "name": "Prospecting Agent",
             "description": None,
+            "permissions_enforcement": "rbac",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
             "permissions": ["crm:read", "email:send"],
             "scoped_permissions": [
                 {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -277,6 +351,35 @@ class TestModelRoundTrip:
         instance = AgentBlueprint.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["description"] is None
+
+    def test_agent_blueprint_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "agent_blueprint",
+            "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "name": "Prospecting Agent",
+            "description": "Finds and qualifies sales prospects.",
+            "permissions_enforcement": "unexpected_agent_blueprint_permissions_enforcement",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
+            "permissions": ["crm:read", "email:send"],
+            "scoped_permissions": [
+                {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
+                {"slug": "email:send", "instance_types": ["delegated"]},
+            ],
+            "invocable_by": {
+                "role_slugs": ["manager"],
+                "organization_ids": ["org_01EHWNCE74X7JSDV0X3SZ3KJNY"],
+            },
+            "invocable_as": {"instance_types": ["delegated", "autonomous"]},
+            "session_settings": {
+                "max_age_seconds": 3600,
+                "access_token_ttl_seconds": 300,
+                "refresh_token_ttl_seconds": 3600,
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentBlueprint.from_dict(data)
+        assert instance.to_dict() == data
 
     def test_agent_instance_round_trip(self):
         data = load_fixture("agent_instance.json")
@@ -409,6 +512,7 @@ class TestModelRoundTrip:
             "valid": True,
             "agent_instance_id": "agent_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "agent_instance_session_id": "agent_session_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_grant_id": None,
             "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "permissions": ["crm:read"],
             "intent": None,
@@ -417,6 +521,7 @@ class TestModelRoundTrip:
         }
         instance = AgentTokenValidation.from_dict(data)
         serialized = instance.to_dict()
+        assert serialized["application_grant_id"] is None
         assert serialized["intent"] is None
         assert serialized["acting_user_id"] is None
 
@@ -564,6 +669,67 @@ class TestModelRoundTrip:
         serialized = instance.to_dict()
         assert serialized["id"] == data["id"]
         assert serialized["name"] == data["name"]
+
+    def test_claim_view_response_agent_client_round_trip(self):
+        data = load_fixture("claim_view_response_agent_client.json")
+        instance = ClaimViewResponseAgentClient.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ClaimViewResponseAgentClient.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_claim_view_response_agent_client_minimal_payload(self):
+        data = {"id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY", "name": "Gift Assistant"}
+        instance = ClaimViewResponseAgentClient.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["id"] == data["id"]
+        assert serialized["name"] == data["name"]
+
+    def test_claim_view_response_resource_round_trip(self):
+        data = load_fixture("claim_view_response_resource.json")
+        instance = ClaimViewResponseResource.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ClaimViewResponseResource.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_claim_view_response_resource_minimal_payload(self):
+        data = {"uri": "https://mcp.example.com/mcp"}
+        instance = ClaimViewResponseResource.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["uri"] == data["uri"]
+
+    def test_claim_view_response_agent_profile_round_trip(self):
+        data = load_fixture("claim_view_response_agent_profile.json")
+        instance = ClaimViewResponseAgentProfile.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ClaimViewResponseAgentProfile.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_claim_view_response_agent_profile_minimal_payload(self):
+        data = {
+            "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "name": "Personal Shopper",
+            "permissions_enforcement": "rbac",
+            "permissions": ["gifts:read", "gifts:claim"],
+        }
+        instance = ClaimViewResponseAgentProfile.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["id"] == data["id"]
+        assert serialized["name"] == data["name"]
+        assert serialized["permissions_enforcement"] == data["permissions_enforcement"]
+        assert serialized["permissions"] == data["permissions"]
+
+    def test_claim_view_response_agent_profile_round_trips_unknown_enum_values(self):
+        data = {
+            "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "name": "Personal Shopper",
+            "permissions_enforcement": "unexpected_claim_view_response_agent_profile_permissions_enforcement",
+            "permissions": ["gifts:read", "gifts:claim"],
+        }
+        instance = ClaimViewResponseAgentProfile.from_dict(data)
+        assert instance.to_dict() == data
 
     def test_agent_registration_agent_identity_round_trip(self):
         data = load_fixture("agent_registration_agent_identity.json")

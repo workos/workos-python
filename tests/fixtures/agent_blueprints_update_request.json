@@ -1,6 +1,13 @@
 {
   "name": "Prospecting Agent",
   "description": "Finds and qualifies sales prospects.",
+  "permissions_enforcement": "rbac",
+  "allowed_auth_methods": [
+    "api_key",
+    "mcp",
+    "ema"
+  ],
+  "revoke_existing_grants": false,
   "permissions": [
     {
       "slug": "crm:read",

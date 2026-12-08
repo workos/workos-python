@@ -10,7 +10,7 @@ AgentBlueprintsCreateRequestPermissionInstanceTypes: TypeAlias = (
     AgentBlueprintCreatedDataInvocableAsInstanceTypes
 )
 AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral: TypeAlias = Literal[
-    "delegated", "autonomous"
+    "delegated", "autonomous", "anonymous"
 ]
 __all__ = [
     "AgentBlueprintsCreateRequestPermissionInstanceTypes",

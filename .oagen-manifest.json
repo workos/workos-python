@@ -42,7 +42,10 @@
     "src/workos/agents/models/agent_token.py",
     "src/workos/agents/models/agent_token_validation.py",
     "src/workos/agents/models/claim_view_response.py",
+    "src/workos/agents/models/claim_view_response_agent_client.py",
+    "src/workos/agents/models/claim_view_response_agent_profile.py",
     "src/workos/agents/models/claim_view_response_organization.py",
+    "src/workos/agents/models/claim_view_response_resource.py",
     "src/workos/api_keys/__init__.py",
     "src/workos/api_keys/_resource.py",
     "src/workos/api_keys/models/__init__.py",
@@ -128,31 +131,45 @@
     "src/workos/common/models/actor.py",
     "src/workos/common/models/add_role_permission.py",
     "src/workos/common/models/agent_admin_validate_credential_request_type.py",
+    "src/workos/common/models/agent_blueprint_allowed_auth_methods.py",
     "src/workos/common/models/agent_blueprint_created.py",
     "src/workos/common/models/agent_blueprint_created_data.py",
+    "src/workos/common/models/agent_blueprint_created_data_allowed_auth_methods.py",
     "src/workos/common/models/agent_blueprint_created_data_invocable_as.py",
     "src/workos/common/models/agent_blueprint_created_data_invocable_as_instance_types.py",
     "src/workos/common/models/agent_blueprint_created_data_invocable_by.py",
+    "src/workos/common/models/agent_blueprint_created_data_permissions_enforcement.py",
     "src/workos/common/models/agent_blueprint_created_data_scoped_permission.py",
     "src/workos/common/models/agent_blueprint_created_data_scoped_permission_instance_types.py",
     "src/workos/common/models/agent_blueprint_created_data_session_setting.py",
     "src/workos/common/models/agent_blueprint_deleted.py",
     "src/workos/common/models/agent_blueprint_deleted_data.py",
     "src/workos/common/models/agent_blueprint_invocable_as_instance_types.py",
+    "src/workos/common/models/agent_blueprint_permissions_enforcement.py",
     "src/workos/common/models/agent_blueprint_scoped_permission_instance_types.py",
     "src/workos/common/models/agent_blueprint_updated.py",
     "src/workos/common/models/agent_blueprint_updated_data.py",
+    "src/workos/common/models/agent_blueprint_updated_data_allowed_auth_methods.py",
     "src/workos/common/models/agent_blueprint_updated_data_invocable_as.py",
     "src/workos/common/models/agent_blueprint_updated_data_invocable_as_instance_types.py",
     "src/workos/common/models/agent_blueprint_updated_data_invocable_by.py",
+    "src/workos/common/models/agent_blueprint_updated_data_permissions_enforcement.py",
     "src/workos/common/models/agent_blueprint_updated_data_scoped_permission.py",
     "src/workos/common/models/agent_blueprint_updated_data_scoped_permission_instance_types.py",
     "src/workos/common/models/agent_blueprint_updated_data_session_setting.py",
+    "src/workos/common/models/agent_blueprints_create_request_allowed_auth_methods.py",
     "src/workos/common/models/agent_blueprints_create_request_invocable_as_instance_types.py",
     "src/workos/common/models/agent_blueprints_create_request_permission_instance_types.py",
+    "src/workos/common/models/agent_blueprints_create_request_permissions_enforcement.py",
     "src/workos/common/models/agent_blueprints_token_mint_token_request_type.py",
+    "src/workos/common/models/agent_blueprints_update_request_allowed_auth_methods.py",
     "src/workos/common/models/agent_blueprints_update_request_invocable_as_instance_types.py",
     "src/workos/common/models/agent_blueprints_update_request_permission_instance_types.py",
+    "src/workos/common/models/agent_blueprints_update_request_permissions_enforcement.py",
+    "src/workos/common/models/agent_identity_deleted.py",
+    "src/workos/common/models/agent_identity_deleted_data.py",
+    "src/workos/common/models/agent_identity_merged.py",
+    "src/workos/common/models/agent_identity_merged_data.py",
     "src/workos/common/models/agent_instance_created.py",
     "src/workos/common/models/agent_instance_created_data.py",
     "src/workos/common/models/agent_instance_created_data_type.py",
@@ -203,7 +220,24 @@
     "src/workos/common/models/api_key_updated_data.py",
     "src/workos/common/models/api_key_updated_data_owner.py",
     "src/workos/common/models/api_key_updated_data_previous_attribute.py",
+    "src/workos/common/models/application_client_access_denied.py",
+    "src/workos/common/models/application_client_access_denied_data.py",
     "src/workos/common/models/application_consent_required_error_body.py",
+    "src/workos/common/models/application_grant_created.py",
+    "src/workos/common/models/application_grant_created_data.py",
+    "src/workos/common/models/application_grant_created_data_application_actor.py",
+    "src/workos/common/models/application_grant_created_data_application_actor_kind.py",
+    "src/workos/common/models/application_grant_created_data_application_authorization.py",
+    "src/workos/common/models/application_grant_created_data_application_authorization_kind.py",
+    "src/workos/common/models/application_grant_created_data_authkit_oauth_resource.py",
+    "src/workos/common/models/application_grant_created_data_authkit_oauth_resource_kind.py",
+    "src/workos/common/models/application_grant_created_data_kind.py",
+    "src/workos/common/models/application_grant_downscoped.py",
+    "src/workos/common/models/application_grant_downscoped_data.py",
+    "src/workos/common/models/application_grant_downscoped_data_kind.py",
+    "src/workos/common/models/application_grant_revoked.py",
+    "src/workos/common/models/application_grant_revoked_data.py",
+    "src/workos/common/models/application_grant_revoked_data_kind.py",
     "src/workos/common/models/application_token_exchange_failed.py",
     "src/workos/common/models/application_token_exchange_failed_data.py",
     "src/workos/common/models/application_token_exchange_failed_data_error.py",
@@ -278,6 +312,7 @@
     "src/workos/common/models/authentication_sso_timed_out_data.py",
     "src/workos/common/models/authentication_sso_timed_out_data_error.py",
     "src/workos/common/models/authentication_sso_timed_out_data_sso.py",
+    "src/workos/common/models/authkit_oauth_resource.py",
     "src/workos/common/models/authorization_pending_oauth_error_body.py",
     "src/workos/common/models/authorization_permission.py",
     "src/workos/common/models/authorization_url_not_found_error_body.py",
@@ -287,6 +322,7 @@
     "src/workos/common/models/blocked_tld.py",
     "src/workos/common/models/bot_detection.py",
     "src/workos/common/models/brute_force_attack.py",
+    "src/workos/common/models/claim_view_response_agent_profile_permissions_enforcement.py",
     "src/workos/common/models/claim_view_response_status.py",
     "src/workos/common/models/client_credentials_data_integration_vended_credential.py",
     "src/workos/common/models/code_challenge_not_found_error_body.py",
@@ -396,6 +432,7 @@
     "src/workos/common/models/data_integrations_upsert_api_key_request_connection_owner.py",
     "src/workos/common/models/data_integrations_upsert_client_credentials_request_connection_owner.py",
     "src/workos/common/models/data_integrations_vend_credentials_request_connection_owner.py",
+    "src/workos/common/models/default_redirect_uri_required_error_body.py",
     "src/workos/common/models/directory_group.py",
     "src/workos/common/models/directory_state.py",
     "src/workos/common/models/directory_sync_rate_limit_error.py",
@@ -576,6 +613,7 @@
     "src/workos/common/models/invalid_idp_sso_url_error_body.py",
     "src/workos/common/models/invalid_link_authorization_code_oauth_error_body.py",
     "src/workos/common/models/invalid_locale_error_body.py",
+    "src/workos/common/models/invalid_logout_uri_error_body.py",
     "src/workos/common/models/invalid_metadata_error_body.py",
     "src/workos/common/models/invalid_one_time_code_error_body.py",
     "src/workos/common/models/invalid_organization_id_error_body.py",
@@ -589,6 +627,7 @@
     "src/workos/common/models/invalid_request_parameters_error_body_with_errors.py",
     "src/workos/common/models/invalid_role_error_body.py",
     "src/workos/common/models/invalid_url_error_body.py",
+    "src/workos/common/models/invalid_wildcard_logout_uri_error_body.py",
     "src/workos/common/models/invitation_accepted.py",
     "src/workos/common/models/invitation_accepted_data.py",
     "src/workos/common/models/invitation_accepted_data_state.py",
@@ -724,9 +763,21 @@
     "src/workos/common/models/pipes_connected_account_connection_failed_data.py",
     "src/workos/common/models/pipes_connected_account_disconnected.py",
     "src/workos/common/models/pipes_connected_account_reauthorization_needed.py",
+    "src/workos/common/models/pipes_ownership.py",
+    "src/workos/common/models/pipes_provider_ownership_literal.py",
     "src/workos/common/models/pkce_not_supported_oauth_error_body.py",
     "src/workos/common/models/policy_denied_error_body.py",
     "src/workos/common/models/profile_connection_type.py",
+    "src/workos/common/models/protected_resource.py",
+    "src/workos/common/models/protected_resource_created.py",
+    "src/workos/common/models/protected_resource_deleted.py",
+    "src/workos/common/models/protected_resource_kind.py",
+    "src/workos/common/models/protected_resource_permission_kind.py",
+    "src/workos/common/models/protected_resource_updated.py",
+    "src/workos/common/models/protected_resources_create_request_kind.py",
+    "src/workos/common/models/protected_resources_create_request_permission_kind.py",
+    "src/workos/common/models/protected_resources_link_permission_request_kind.py",
+    "src/workos/common/models/protected_resources_link_permissions_request_permission_kind.py",
     "src/workos/common/models/radar_challenge_created.py",
     "src/workos/common/models/radar_challenge_created_data.py",
     "src/workos/common/models/radar_challenge_error_body.py",
@@ -892,6 +943,8 @@
     "src/workos/common/models/vault_kek_deleted.py",
     "src/workos/common/models/vault_kek_deleted_data.py",
     "src/workos/common/models/vault_kek_deleted_data_actor_source.py",
+    "src/workos/common/models/vault_key_provider.py",
+    "src/workos/common/models/vault_key_summary_provider.py",
     "src/workos/common/models/vault_metadata_read.py",
     "src/workos/common/models/vault_metadata_read_data.py",
     "src/workos/common/models/vault_metadata_read_data_actor_source.py",
@@ -907,6 +960,7 @@
     "src/workos/common/models/waitlist_user_state.py",
     "src/workos/common/models/webhook_endpoint_status.py",
     "src/workos/common/models/widget_session_token_scopes.py",
+    "src/workos/common/models/wildcard_default_redirect_uri_not_allowed_error_body.py",
     "src/workos/connect/__init__.py",
     "src/workos/connect/_resource.py",
     "src/workos/connect/models/__init__.py",
@@ -973,7 +1027,11 @@
     "src/workos/organizations/models/audit_log_configuration.py",
     "src/workos/organizations/models/audit_log_configuration_log_stream.py",
     "src/workos/organizations/models/audit_logs_retention.py",
+    "src/workos/organizations/models/configure_data_integration_body.py",
     "src/workos/organizations/models/create_it_contact.py",
+    "src/workos/organizations/models/data_integration_configuration_list_response.py",
+    "src/workos/organizations/models/data_integration_configuration_response.py",
+    "src/workos/organizations/models/data_integration_credentials.py",
     "src/workos/organizations/models/invite_it_contact.py",
     "src/workos/organizations/models/it_contact.py",
     "src/workos/organizations/models/it_contact_list.py",
@@ -1020,22 +1078,25 @@
     "src/workos/pipes/models/data_integrations_upsert_client_credentials_request.py",
     "src/workos/pipes/models/data_integrations_vend_credentials_request.py",
     "src/workos/pipes/models/organization_connected_account.py",
-    "src/workos/pipes/models/pipes_ownership.py",
     "src/workos/pipes/models/update_custom_provider_definition.py",
     "src/workos/pipes/models/update_data_integration.py",
     "src/workos/pipes_provider/__init__.py",
-    "src/workos/pipes_provider/_resource.py",
     "src/workos/pipes_provider/models/__init__.py",
-    "src/workos/pipes_provider/models/configure_data_integration_body.py",
-    "src/workos/pipes_provider/models/data_integration_configuration_list_response.py",
-    "src/workos/pipes_provider/models/data_integration_configuration_response.py",
-    "src/workos/pipes_provider/models/data_integration_credentials.py",
-    "src/workos/pipes_provider/models/pipes_provider_ownership.py",
     "src/workos/platform_teams/__init__.py",
     "src/workos/platform_teams/_resource.py",
     "src/workos/platform_teams/models/__init__.py",
     "src/workos/platform_teams/models/create_team.py",
     "src/workos/platform_teams/models/team.py",
+    "src/workos/protected_resources/__init__.py",
+    "src/workos/protected_resources/_resource.py",
+    "src/workos/protected_resources/models/__init__.py",
+    "src/workos/protected_resources/models/protected_resource_permission.py",
+    "src/workos/protected_resources/models/protected_resources_create_request.py",
+    "src/workos/protected_resources/models/protected_resources_create_request_permission.py",
+    "src/workos/protected_resources/models/protected_resources_link_permission_request.py",
+    "src/workos/protected_resources/models/protected_resources_link_permissions_request.py",
+    "src/workos/protected_resources/models/protected_resources_link_permissions_request_permission.py",
+    "src/workos/protected_resources/models/protected_resources_update_request.py",
     "src/workos/radar/__init__.py",
     "src/workos/radar/_resource.py",
     "src/workos/radar/models/__init__.py",
@@ -1099,8 +1160,8 @@
     "src/workos/types/organizations/__init__.py",
     "src/workos/types/organizations_issuer_trusts/__init__.py",
     "src/workos/types/pipes/__init__.py",
-    "src/workos/types/pipes_provider/__init__.py",
     "src/workos/types/platform_teams/__init__.py",
+    "src/workos/types/protected_resources/__init__.py",
     "src/workos/types/radar/__init__.py",
     "src/workos/types/sso/__init__.py",
     "src/workos/types/user_management/__init__.py",
@@ -1112,7 +1173,6 @@
     "src/workos/user_management/models/__init__.py",
     "src/workos/user_management/models/authenticate_response.py",
     "src/workos/user_management/models/authenticate_response_oauth_token.py",
-    "src/workos/user_management/models/authkit_oauth_resource.py",
     "src/workos/user_management/models/authorization_code_session_authenticate_request.py",
     "src/workos/user_management/models/authorized_connect_application_list_data.py",
     "src/workos/user_management/models/confirm_email_change.py",
@@ -1139,6 +1199,8 @@
     "src/workos/user_management/models/jwks_response.py",
     "src/workos/user_management/models/jwks_response_keys.py",
     "src/workos/user_management/models/jwt_template_response.py",
+    "src/workos/user_management/models/logout_uri.py",
+    "src/workos/user_management/models/logout_uris_create_request.py",
     "src/workos/user_management/models/magic_auth.py",
     "src/workos/user_management/models/magic_auth_code_session_authenticate_request.py",
     "src/workos/user_management/models/magic_auth_send_magic_auth_code_and_return_response.py",
@@ -1161,6 +1223,7 @@
     "src/workos/user_management/models/send_verification_email_response.py",
     "src/workos/user_management/models/sso_device_authorization_request.py",
     "src/workos/user_management/models/update_jwt_template.py",
+    "src/workos/user_management/models/update_redirect_uri.py",
     "src/workos/user_management/models/update_user.py",
     "src/workos/user_management/models/user_api_key.py",
     "src/workos/user_management/models/user_api_key_owner.py",
@@ -1187,12 +1250,20 @@
     "src/workos/vault/models/decrypt_request.py",
     "src/workos/vault/models/decrypt_response.py",
     "src/workos/vault/models/delete_object_response.py",
+    "src/workos/vault/models/delete_vault_key_response.py",
     "src/workos/vault/models/object_metadata.py",
     "src/workos/vault/models/object_summary.py",
     "src/workos/vault/models/object_version.py",
     "src/workos/vault/models/object_without_value.py",
     "src/workos/vault/models/rekey_request.py",
     "src/workos/vault/models/update_object_request.py",
+    "src/workos/vault/models/update_vault_key_request.py",
+    "src/workos/vault/models/update_vault_key_response.py",
+    "src/workos/vault/models/vault_key.py",
+    "src/workos/vault/models/vault_key_metadata_request.py",
+    "src/workos/vault/models/vault_key_metadata_response.py",
+    "src/workos/vault/models/vault_key_rotation.py",
+    "src/workos/vault/models/vault_key_summary.py",
     "src/workos/vault/models/vault_object.py",
     "src/workos/vault/models/vault_order.py",
     "src/workos/vault/models/version_list_response.py",
@@ -1253,6 +1324,10 @@
     "tests/fixtures/agent_blueprints_update_request_permission.json",
     "tests/fixtures/agent_blueprints_update_request_session_setting.json",
     "tests/fixtures/agent_credential_validation.json",
+    "tests/fixtures/agent_identity_deleted.json",
+    "tests/fixtures/agent_identity_deleted_data.json",
+    "tests/fixtures/agent_identity_merged.json",
+    "tests/fixtures/agent_identity_merged_data.json",
     "tests/fixtures/agent_instance.json",
     "tests/fixtures/agent_instance_created.json",
     "tests/fixtures/agent_instance_created_data.json",
@@ -1306,8 +1381,19 @@
     "tests/fixtures/api_key_updated_data_owner.json",
     "tests/fixtures/api_key_updated_data_previous_attribute.json",
     "tests/fixtures/api_key_validation_response.json",
+    "tests/fixtures/application_client_access_denied.json",
+    "tests/fixtures/application_client_access_denied_data.json",
     "tests/fixtures/application_consent_required_error_body.json",
     "tests/fixtures/application_credentials_list_item.json",
+    "tests/fixtures/application_grant_created.json",
+    "tests/fixtures/application_grant_created_data.json",
+    "tests/fixtures/application_grant_created_data_application_actor.json",
+    "tests/fixtures/application_grant_created_data_application_authorization.json",
+    "tests/fixtures/application_grant_created_data_authkit_oauth_resource.json",
+    "tests/fixtures/application_grant_downscoped.json",
+    "tests/fixtures/application_grant_downscoped_data.json",
+    "tests/fixtures/application_grant_revoked.json",
+    "tests/fixtures/application_grant_revoked_data.json",
     "tests/fixtures/application_token_exchange_failed.json",
     "tests/fixtures/application_token_exchange_failed_data.json",
     "tests/fixtures/application_token_exchange_failed_data_error.json",
@@ -1412,7 +1498,10 @@
     "tests/fixtures/challenge_authentication_factor.json",
     "tests/fixtures/check_authorization.json",
     "tests/fixtures/claim_view_response.json",
+    "tests/fixtures/claim_view_response_agent_client.json",
+    "tests/fixtures/claim_view_response_agent_profile.json",
     "tests/fixtures/claim_view_response_organization.json",
+    "tests/fixtures/claim_view_response_resource.json",
     "tests/fixtures/client_api_token.json",
     "tests/fixtures/client_api_token_response.json",
     "tests/fixtures/client_credentials_data_integration_vended_credential.json",
@@ -1528,8 +1617,10 @@
     "tests/fixtures/data_integrations_vend_credentials_request.json",
     "tests/fixtures/decrypt_request.json",
     "tests/fixtures/decrypt_response.json",
+    "tests/fixtures/default_redirect_uri_required_error_body.json",
     "tests/fixtures/delete_group_role_assignments_by_criteria.json",
     "tests/fixtures/delete_object_response.json",
+    "tests/fixtures/delete_vault_key_response.json",
     "tests/fixtures/device_authorization_response.json",
     "tests/fixtures/device_code_session_authenticate_request.json",
     "tests/fixtures/directory.json",
@@ -1707,6 +1798,7 @@
     "tests/fixtures/invalid_idp_sso_url_error_body.json",
     "tests/fixtures/invalid_link_authorization_code_oauth_error_body.json",
     "tests/fixtures/invalid_locale_error_body.json",
+    "tests/fixtures/invalid_logout_uri_error_body.json",
     "tests/fixtures/invalid_metadata_error_body.json",
     "tests/fixtures/invalid_one_time_code_error_body.json",
     "tests/fixtures/invalid_organization_id_error_body.json",
@@ -1720,6 +1812,7 @@
     "tests/fixtures/invalid_request_parameters_error_body_with_errors.json",
     "tests/fixtures/invalid_role_error_body.json",
     "tests/fixtures/invalid_url_error_body.json",
+    "tests/fixtures/invalid_wildcard_logout_uri_error_body.json",
     "tests/fixtures/invitation.json",
     "tests/fixtures/invitation_accepted.json",
     "tests/fixtures/invitation_accepted_data.json",
@@ -1769,11 +1862,14 @@
     "tests/fixtures/list_flag.json",
     "tests/fixtures/list_group.json",
     "tests/fixtures/list_group_role_assignment.json",
+    "tests/fixtures/list_logout_uri.json",
     "tests/fixtures/list_metadata.json",
     "tests/fixtures/list_object_summary.json",
     "tests/fixtures/list_organization.json",
     "tests/fixtures/list_organization_api_key.json",
     "tests/fixtures/list_organization_authorized_connect_application_list_data.json",
+    "tests/fixtures/list_protected_resource.json",
+    "tests/fixtures/list_protected_resource_permission.json",
     "tests/fixtures/list_redirect_uri.json",
     "tests/fixtures/list_user.json",
     "tests/fixtures/list_user_api_key.json",
@@ -1782,8 +1878,11 @@
     "tests/fixtures/list_user_organization_membership_base_list_data.json",
     "tests/fixtures/list_user_role_assignment.json",
     "tests/fixtures/list_user_sessions_list_item.json",
+    "tests/fixtures/list_vault_key_summary.json",
     "tests/fixtures/list_waitlist_entry.json",
     "tests/fixtures/list_webhook_endpoint.json",
+    "tests/fixtures/logout_uri.json",
+    "tests/fixtures/logout_uris_create_request.json",
     "tests/fixtures/magic_auth.json",
     "tests/fixtures/magic_auth_code_session_authenticate_request.json",
     "tests/fixtures/magic_auth_created.json",
@@ -1902,6 +2001,17 @@
     "tests/fixtures/policy_denied_error_body.json",
     "tests/fixtures/portal_link_response.json",
     "tests/fixtures/profile.json",
+    "tests/fixtures/protected_resource.json",
+    "tests/fixtures/protected_resource_created.json",
+    "tests/fixtures/protected_resource_deleted.json",
+    "tests/fixtures/protected_resource_permission.json",
+    "tests/fixtures/protected_resource_updated.json",
+    "tests/fixtures/protected_resources_create_request.json",
+    "tests/fixtures/protected_resources_create_request_permission.json",
+    "tests/fixtures/protected_resources_link_permission_request.json",
+    "tests/fixtures/protected_resources_link_permissions_request.json",
+    "tests/fixtures/protected_resources_link_permissions_request_permission.json",
+    "tests/fixtures/protected_resources_update_request.json",
     "tests/fixtures/radar_challenge.json",
     "tests/fixtures/radar_challenge_created.json",
     "tests/fixtures/radar_challenge_created_data.json",
@@ -2021,11 +2131,14 @@
     "tests/fixtures/update_object_request.json",
     "tests/fixtures/update_organization.json",
     "tests/fixtures/update_organization_role.json",
+    "tests/fixtures/update_redirect_uri.json",
     "tests/fixtures/update_role.json",
     "tests/fixtures/update_user.json",
     "tests/fixtures/update_user_organization_membership.json",
     "tests/fixtures/update_user_organization_membership_with_role_slug.json",
     "tests/fixtures/update_user_organization_membership_with_role_slugs.json",
+    "tests/fixtures/update_vault_key_request.json",
+    "tests/fixtures/update_vault_key_response.json",
     "tests/fixtures/update_webhook_endpoint.json",
     "tests/fixtures/user.json",
     "tests/fixtures/user_api_key.json",
@@ -2081,6 +2194,11 @@
     "tests/fixtures/vault_kek_created_data.json",
     "tests/fixtures/vault_kek_deleted.json",
     "tests/fixtures/vault_kek_deleted_data.json",
+    "tests/fixtures/vault_key.json",
+    "tests/fixtures/vault_key_metadata_request.json",
+    "tests/fixtures/vault_key_metadata_response.json",
+    "tests/fixtures/vault_key_rotation.json",
+    "tests/fixtures/vault_key_summary.json",
     "tests/fixtures/vault_metadata_read.json",
     "tests/fixtures/vault_metadata_read_data.json",
     "tests/fixtures/vault_names_listed.json",
@@ -2101,6 +2219,7 @@
     "tests/fixtures/webhook_endpoint.json",
     "tests/fixtures/widget_session_token.json",
     "tests/fixtures/widget_session_token_response.json",
+    "tests/fixtures/wildcard_default_redirect_uri_not_allowed_error_body.json",
     "tests/test_admin_portal.py",
     "tests/test_admin_portal_models_round_trip.py",
     "tests/test_agents.py",
@@ -2136,10 +2255,10 @@
     "tests/test_organizations_models_round_trip.py",
     "tests/test_pipes.py",
     "tests/test_pipes_models_round_trip.py",
-    "tests/test_pipes_provider.py",
-    "tests/test_pipes_provider_models_round_trip.py",
     "tests/test_platform_teams.py",
     "tests/test_platform_teams_models_round_trip.py",
+    "tests/test_protected_resources.py",
+    "tests/test_protected_resources_models_round_trip.py",
     "tests/test_radar.py",
     "tests/test_radar_models_round_trip.py",
     "tests/test_sso.py",
@@ -2188,6 +2307,10 @@
     },
     "POST /agents/credentials/validate": {
       "sdkMethod": "create_validate",
+      "service": "agents"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "list_registrations",
       "service": "agents"
     },
     "GET /agents/registrations/{id}": {
@@ -2526,70 +2649,6 @@
       "sdkMethod": "delete_connection",
       "service": "sso"
     },
-    "GET /data-integrations": {
-      "sdkMethod": "list_data_integrations",
-      "service": "pipes"
-    },
-    "POST /data-integrations": {
-      "sdkMethod": "create_data_integration",
-      "service": "pipes"
-    },
-    "POST /data-integrations/finish": {
-      "sdkMethod": "finish_connection",
-      "service": "pipes"
-    },
-    "GET /data-integrations/{slug}": {
-      "sdkMethod": "get_data_integration",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}": {
-      "sdkMethod": "update_data_integration",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}": {
-      "sdkMethod": "delete_data_integration",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/api-key": {
-      "sdkMethod": "create_data_integration_api_key",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/api-key": {
-      "sdkMethod": "update_data_integration_api_key",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/authorize": {
-      "sdkMethod": "authorize_data_integration",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/client-credentials": {
-      "sdkMethod": "create_data_integration_client_credential",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/client-credentials": {
-      "sdkMethod": "update_data_integration_client_credentials",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/credentials": {
-      "sdkMethod": "create_data_integration_credential",
-      "service": "pipes"
-    },
-    "GET /data-integrations/{slug}/organization": {
-      "sdkMethod": "list_data_integration_organization",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/organization": {
-      "sdkMethod": "update_data_integration_organization",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}/organization": {
-      "sdkMethod": "delete_data_integration_organization",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{provider}/token": {
-      "sdkMethod": "get_access_token",
-      "service": "pipes"
-    },
     "GET /directories": {
       "sdkMethod": "list_directories",
       "service": "directory_sync"
@@ -2702,6 +2761,14 @@
       "sdkMethod": "update_organization_audit_logs_retention",
       "service": "audit_logs"
     },
+    "GET /organizations/{organizationId}/data_integration_configurations": {
+      "sdkMethod": "list_organization_data_integration_configurations",
+      "service": "pipes"
+    },
+    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
+      "sdkMethod": "update_organization_data_integration_configuration",
+      "service": "pipes"
+    },
     "GET /organizations/{organizationId}/api_keys": {
       "sdkMethod": "list_organization_api_keys",
       "service": "api_keys"
@@ -2709,14 +2776,6 @@
     "POST /organizations/{organizationId}/api_keys": {
       "sdkMethod": "create_organization_api_key",
       "service": "api_keys"
-    },
-    "GET /organizations/{organizationId}/data_integration_configurations": {
-      "sdkMethod": "list_organization_data_integration_configurations",
-      "service": "pipes_provider"
-    },
-    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
-      "sdkMethod": "update_organization_data_integration_configuration",
-      "service": "pipes_provider"
     },
     "GET /organizations/{organizationId}/feature-flags": {
       "sdkMethod": "list_organization_feature_flags",
@@ -2837,6 +2896,62 @@
     "POST /portal/revoke_link": {
       "sdkMethod": "revoke_link",
       "service": "admin_portal"
+    },
+    "GET /protected_resources": {
+      "sdkMethod": "list_protected_resources",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources": {
+      "sdkMethod": "create_protected_resource",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}": {
+      "sdkMethod": "get_protected_resource",
+      "service": "protected_resources"
+    },
+    "PATCH /protected_resources/{id}": {
+      "sdkMethod": "update_protected_resource",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}": {
+      "sdkMethod": "delete_protected_resource",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "update_protected_resource_agent_blueprint",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "delete_protected_resource_agent_blueprint",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/indicators": {
+      "sdkMethod": "list_protected_resource_indicators",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "update_protected_resource_indicator",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "delete_protected_resource_indicator",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/permissions": {
+      "sdkMethod": "list_protected_resource_permissions",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources/{id}/permissions": {
+      "sdkMethod": "create_protected_resource_permission",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "update_protected_resource_permission",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "delete_protected_resource_permission",
+      "service": "protected_resources"
     },
     "POST /radar/attempts": {
       "sdkMethod": "create_attempt",
@@ -2962,6 +3077,10 @@
       "sdkMethod": "get_user_by_external_id",
       "service": "user_management"
     },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "get_identity",
+      "service": "user_management"
+    },
     "GET /user_management/users/{id}": {
       "sdkMethod": "get_user",
       "service": "user_management"
@@ -3034,6 +3153,18 @@
       "sdkMethod": "update_jwt_template",
       "service": "user_management"
     },
+    "GET /user_management/logout_uris": {
+      "sdkMethod": "list_logout_uris",
+      "service": "user_management"
+    },
+    "POST /user_management/logout_uris": {
+      "sdkMethod": "create_logout_uris",
+      "service": "user_management"
+    },
+    "DELETE /user_management/logout_uris/{id}": {
+      "sdkMethod": "delete_logout_uris",
+      "service": "user_management"
+    },
     "POST /user_management/magic_auth": {
       "sdkMethod": "create_magic_auth",
       "service": "user_management"
@@ -3080,6 +3211,14 @@
     },
     "POST /user_management/redirect_uris": {
       "sdkMethod": "create_redirect_uri",
+      "service": "user_management"
+    },
+    "GET /user_management/redirect_uris/{id}": {
+      "sdkMethod": "get_redirect_uris",
+      "service": "user_management"
+    },
+    "PATCH /user_management/redirect_uris/{id}": {
+      "sdkMethod": "update_redirect_uris",
       "service": "user_management"
     },
     "DELETE /user_management/redirect_uris/{id}": {
@@ -3154,6 +3293,10 @@
       "sdkMethod": "create_waitlist_entry",
       "service": "user_management"
     },
+    "GET /vault/v1/keys": {
+      "sdkMethod": "list_keys",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/data-key": {
       "sdkMethod": "create_data_key",
       "service": "vault"
@@ -3162,8 +3305,24 @@
       "sdkMethod": "create_decrypt",
       "service": "vault"
     },
+    "PUT /vault/v1/keys/metadata": {
+      "sdkMethod": "update_metadata",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/rekey": {
       "sdkMethod": "create_rekey",
+      "service": "vault"
+    },
+    "GET /vault/v1/keys/{id}": {
+      "sdkMethod": "get_key",
+      "service": "vault"
+    },
+    "PUT /vault/v1/keys/{id}": {
+      "sdkMethod": "update_key",
+      "service": "vault"
+    },
+    "DELETE /vault/v1/keys/{id}": {
+      "sdkMethod": "delete_key",
       "service": "vault"
     },
     "GET /vault/v1/kv": {
@@ -3266,6 +3425,70 @@
       "sdkMethod": "get_export",
       "service": "audit_logs"
     },
+    "GET /data-integrations": {
+      "sdkMethod": "list_data_integrations",
+      "service": "pipes"
+    },
+    "POST /data-integrations": {
+      "sdkMethod": "create_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/finish": {
+      "sdkMethod": "finish_connection",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}": {
+      "sdkMethod": "get_data_integration",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}": {
+      "sdkMethod": "update_data_integration",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}": {
+      "sdkMethod": "delete_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/api-key": {
+      "sdkMethod": "create_data_integration_api_key",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/api-key": {
+      "sdkMethod": "update_data_integration_api_key",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/authorize": {
+      "sdkMethod": "authorize_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "create_data_integration_client_credential",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "update_data_integration_client_credentials",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/credentials": {
+      "sdkMethod": "create_data_integration_credential",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}/organization": {
+      "sdkMethod": "list_data_integration_organization",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/organization": {
+      "sdkMethod": "update_data_integration_organization",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}/organization": {
+      "sdkMethod": "delete_data_integration_organization",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{provider}/token": {
+      "sdkMethod": "get_access_token",
+      "service": "pipes"
+    },
     "GET /directory_groups": {
       "sdkMethod": "list_groups",
       "service": "directory_sync"
@@ -3281,14 +3504,6 @@
     "GET /directory_users/{id}": {
       "sdkMethod": "get_user",
       "service": "directory_sync"
-    },
-    "GET /agents/registrations": {
-      "sdkMethod": "list_registrations",
-      "service": "agents"
-    },
-    "GET /user_management/users/identities/{provider}/{idp_id}": {
-      "sdkMethod": "get_identity",
-      "service": "user_management"
     }
   }
 }

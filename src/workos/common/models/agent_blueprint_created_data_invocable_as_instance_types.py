@@ -13,6 +13,7 @@ class AgentBlueprintCreatedDataInvocableAsInstanceTypes(str, Enum):
 
     DELEGATED = "delegated"
     AUTONOMOUS = "autonomous"
+    ANONYMOUS = "anonymous"
 
     @classmethod
     def _missing_(
@@ -27,5 +28,5 @@ class AgentBlueprintCreatedDataInvocableAsInstanceTypes(str, Enum):
 
 
 AgentBlueprintCreatedDataInvocableAsInstanceTypesLiteral: TypeAlias = Literal[
-    "delegated", "autonomous"
+    "delegated", "autonomous", "anonymous"
 ]

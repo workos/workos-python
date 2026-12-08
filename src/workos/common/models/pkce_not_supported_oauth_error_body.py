@@ -9,8 +9,8 @@ from workos._types import _raise_deserialize_error
 
 
 @dataclass(slots=True)
-class PkceNotSupportedOAuthErrorBody:
-    """Pkce Not Supported O Auth Error Body model."""
+class PKCENotSupportedOAuthErrorBody:
+    """PKCE Not Supported O Auth Error Body model."""
 
     error: Literal["pkce_not_supported"]
     """The OAuth error code."""
@@ -18,7 +18,7 @@ class PkceNotSupportedOAuthErrorBody:
     """A human-readable description of the error."""
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> PkceNotSupportedOAuthErrorBody:
+    def from_dict(cls, data: dict[str, Any]) -> PKCENotSupportedOAuthErrorBody:
         """Deserialize from a dictionary."""
         try:
             return cls(
@@ -26,7 +26,7 @@ class PkceNotSupportedOAuthErrorBody:
                 error_description=data["error_description"],
             )
         except (KeyError, ValueError) as e:
-            _raise_deserialize_error("PkceNotSupportedOAuthErrorBody", e)
+            _raise_deserialize_error("PKCENotSupportedOAuthErrorBody", e)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dictionary."""

@@ -5,6 +5,12 @@
       "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
       "name": "Prospecting Agent",
       "description": "Finds and qualifies sales prospects.",
+      "permissions_enforcement": "rbac",
+      "allowed_auth_methods": [
+        "api_key",
+        "mcp",
+        "ema"
+      ],
       "permissions": [
         "crm:read",
         "email:send"

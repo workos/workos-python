@@ -37,7 +37,7 @@ class CustomProviderDefinition:
     token_body_content_type: str | None = None
     """The Content-Type used when exchanging the token request."""
     authenticate_via: CustomProviderDefinitionAuthenticateVia | None = None
-    """How client credentials are sent when exchanging authorization codes and refreshing tokens."""
+    """How client credentials are sent when exchanging authorization codes and refreshing tokens. Use `none` for public OAuth clients with PKCE and no client secret."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CustomProviderDefinition:

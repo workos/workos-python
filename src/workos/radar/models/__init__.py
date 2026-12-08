@@ -24,6 +24,7 @@ from .radar_detection_evidence import (
 from .radar_list_action import RadarListAction as RadarListAction
 from .radar_list_action import RadarListActionLiteral as RadarListActionLiteral
 from .radar_list_type import RadarListType as RadarListType
+from .radar_list_type import RadarListTypeLiteral as RadarListTypeLiteral
 from .radar_standalone_assess_request import (
     RadarStandaloneAssessRequest as RadarStandaloneAssessRequest,
 )

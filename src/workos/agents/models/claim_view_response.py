@@ -9,7 +9,10 @@ from typing import Any, cast
 from workos._types import _raise_deserialize_error
 from workos.common.models.claim_view_response_status import ClaimViewResponseStatus
 
+from .claim_view_response_agent_client import ClaimViewResponseAgentClient
+from .claim_view_response_agent_profile import ClaimViewResponseAgentProfile
 from .claim_view_response_organization import ClaimViewResponseOrganization
+from .claim_view_response_resource import ClaimViewResponseResource
 
 
 @dataclass(slots=True)
@@ -20,10 +23,18 @@ class ClaimViewResponse:
     """The agent registration ID."""
     status: ClaimViewResponseStatus
     """Current status of the agent registration."""
-    user_code: str
-    """The user code the agent needs to complete the claim."""
+    user_code: str | None
+    """The user code the agent needs to complete the claim. Null while the user must first consent at claim/approve."""
     organizations: list[ClaimViewResponseOrganization]
     """Organizations the user belongs to, offered as placement choices."""
+    agent_client: ClaimViewResponseAgentClient | None = None
+    """The agent client asking for access. Present when consent is required."""
+    resource: ClaimViewResponseResource | None = None
+    """The resource the agent asks to access. Present when consent is required."""
+    organization: ClaimViewResponseOrganization | None = None
+    """The selected (or only) organization. Null while the user must choose one. Present when consent is required."""
+    agent_profiles: list[ClaimViewResponseAgentProfile] | None = None
+    """Agent profiles the user may grant in the organization. Empty when none is eligible. Present when consent is required."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ClaimViewResponse:
@@ -37,6 +48,27 @@ class ClaimViewResponse:
                     ClaimViewResponseOrganization.from_dict(cast(dict[str, Any], item))
                     for item in cast(list[Any], data["organizations"])
                 ],
+                agent_client=ClaimViewResponseAgentClient.from_dict(
+                    cast(dict[str, Any], _v_agent_client)
+                )
+                if (_v_agent_client := data.get("agent_client")) is not None
+                else None,
+                resource=ClaimViewResponseResource.from_dict(
+                    cast(dict[str, Any], _v_resource)
+                )
+                if (_v_resource := data.get("resource")) is not None
+                else None,
+                organization=ClaimViewResponseOrganization.from_dict(
+                    cast(dict[str, Any], _v_organization)
+                )
+                if (_v_organization := data.get("organization")) is not None
+                else None,
+                agent_profiles=[
+                    ClaimViewResponseAgentProfile.from_dict(cast(dict[str, Any], item))
+                    for item in cast(list[Any], _v_agent_profiles)
+                ]
+                if (_v_agent_profiles := data.get("agent_profiles")) is not None
+                else None,
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("ClaimViewResponse", e)
@@ -48,6 +80,21 @@ class ClaimViewResponse:
         result["status"] = (
             self.status.value if isinstance(self.status, Enum) else self.status
         )
-        result["user_code"] = self.user_code
+        if self.user_code is not None:
+            result["user_code"] = self.user_code
+        else:
+            result["user_code"] = None
         result["organizations"] = [item.to_dict() for item in self.organizations]
+        if self.agent_client is not None:
+            result["agent_client"] = self.agent_client.to_dict()
+        if self.resource is not None:
+            result["resource"] = self.resource.to_dict()
+        else:
+            result["resource"] = None
+        if self.organization is not None:
+            result["organization"] = self.organization.to_dict()
+        else:
+            result["organization"] = None
+        if self.agent_profiles is not None:
+            result["agent_profiles"] = [item.to_dict() for item in self.agent_profiles]
         return result

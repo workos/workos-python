@@ -6,6 +6,9 @@
     "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
     "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
     "issuer": "https://example.okta.com",
+    "unverified_email": "user@example.com",
+    "unverified_email_domain": "example.com",
+    "signature_verified": false,
     "error": {
       "code": "invalid_grant",
       "message": "The assertion issuer is not trusted in this environment."

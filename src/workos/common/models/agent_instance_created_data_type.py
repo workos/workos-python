@@ -9,5 +9,7 @@ from .agent_blueprint_created_data_invocable_as_instance_types import (
 AgentInstanceCreatedDataType: TypeAlias = (
     AgentBlueprintCreatedDataInvocableAsInstanceTypes
 )
-AgentInstanceCreatedDataTypeLiteral: TypeAlias = Literal["delegated", "autonomous"]
+AgentInstanceCreatedDataTypeLiteral: TypeAlias = Literal[
+    "delegated", "autonomous", "anonymous"
+]
 __all__ = ["AgentInstanceCreatedDataType", "AgentInstanceCreatedDataTypeLiteral"]

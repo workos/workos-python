@@ -8,8 +8,8 @@ from enum import Enum
 from typing import Literal, TypeAlias
 
 
-class RadarDetectionBotDetectionDetailsIpRisk(str, Enum):
-    """Known values for RadarDetectionBotDetectionDetailsIpRisk."""
+class RadarDetectionBotDetectionDetailsIPRisk(str, Enum):
+    """Known values for RadarDetectionBotDetectionDetailsIPRisk."""
 
     ABUSER = "abuser"
     ANONYMOUS = "anonymous"
@@ -18,7 +18,7 @@ class RadarDetectionBotDetectionDetailsIpRisk(str, Enum):
     PROXY = "proxy"
 
     @classmethod
-    def _missing_(cls, value: object) -> RadarDetectionBotDetectionDetailsIpRisk | None:
+    def _missing_(cls, value: object) -> RadarDetectionBotDetectionDetailsIPRisk | None:
         if not isinstance(value, str):
             return None
         unknown = str.__new__(cls, value)
@@ -27,6 +27,6 @@ class RadarDetectionBotDetectionDetailsIpRisk(str, Enum):
         return unknown
 
 
-RadarDetectionBotDetectionDetailsIpRiskLiteral: TypeAlias = Literal[
+RadarDetectionBotDetectionDetailsIPRiskLiteral: TypeAlias = Literal[
     "abuser", "anonymous", "vpn", "tor", "proxy"
 ]

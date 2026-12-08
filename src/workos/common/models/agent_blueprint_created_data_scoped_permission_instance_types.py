@@ -10,7 +10,7 @@ AgentBlueprintCreatedDataScopedPermissionInstanceTypes: TypeAlias = (
     AgentBlueprintCreatedDataInvocableAsInstanceTypes
 )
 AgentBlueprintCreatedDataScopedPermissionInstanceTypesLiteral: TypeAlias = Literal[
-    "delegated", "autonomous"
+    "delegated", "autonomous", "anonymous"
 ]
 __all__ = [
     "AgentBlueprintCreatedDataScopedPermissionInstanceTypes",

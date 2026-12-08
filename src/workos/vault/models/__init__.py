@@ -8,12 +8,24 @@ from .create_object_request import CreateObjectRequest as CreateObjectRequest
 from .decrypt_request import DecryptRequest as DecryptRequest
 from .decrypt_response import DecryptResponse as DecryptResponse
 from .delete_object_response import DeleteObjectResponse as DeleteObjectResponse
+from .delete_vault_key_response import DeleteVaultKeyResponse as DeleteVaultKeyResponse
 from .object_metadata import ObjectMetadata as ObjectMetadata
 from .object_summary import ObjectSummary as ObjectSummary
 from .object_version import ObjectVersion as ObjectVersion
 from .object_without_value import ObjectWithoutValue as ObjectWithoutValue
 from .rekey_request import RekeyRequest as RekeyRequest
 from .update_object_request import UpdateObjectRequest as UpdateObjectRequest
+from .update_vault_key_request import UpdateVaultKeyRequest as UpdateVaultKeyRequest
+from .update_vault_key_response import UpdateVaultKeyResponse as UpdateVaultKeyResponse
+from .vault_key import VaultKey as VaultKey
+from .vault_key_metadata_request import (
+    VaultKeyMetadataRequest as VaultKeyMetadataRequest,
+)
+from .vault_key_metadata_response import (
+    VaultKeyMetadataResponse as VaultKeyMetadataResponse,
+)
+from .vault_key_rotation import VaultKeyRotation as VaultKeyRotation
+from .vault_key_summary import VaultKeySummary as VaultKeySummary
 from .vault_object import VaultObject as VaultObject
 from .vault_order import VaultOrder as VaultOrder
 from .vault_order import VaultOrderLiteral as VaultOrderLiteral

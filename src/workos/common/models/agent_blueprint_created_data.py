@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any, Literal, cast
 
 from workos._types import _raise_deserialize_error
 
+from .agent_blueprint_created_data_allowed_auth_methods import (
+    AgentBlueprintCreatedDataAllowedAuthMethods,
+)
 from .agent_blueprint_created_data_invocable_as import (
     AgentBlueprintCreatedDataInvocableAs,
 )
 from .agent_blueprint_created_data_invocable_by import (
     AgentBlueprintCreatedDataInvocableBy,
+)
+from .agent_blueprint_created_data_permissions_enforcement import (
+    AgentBlueprintCreatedDataPermissionsEnforcement,
 )
 from .agent_blueprint_created_data_scoped_permission import (
     AgentBlueprintCreatedDataScopedPermission,
@@ -43,6 +50,14 @@ class AgentBlueprintCreatedData:
     """The timestamp when the agent blueprint was created."""
     updated_at: str
     """The timestamp when the agent blueprint was last updated."""
+    permissions_enforcement: AgentBlueprintCreatedDataPermissionsEnforcement | None = (
+        None
+    )
+    """How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Absent from events emitted before this field was added."""
+    allowed_auth_methods: list[AgentBlueprintCreatedDataAllowedAuthMethods] | None = (
+        None
+    )
+    """Authorization methods that may mint grants or sessions for this blueprint: `api_key`, `mcp`, `ema`, and/or `agent_registration`. Absent from events emitted before this field was added."""
     permissions: list[str] | None = None
     """Deprecated: use `scoped_permissions`. Slugs of every permission in the ceiling, across all instance types.
 
@@ -70,6 +85,19 @@ class AgentBlueprintCreatedData:
                 ),
                 created_at=data["created_at"],
                 updated_at=data["updated_at"],
+                permissions_enforcement=AgentBlueprintCreatedDataPermissionsEnforcement(
+                    _v_permissions_enforcement
+                )
+                if (_v_permissions_enforcement := data.get("permissions_enforcement"))
+                is not None
+                else None,
+                allowed_auth_methods=[
+                    AgentBlueprintCreatedDataAllowedAuthMethods(item)
+                    for item in cast(list[Any], _v_allowed_auth_methods)
+                ]
+                if (_v_allowed_auth_methods := data.get("allowed_auth_methods"))
+                is not None
+                else None,
                 permissions=data.get("permissions"),
                 scoped_permissions=[
                     AgentBlueprintCreatedDataScopedPermission.from_dict(
@@ -98,6 +126,17 @@ class AgentBlueprintCreatedData:
         result["session_settings"] = self.session_settings.to_dict()
         result["created_at"] = self.created_at
         result["updated_at"] = self.updated_at
+        if self.permissions_enforcement is not None:
+            result["permissions_enforcement"] = (
+                self.permissions_enforcement.value
+                if isinstance(self.permissions_enforcement, Enum)
+                else self.permissions_enforcement
+            )
+        if self.allowed_auth_methods is not None:
+            result["allowed_auth_methods"] = [
+                item.value if isinstance(item, Enum) else item
+                for item in self.allowed_auth_methods
+            ]
         if self.permissions is not None:
             result["permissions"] = self.permissions
         if self.scoped_permissions is not None:

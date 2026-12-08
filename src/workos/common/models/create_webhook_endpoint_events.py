@@ -14,6 +14,8 @@ class CreateWebhookEndpointEvents(str, Enum):
     AGENT_BLUEPRINT_CREATED = "agent.blueprint.created"
     AGENT_BLUEPRINT_DELETED = "agent.blueprint.deleted"
     AGENT_BLUEPRINT_UPDATED = "agent.blueprint.updated"
+    AGENT_IDENTITY_DELETED = "agent.identity.deleted"
+    AGENT_IDENTITY_MERGED = "agent.identity.merged"
     AGENT_INSTANCE_CREATED = "agent.instance.created"
     AGENT_INSTANCE_DELETED = "agent.instance.deleted"
     AGENT_INSTANCE_SESSION_CREATED = "agent.instance.session.created"
@@ -143,6 +145,9 @@ class CreateWebhookEndpointEvents(str, Enum):
     PIPES_CONNECTED_ACCOUNT_REAUTHORIZATION_NEEDED = (
         "pipes.connected_account.reauthorization_needed"
     )
+    PROTECTED_RESOURCE_CREATED = "protected_resource.created"
+    PROTECTED_RESOURCE_DELETED = "protected_resource.deleted"
+    PROTECTED_RESOURCE_UPDATED = "protected_resource.updated"
     SESSION_CREATED = "session.created"
     SESSION_REVOKED = "session.revoked"
     WAITLIST_USER_APPROVED = "waitlist_user.approved"
@@ -163,6 +168,8 @@ CreateWebhookEndpointEventsLiteral: TypeAlias = Literal[
     "agent.blueprint.created",
     "agent.blueprint.deleted",
     "agent.blueprint.updated",
+    "agent.identity.deleted",
+    "agent.identity.merged",
     "agent.instance.created",
     "agent.instance.deleted",
     "agent.instance.session.created",
@@ -274,6 +281,9 @@ CreateWebhookEndpointEventsLiteral: TypeAlias = Literal[
     "pipes.connected_account.connection_failed",
     "pipes.connected_account.disconnected",
     "pipes.connected_account.reauthorization_needed",
+    "protected_resource.created",
+    "protected_resource.deleted",
+    "protected_resource.updated",
     "session.created",
     "session.revoked",
     "waitlist_user.approved",

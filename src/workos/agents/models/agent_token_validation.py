@@ -28,6 +28,8 @@ class AgentTokenValidation:
     """The delegating user carried in the `act.sub` claim of the token, or `null` for autonomous sessions."""
     session_expires_at: str
     """When the backing agent instance session expires."""
+    application_grant_id: str | None = None
+    """The application grant backing the token, or `null` when the token is backed by an agent instance session."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AgentTokenValidation:
@@ -42,6 +44,7 @@ class AgentTokenValidation:
                 intent=data["intent"],
                 acting_user_id=data["acting_user_id"],
                 session_expires_at=data["session_expires_at"],
+                application_grant_id=data.get("application_grant_id"),
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("AgentTokenValidation", e)
@@ -63,4 +66,8 @@ class AgentTokenValidation:
         else:
             result["acting_user_id"] = None
         result["session_expires_at"] = self.session_expires_at
+        if self.application_grant_id is not None:
+            result["application_grant_id"] = self.application_grant_id
+        else:
+            result["application_grant_id"] = None
         return result

@@ -10,8 +10,20 @@ if TYPE_CHECKING:
 from workos.common.models.agent_admin_validate_credential_request_type import (
     AgentAdminValidateCredentialRequestType,
 )
+from workos.common.models.agent_blueprints_create_request_allowed_auth_methods import (
+    AgentBlueprintsCreateRequestAllowedAuthMethods,
+)
+from workos.common.models.agent_blueprints_create_request_permissions_enforcement import (
+    AgentBlueprintsCreateRequestPermissionsEnforcement,
+)
 from workos.common.models.agent_blueprints_token_mint_token_request_type import (
     AgentBlueprintsTokenMintTokenRequestType,
+)
+from workos.common.models.agent_blueprints_update_request_allowed_auth_methods import (
+    AgentBlueprintsUpdateRequestAllowedAuthMethods,
+)
+from workos.common.models.agent_blueprints_update_request_permissions_enforcement import (
+    AgentBlueprintsUpdateRequestPermissionsEnforcement,
 )
 from workos.common.models.pagination_order import PaginationOrder
 
@@ -95,6 +107,11 @@ class Agents:
         *,
         name: str,
         description: str | None = None,
+        permissions_enforcement: AgentBlueprintsCreateRequestPermissionsEnforcement
+        | str
+        | None = None,
+        allowed_auth_methods: list[AgentBlueprintsCreateRequestAllowedAuthMethods | str]
+        | None = None,
         permissions: list[AgentBlueprintsCreateRequestPermission | str] | None = None,
         invocable_by: AgentBlueprintsCreateRequestInvocableBy | None = None,
         invocable_as: AgentBlueprintsCreateRequestInvocableAs | None = None,
@@ -108,6 +125,8 @@ class Agents:
         Args:
             name: Human-readable name of the agent blueprint.
             description: Human-readable description of the agent blueprint.
+            permissions_enforcement: How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta.
+            allowed_auth_methods: Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none.
             permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
             invocable_by: Who may mint sessions from this blueprint.
             invocable_as: How sessions may be minted from this blueprint.
@@ -130,6 +149,10 @@ class Agents:
             for k, v in {
                 "name": name,
                 "description": description,
+                "permissions_enforcement": enum_value(permissions_enforcement)
+                if permissions_enforcement is not None
+                else None,
+                "allowed_auth_methods": allowed_auth_methods,
                 "permissions": permissions,
                 "invocable_by": invocable_by.to_dict()
                 if invocable_by is not None
@@ -187,6 +210,12 @@ class Agents:
         *,
         name: str | None = None,
         description: str | None | NotGiven = NOT_GIVEN,
+        permissions_enforcement: AgentBlueprintsUpdateRequestPermissionsEnforcement
+        | str
+        | None = None,
+        allowed_auth_methods: list[AgentBlueprintsUpdateRequestAllowedAuthMethods | str]
+        | None = None,
+        revoke_existing_grants: bool | None = None,
         permissions: list[AgentBlueprintsUpdateRequestPermission | str] | None = None,
         invocable_by: AgentBlueprintsUpdateRequestInvocableBy | None = None,
         invocable_as: AgentBlueprintsUpdateRequestInvocableAs | None = None,
@@ -201,6 +230,9 @@ class Agents:
             agent_blueprint_id: The unique ID of the agent blueprint.
             name: Human-readable name of the agent blueprint.
             description: Human-readable description of the agent blueprint. Pass `null` to clear it.
+            permissions_enforcement: How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta.
+            allowed_auth_methods: Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`.
+            revoke_existing_grants: When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`.
             permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
             invocable_by: Who may mint sessions from this blueprint. Omitted lists are left unchanged.
             invocable_as: How sessions may be minted from this blueprint. Omitted lists are left unchanged.
@@ -223,6 +255,11 @@ class Agents:
             k: v
             for k, v in {
                 "name": name,
+                "permissions_enforcement": enum_value(permissions_enforcement)
+                if permissions_enforcement is not None
+                else None,
+                "allowed_auth_methods": allowed_auth_methods,
+                "revoke_existing_grants": revoke_existing_grants,
                 "permissions": permissions,
                 "invocable_by": invocable_by.to_dict()
                 if invocable_by is not None
@@ -859,6 +896,11 @@ class AsyncAgents:
         *,
         name: str,
         description: str | None = None,
+        permissions_enforcement: AgentBlueprintsCreateRequestPermissionsEnforcement
+        | str
+        | None = None,
+        allowed_auth_methods: list[AgentBlueprintsCreateRequestAllowedAuthMethods | str]
+        | None = None,
         permissions: list[AgentBlueprintsCreateRequestPermission | str] | None = None,
         invocable_by: AgentBlueprintsCreateRequestInvocableBy | None = None,
         invocable_as: AgentBlueprintsCreateRequestInvocableAs | None = None,
@@ -872,6 +914,8 @@ class AsyncAgents:
         Args:
             name: Human-readable name of the agent blueprint.
             description: Human-readable description of the agent blueprint.
+            permissions_enforcement: How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta.
+            allowed_auth_methods: Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none.
             permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
             invocable_by: Who may mint sessions from this blueprint.
             invocable_as: How sessions may be minted from this blueprint.
@@ -894,6 +938,10 @@ class AsyncAgents:
             for k, v in {
                 "name": name,
                 "description": description,
+                "permissions_enforcement": enum_value(permissions_enforcement)
+                if permissions_enforcement is not None
+                else None,
+                "allowed_auth_methods": allowed_auth_methods,
                 "permissions": permissions,
                 "invocable_by": invocable_by.to_dict()
                 if invocable_by is not None
@@ -951,6 +999,12 @@ class AsyncAgents:
         *,
         name: str | None = None,
         description: str | None | NotGiven = NOT_GIVEN,
+        permissions_enforcement: AgentBlueprintsUpdateRequestPermissionsEnforcement
+        | str
+        | None = None,
+        allowed_auth_methods: list[AgentBlueprintsUpdateRequestAllowedAuthMethods | str]
+        | None = None,
+        revoke_existing_grants: bool | None = None,
         permissions: list[AgentBlueprintsUpdateRequestPermission | str] | None = None,
         invocable_by: AgentBlueprintsUpdateRequestInvocableBy | None = None,
         invocable_as: AgentBlueprintsUpdateRequestInvocableAs | None = None,
@@ -965,6 +1019,9 @@ class AsyncAgents:
             agent_blueprint_id: The unique ID of the agent blueprint.
             name: Human-readable name of the agent blueprint.
             description: Human-readable description of the agent blueprint. Pass `null` to clear it.
+            permissions_enforcement: How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta.
+            allowed_auth_methods: Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`.
+            revoke_existing_grants: When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`.
             permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
             invocable_by: Who may mint sessions from this blueprint. Omitted lists are left unchanged.
             invocable_as: How sessions may be minted from this blueprint. Omitted lists are left unchanged.
@@ -987,6 +1044,11 @@ class AsyncAgents:
             k: v
             for k, v in {
                 "name": name,
+                "permissions_enforcement": enum_value(permissions_enforcement)
+                if permissions_enforcement is not None
+                else None,
+                "allowed_auth_methods": allowed_auth_methods,
+                "revoke_existing_grants": revoke_existing_grants,
                 "permissions": permissions,
                 "invocable_by": invocable_by.to_dict()
                 if invocable_by is not None

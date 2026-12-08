@@ -18,11 +18,11 @@ from .radar_detection_bot_detection_details_email_pattern import (
     RadarDetectionBotDetectionDetailsEmailPattern,
 )
 from .radar_detection_bot_detection_details_ip_risk import (
-    RadarDetectionBotDetectionDetailsIpRisk,
+    RadarDetectionBotDetectionDetailsIPRisk,
 )
 from .radar_detection_bot_detection_signal import RadarDetectionBotDetectionSignal
 from .radar_detection_domain_sign_ups import RadarDetectionDomainSignUps
-from .radar_detection_ip_sign_ups import RadarDetectionIpSignUps
+from .radar_detection_ip_sign_ups import RadarDetectionIPSignUps
 
 
 @dataclass(slots=True)
@@ -33,13 +33,13 @@ class RadarDetectionBotDetectionDetails:
     """Every bot detection signal that fired."""
     decided_by: RadarDetectionBotDetectionDetailsDecidedBy | None = None
     """The signal that determined the verdict."""
-    ip_risk: list[RadarDetectionBotDetectionDetailsIpRisk] | None = None
+    ip_risk: list[RadarDetectionBotDetectionDetailsIPRisk] | None = None
     """Why the IP address is risky."""
     email_pattern: list[RadarDetectionBotDetectionDetailsEmailPattern] | None = None
     """Why the email address looks suspicious."""
     browser_signals: list[RadarDetectionBotDetectionDetailsBrowserSignals] | None = None
     """Why the browser looks automated."""
-    ip_sign_ups: RadarDetectionIpSignUps | None = None
+    ip_sign_ups: RadarDetectionIPSignUps | None = None
     """Recent sign-ups from this IP address."""
     domain_sign_ups: RadarDetectionDomainSignUps | None = None
     """Recent sign-ups from this email domain."""
@@ -59,7 +59,7 @@ class RadarDetectionBotDetectionDetails:
                 if (_v_decided_by := data.get("decided_by")) is not None
                 else None,
                 ip_risk=[
-                    RadarDetectionBotDetectionDetailsIpRisk(item)
+                    RadarDetectionBotDetectionDetailsIPRisk(item)
                     for item in cast(list[Any], _v_ip_risk)
                 ]
                 if (_v_ip_risk := data.get("ip_risk")) is not None
@@ -76,7 +76,7 @@ class RadarDetectionBotDetectionDetails:
                 ]
                 if (_v_browser_signals := data.get("browser_signals")) is not None
                 else None,
-                ip_sign_ups=RadarDetectionIpSignUps.from_dict(
+                ip_sign_ups=RadarDetectionIPSignUps.from_dict(
                     cast(dict[str, Any], _v_ip_sign_ups)
                 )
                 if (_v_ip_sign_ups := data.get("ip_sign_ups")) is not None

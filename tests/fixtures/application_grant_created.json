@@ -1,0 +1,67 @@
+{
+  "object": "event",
+  "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+  "event": "application.grant.created",
+  "data": {
+    "object": "application_grant",
+    "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "application_actor": {
+      "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "kind": "user",
+      "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "organization_membership_id": null,
+      "agent_instance_id": null
+    },
+    "kind": "connect",
+    "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "application_authorization": {
+      "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "kind": "authorization_code",
+      "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "device_authorization_id": null,
+      "session_refresh_token_id": null,
+      "connection_id": null,
+      "issuer_trust_id": null,
+      "application_credential_id": null,
+      "parent_application_grant_id": null,
+      "session_id": null,
+      "workos_api_key_id": null,
+      "agent_registration_id": null
+    },
+    "authkit_oauth_resource": {
+      "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "kind": "registered",
+      "uri": "https://mcp.example.com"
+    },
+    "scopes": [
+      "openid",
+      "profile"
+    ],
+    "revoked_at": null,
+    "created_at": "2026-01-15T12:00:00.000Z",
+    "updated_at": "2026-01-15T12:00:00.000Z"
+  },
+  "created_at": "2026-01-15T12:00:00.000Z",
+  "context": {
+    "google_analytics_client_id": "GA1.2.1234567890.1234567890",
+    "google_analytics_sessions": [
+      {
+        "containerId": "GTM-ABCDEF",
+        "sessionId": "1234567890",
+        "sessionNumber": "1"
+      }
+    ],
+    "ajs_anonymous_id": "ajs_anon_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "client_id": "client_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "actor": {
+      "id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "source": "api",
+      "name": "Jane Doe"
+    },
+    "previous_attributes": {
+      "key": {}
+    }
+  }
+}

@@ -55,6 +55,13 @@ from workos.common.models.organization_connected_account_state import (
     OrganizationConnectedAccountState,
 )
 from workos.common.models.pagination_order import PaginationOrder
+from workos.common.models.pipes_ownership import PipesOwnership
+from workos.organizations.models.data_integration_configuration_list_response import (
+    DataIntegrationConfigurationListResponse,
+)
+from workos.organizations.models.data_integration_configuration_response import (
+    DataIntegrationConfigurationResponse,
+)
 
 from .._pagination import AsyncPage, SyncPage
 from .._types import NOT_GIVEN, NotGiven, RequestOptions, enum_value
@@ -67,7 +74,6 @@ from .models import (
     DataIntegrationCredentialsInput,
     DataIntegrationCredentialsResponse,
     DataIntegrationFinishConnectionResponse,
-    PipesOwnership,
     UpdateCustomProviderDefinition,
 )
 
@@ -77,6 +83,777 @@ class Pipes:
 
     def __init__(self, client: WorkOSClient) -> None:
         self._client = client
+
+    def list_organization_data_integration_configurations(
+        self,
+        organization_id: str,
+        *,
+        ownership: PipesOwnership | str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationConfigurationListResponse:
+        """List providers for an organization
+
+        Returns a list of all providers available to the specified organization, along with any configured custom OAuth scopes, enabled state, and organization-managed credentials where applicable.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to list provider configurations for.
+            ownership: Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership. Defaults to `user`.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationConfigurationListResponse
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "ownership": enum_value(ownership) if ownership is not None else None,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="get",
+            path=(
+                "organizations",
+                str(organization_id),
+                "data_integration_configurations",
+            ),
+            params=params,
+            model=DataIntegrationConfigurationListResponse,
+            request_options=request_options,
+        )
+
+    def update_organization_data_integration_configuration(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        enabled: bool | None = None,
+        scopes: list[str] | None | NotGiven = NOT_GIVEN,
+        client_id: str | None = None,
+        client_secret: str | None = None,
+        config: dict[str, str] | None = None,
+        ownership: PipesOwnership | str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationConfigurationResponse:
+        """Configure a provider for an organization
+
+        Creates or updates an organization's provider configuration. Use this endpoint to enable or disable a provider, set custom OAuth scopes, or supply organization-managed OAuth credentials.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to configure the provider for.
+            slug: The slug identifier of the provider to configure (e.g., `github`, `slack`, `notion`).
+            enabled: Whether the provider is enabled for the organization.
+            scopes: The OAuth scopes to request for the organization. Pass `null` to inherit the provider scopes.
+            client_id: The OAuth client ID of the organization's own application. Providing it replaces the stored credentials. Omit both fields to preserve them. Only accepted for providers whose credentials are supplied by the organization.
+            client_secret: The OAuth client secret of the organization's own application. Requires `client_id`. Omit it for eligible public OAuth clients.
+            config: Provider-specific config values to set for the organization, keyed by config field. Only fields the provider declares are accepted, and each value must match that field's pattern. Accepted only for providers whose credentials are organization-managed; for shared or custom credential providers, config belongs on the integration itself (via the data-integrations API) and supplying it here is rejected.
+            ownership: Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership. Defaults to `user`.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationConfigurationResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "enabled": enabled,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "config": config,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(scopes, NotGiven):
+            body["scopes"] = scopes
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "ownership": enum_value(ownership) if ownership is not None else None,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="put",
+            path=(
+                "organizations",
+                str(organization_id),
+                "data_integration_configurations",
+                str(slug),
+            ),
+            body=body,
+            params=params,
+            model=DataIntegrationConfigurationResponse,
+            request_options=request_options,
+        )
+
+    def get_organization_connected_account(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Get an organization connected account
+
+        Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the organization has several for this provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="get",
+            path=(
+                "organizations",
+                str(organization_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            params=params,
+            model=ConnectedAccount,
+            request_options=request_options,
+        )
+
+    def create_organization_connected_account(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        user_id: str,
+        account_display_name: str | None | NotGiven = NOT_GIVEN,
+        account_identifier: str | None | NotGiven = NOT_GIVEN,
+        config: dict[str, str] | None = None,
+        access_token: str | None = None,
+        refresh_token: str | None = None,
+        expires_at: datetime | str | None = None,
+        scopes: list[str] | None = None,
+        state: CreateOrganizationConnectedAccountState | str | None = None,
+        metadata: dict[str, Any] | None = None,
+        connection_intent: Literal["add"] | None = None,
+        idempotency_key: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Import an organization connected account
+
+        Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
+            account_identifier: A developer-attested account identifier; null clears it.
+            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+            access_token: The OAuth access token for the connected account.
+            refresh_token: The OAuth refresh token for the connected account.
+            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+            scopes: The OAuth scopes granted for this connection.
+            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+            user_id: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
+            metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
+            connection_intent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
+            idempotency_key: Optional idempotency key for safe retries.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            AuthorizationError: If the request is forbidden (403).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "config": config,
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "expires_at": expires_at,
+                "scopes": scopes,
+                "state": enum_value(state) if state is not None else None,
+                "user_id": user_id,
+                "metadata": metadata,
+                "connection_intent": connection_intent,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(account_display_name, NotGiven):
+            body["account_display_name"] = account_display_name
+        if not isinstance(account_identifier, NotGiven):
+            body["account_identifier"] = account_identifier
+        return self._client.request(
+            method="post",
+            path=(
+                "organizations",
+                str(organization_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            body=body,
+            model=ConnectedAccount,
+            idempotency_key=idempotency_key,
+            request_options=request_options,
+        )
+
+    def update_organization_connected_account(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        user_id: str,
+        account_display_name: str | None | NotGiven = NOT_GIVEN,
+        account_identifier: str | None | NotGiven = NOT_GIVEN,
+        config: dict[str, str] | None = None,
+        access_token: str | None = None,
+        refresh_token: str | None = None,
+        expires_at: datetime | str | None = None,
+        scopes: list[str] | None = None,
+        state: OrganizationConnectedAccountState | str | None = None,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        connection_intent: Literal["reauthorize"] | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Update an organization connected account
+
+        Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
+            account_identifier: A developer-attested account identifier; null clears it.
+            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+            access_token: The OAuth access token for the connected account.
+            refresh_token: The OAuth refresh token for the connected account.
+            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+            scopes: The OAuth scopes granted for this connection.
+            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+            user_id: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
+            supports_multiple_connections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
+            connection_intent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            AuthorizationError: If the request is forbidden (403).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "config": config,
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "expires_at": expires_at,
+                "scopes": scopes,
+                "state": enum_value(state) if state is not None else None,
+                "user_id": user_id,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(account_display_name, NotGiven):
+            body["account_display_name"] = account_display_name
+        if not isinstance(account_identifier, NotGiven):
+            body["account_identifier"] = account_identifier
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+                "connection_intent": connection_intent,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="put",
+            path=(
+                "organizations",
+                str(organization_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            body=body,
+            params=params,
+            model=ConnectedAccount,
+            request_options=request_options,
+        )
+
+    def delete_organization_connected_account(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> None:
+        """Delete an organization connected account
+
+        Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+            }.items()
+            if v is not None
+        }
+        self._client.request(
+            method="delete",
+            path=(
+                "organizations",
+                str(organization_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            params=params,
+            request_options=request_options,
+        )
+
+    def list_organization_data_providers(
+        self,
+        organization_id: str,
+        *,
+        supports_multiple_connections: bool | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationsListResponse:
+        """List providers for an organization
+
+        Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationsListResponse
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "supports_multiple_connections": supports_multiple_connections,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="get",
+            path=("organizations", str(organization_id), "data_providers"),
+            params=params,
+            model=DataIntegrationsListResponse,
+            request_options=request_options,
+        )
+
+    def get_user_connected_account(
+        self,
+        user_id: str,
+        slug: str,
+        *,
+        organization_id: str | None = None,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Get a connected account
+
+        Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+
+        Args:
+            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "organization_id": organization_id,
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="get",
+            path=(
+                "user_management",
+                "users",
+                str(user_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            params=params,
+            model=ConnectedAccount,
+            request_options=request_options,
+        )
+
+    def create_user_connected_account(
+        self,
+        user_id: str,
+        slug: str,
+        *,
+        account_display_name: str | None | NotGiven = NOT_GIVEN,
+        account_identifier: str | None | NotGiven = NOT_GIVEN,
+        config: dict[str, str] | None = None,
+        access_token: str | None = None,
+        refresh_token: str | None = None,
+        expires_at: datetime | str | None = None,
+        scopes: list[str] | None = None,
+        state: CreateConnectedAccountState | str | None = None,
+        metadata: dict[str, Any] | None = None,
+        connection_intent: Literal["add"] | None = None,
+        organization_id: str | None = None,
+        idempotency_key: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Import a connected account
+
+        Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
+
+        Args:
+            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
+            account_identifier: A developer-attested account identifier; null clears it.
+            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+            access_token: The OAuth access token for the connected account.
+            refresh_token: The OAuth refresh token for the connected account.
+            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+            scopes: The OAuth scopes granted for this connection.
+            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+            metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
+            connection_intent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
+            idempotency_key: Optional idempotency key for safe retries.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "config": config,
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "expires_at": expires_at,
+                "scopes": scopes,
+                "state": enum_value(state) if state is not None else None,
+                "metadata": metadata,
+                "connection_intent": connection_intent,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(account_display_name, NotGiven):
+            body["account_display_name"] = account_display_name
+        if not isinstance(account_identifier, NotGiven):
+            body["account_identifier"] = account_identifier
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "organization_id": organization_id,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="post",
+            path=(
+                "user_management",
+                "users",
+                str(user_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            body=body,
+            params=params,
+            model=ConnectedAccount,
+            idempotency_key=idempotency_key,
+            request_options=request_options,
+        )
+
+    def update_user_connected_account(
+        self,
+        user_id: str,
+        slug: str,
+        *,
+        account_display_name: str | None | NotGiven = NOT_GIVEN,
+        account_identifier: str | None | NotGiven = NOT_GIVEN,
+        config: dict[str, str] | None = None,
+        access_token: str | None = None,
+        refresh_token: str | None = None,
+        expires_at: datetime | str | None = None,
+        scopes: list[str] | None = None,
+        state: ConnectedAccountInputState | str | None = None,
+        organization_id: str | None = None,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        connection_intent: Literal["reauthorize"] | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> ConnectedAccount:
+        """Update a connected account
+
+        Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+
+        Args:
+            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
+            account_identifier: A developer-attested account identifier; null clears it.
+            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+            access_token: The OAuth access token for the connected account.
+            refresh_token: The OAuth refresh token for the connected account.
+            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+            scopes: The OAuth scopes granted for this connection.
+            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
+            supports_multiple_connections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
+            connection_intent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            ConnectedAccount
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "config": config,
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "expires_at": expires_at,
+                "scopes": scopes,
+                "state": enum_value(state) if state is not None else None,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(account_display_name, NotGiven):
+            body["account_display_name"] = account_display_name
+        if not isinstance(account_identifier, NotGiven):
+            body["account_identifier"] = account_identifier
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "organization_id": organization_id,
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+                "connection_intent": connection_intent,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="put",
+            path=(
+                "user_management",
+                "users",
+                str(user_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            body=body,
+            params=params,
+            model=ConnectedAccount,
+            request_options=request_options,
+        )
+
+    def delete_user_connected_account(
+        self,
+        user_id: str,
+        slug: str,
+        *,
+        organization_id: str | None = None,
+        supports_multiple_connections: bool | None = None,
+        connected_account_id: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> None:
+        """Delete a connected account
+
+        Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. Access is not revoked on the provider side, except for the WorkOS OAuth provider, whose underlying AuthKit grant is revoked.
+
+        Args:
+            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            ConflictError: If a conflict occurs (409).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "organization_id": organization_id,
+                "supports_multiple_connections": supports_multiple_connections,
+                "connected_account_id": connected_account_id,
+            }.items()
+            if v is not None
+        }
+        self._client.request(
+            method="delete",
+            path=(
+                "user_management",
+                "users",
+                str(user_id),
+                "connected_accounts",
+                str(slug),
+            ),
+            params=params,
+            request_options=request_options,
+        )
+
+    def list_user_data_providers(
+        self,
+        user_id: str,
+        *,
+        organization_id: str | None = None,
+        supports_multiple_connections: bool | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationsListResponse:
+        """List providers for a user
+
+        Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
+
+        Args:
+            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to filter connections for a specific organization.
+            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationsListResponse
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "organization_id": organization_id,
+                "supports_multiple_connections": supports_multiple_connections,
+            }.items()
+            if v is not None
+        }
+        return self._client.request(
+            method="get",
+            path=("user_management", "users", str(user_id), "data_providers"),
+            params=params,
+            model=DataIntegrationsListResponse,
+            request_options=request_options,
+        )
 
     def list_data_integrations(
         self,
@@ -986,7 +1763,131 @@ class Pipes:
             request_options=request_options,
         )
 
-    def get_organization_connected_account(
+
+class AsyncPipes:
+    """Pipes API resources (async)."""
+
+    def __init__(self, client: AsyncWorkOSClient) -> None:
+        self._client = client
+
+    async def list_organization_data_integration_configurations(
+        self,
+        organization_id: str,
+        *,
+        ownership: PipesOwnership | str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationConfigurationListResponse:
+        """List providers for an organization
+
+        Returns a list of all providers available to the specified organization, along with any configured custom OAuth scopes, enabled state, and organization-managed credentials where applicable.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to list provider configurations for.
+            ownership: Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership. Defaults to `user`.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationConfigurationListResponse
+
+        Raises:
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "ownership": enum_value(ownership) if ownership is not None else None,
+            }.items()
+            if v is not None
+        }
+        return await self._client.request(
+            method="get",
+            path=(
+                "organizations",
+                str(organization_id),
+                "data_integration_configurations",
+            ),
+            params=params,
+            model=DataIntegrationConfigurationListResponse,
+            request_options=request_options,
+        )
+
+    async def update_organization_data_integration_configuration(
+        self,
+        organization_id: str,
+        slug: str,
+        *,
+        enabled: bool | None = None,
+        scopes: list[str] | None | NotGiven = NOT_GIVEN,
+        client_id: str | None = None,
+        client_secret: str | None = None,
+        config: dict[str, str] | None = None,
+        ownership: PipesOwnership | str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> DataIntegrationConfigurationResponse:
+        """Configure a provider for an organization
+
+        Creates or updates an organization's provider configuration. Use this endpoint to enable or disable a provider, set custom OAuth scopes, or supply organization-managed OAuth credentials.
+
+        Args:
+            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to configure the provider for.
+            slug: The slug identifier of the provider to configure (e.g., `github`, `slack`, `notion`).
+            enabled: Whether the provider is enabled for the organization.
+            scopes: The OAuth scopes to request for the organization. Pass `null` to inherit the provider scopes.
+            client_id: The OAuth client ID of the organization's own application. Providing it replaces the stored credentials. Omit both fields to preserve them. Only accepted for providers whose credentials are supplied by the organization.
+            client_secret: The OAuth client secret of the organization's own application. Requires `client_id`. Omit it for eligible public OAuth clients.
+            config: Provider-specific config values to set for the organization, keyed by config field. Only fields the provider declares are accepted, and each value must match that field's pattern. Accepted only for providers whose credentials are organization-managed; for shared or custom credential providers, config belongs on the integration itself (via the data-integrations API) and supplying it here is rejected.
+            ownership: Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership. Defaults to `user`.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DataIntegrationConfigurationResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "enabled": enabled,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "config": config,
+            }.items()
+            if v is not None
+        }
+        if not isinstance(scopes, NotGiven):
+            body["scopes"] = scopes
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "ownership": enum_value(ownership) if ownership is not None else None,
+            }.items()
+            if v is not None
+        }
+        return await self._client.request(
+            method="put",
+            path=(
+                "organizations",
+                str(organization_id),
+                "data_integration_configurations",
+                str(slug),
+            ),
+            body=body,
+            params=params,
+            model=DataIntegrationConfigurationResponse,
+            request_options=request_options,
+        )
+
+    async def get_organization_connected_account(
         self,
         organization_id: str,
         slug: str,
@@ -1025,7 +1926,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="get",
             path=(
                 "organizations",
@@ -1038,7 +1939,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def create_organization_connected_account(
+    async def create_organization_connected_account(
         self,
         organization_id: str,
         slug: str,
@@ -1109,7 +2010,7 @@ class Pipes:
             body["account_display_name"] = account_display_name
         if not isinstance(account_identifier, NotGiven):
             body["account_identifier"] = account_identifier
-        return self._client.request(
+        return await self._client.request(
             method="post",
             path=(
                 "organizations",
@@ -1123,7 +2024,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def update_organization_connected_account(
+    async def update_organization_connected_account(
         self,
         organization_id: str,
         slug: str,
@@ -1202,7 +2103,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="put",
             path=(
                 "organizations",
@@ -1216,7 +2117,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def delete_organization_connected_account(
+    async def delete_organization_connected_account(
         self,
         organization_id: str,
         slug: str,
@@ -1252,7 +2153,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        self._client.request(
+        await self._client.request(
             method="delete",
             path=(
                 "organizations",
@@ -1264,7 +2165,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def list_organization_data_providers(
+    async def list_organization_data_providers(
         self,
         organization_id: str,
         *,
@@ -1296,7 +2197,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="get",
             path=("organizations", str(organization_id), "data_providers"),
             params=params,
@@ -1304,7 +2205,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def get_user_connected_account(
+    async def get_user_connected_account(
         self,
         user_id: str,
         slug: str,
@@ -1346,7 +2247,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="get",
             path=(
                 "user_management",
@@ -1360,7 +2261,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def create_user_connected_account(
+    async def create_user_connected_account(
         self,
         user_id: str,
         slug: str,
@@ -1436,7 +2337,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="post",
             path=(
                 "user_management",
@@ -1452,7 +2353,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def update_user_connected_account(
+    async def update_user_connected_account(
         self,
         user_id: str,
         slug: str,
@@ -1530,7 +2431,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="put",
             path=(
                 "user_management",
@@ -1545,7 +2446,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def delete_user_connected_account(
+    async def delete_user_connected_account(
         self,
         user_id: str,
         slug: str,
@@ -1584,7 +2485,7 @@ class Pipes:
             }.items()
             if v is not None
         }
-        self._client.request(
+        await self._client.request(
             method="delete",
             path=(
                 "user_management",
@@ -1597,7 +2498,7 @@ class Pipes:
             request_options=request_options,
         )
 
-    def list_user_data_providers(
+    async def list_user_data_providers(
         self,
         user_id: str,
         *,
@@ -1632,20 +2533,13 @@ class Pipes:
             }.items()
             if v is not None
         }
-        return self._client.request(
+        return await self._client.request(
             method="get",
             path=("user_management", "users", str(user_id), "data_providers"),
             params=params,
             model=DataIntegrationsListResponse,
             request_options=request_options,
         )
-
-
-class AsyncPipes:
-    """Pipes API resources (async)."""
-
-    def __init__(self, client: AsyncWorkOSClient) -> None:
-        self._client = client
 
     async def list_data_integrations(
         self,
@@ -2552,659 +3446,5 @@ class AsyncPipes:
             path=("data-integrations", str(provider), "token"),
             body=body,
             model=DataIntegrationAccessTokenResponse,
-            request_options=request_options,
-        )
-
-    async def get_organization_connected_account(
-        self,
-        organization_id: str,
-        slug: str,
-        *,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Get an organization connected account
-
-        Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
-
-        Args:
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the organization has several for this provider.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="get",
-            path=(
-                "organizations",
-                str(organization_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            params=params,
-            model=ConnectedAccount,
-            request_options=request_options,
-        )
-
-    async def create_organization_connected_account(
-        self,
-        organization_id: str,
-        slug: str,
-        *,
-        user_id: str,
-        account_display_name: str | None | NotGiven = NOT_GIVEN,
-        account_identifier: str | None | NotGiven = NOT_GIVEN,
-        config: dict[str, str] | None = None,
-        access_token: str | None = None,
-        refresh_token: str | None = None,
-        expires_at: datetime | str | None = None,
-        scopes: list[str] | None = None,
-        state: CreateOrganizationConnectedAccountState | str | None = None,
-        metadata: dict[str, Any] | None = None,
-        connection_intent: Literal["add"] | None = None,
-        idempotency_key: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Import an organization connected account
-
-        Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
-
-        Args:
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
-            account_identifier: A developer-attested account identifier; null clears it.
-            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
-            access_token: The OAuth access token for the connected account.
-            refresh_token: The OAuth refresh token for the connected account.
-            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
-            scopes: The OAuth scopes granted for this connection.
-            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
-            user_id: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
-            metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
-            connection_intent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
-            idempotency_key: Optional idempotency key for safe retries.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            AuthenticationError: If the API key is invalid (401).
-            AuthorizationError: If the request is forbidden (403).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            UnprocessableEntityError: If the request data is unprocessable (422).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        body: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "config": config,
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "expires_at": expires_at,
-                "scopes": scopes,
-                "state": enum_value(state) if state is not None else None,
-                "user_id": user_id,
-                "metadata": metadata,
-                "connection_intent": connection_intent,
-            }.items()
-            if v is not None
-        }
-        if not isinstance(account_display_name, NotGiven):
-            body["account_display_name"] = account_display_name
-        if not isinstance(account_identifier, NotGiven):
-            body["account_identifier"] = account_identifier
-        return await self._client.request(
-            method="post",
-            path=(
-                "organizations",
-                str(organization_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            body=body,
-            model=ConnectedAccount,
-            idempotency_key=idempotency_key,
-            request_options=request_options,
-        )
-
-    async def update_organization_connected_account(
-        self,
-        organization_id: str,
-        slug: str,
-        *,
-        user_id: str,
-        account_display_name: str | None | NotGiven = NOT_GIVEN,
-        account_identifier: str | None | NotGiven = NOT_GIVEN,
-        config: dict[str, str] | None = None,
-        access_token: str | None = None,
-        refresh_token: str | None = None,
-        expires_at: datetime | str | None = None,
-        scopes: list[str] | None = None,
-        state: OrganizationConnectedAccountState | str | None = None,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        connection_intent: Literal["reauthorize"] | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Update an organization connected account
-
-        Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
-
-        Args:
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
-            account_identifier: A developer-attested account identifier; null clears it.
-            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
-            access_token: The OAuth access token for the connected account.
-            refresh_token: The OAuth refresh token for the connected account.
-            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
-            scopes: The OAuth scopes granted for this connection.
-            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
-            user_id: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
-            supports_multiple_connections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
-            connection_intent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            AuthorizationError: If the request is forbidden (403).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            UnprocessableEntityError: If the request data is unprocessable (422).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        body: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "config": config,
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "expires_at": expires_at,
-                "scopes": scopes,
-                "state": enum_value(state) if state is not None else None,
-                "user_id": user_id,
-            }.items()
-            if v is not None
-        }
-        if not isinstance(account_display_name, NotGiven):
-            body["account_display_name"] = account_display_name
-        if not isinstance(account_identifier, NotGiven):
-            body["account_identifier"] = account_identifier
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-                "connection_intent": connection_intent,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="put",
-            path=(
-                "organizations",
-                str(organization_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            body=body,
-            params=params,
-            model=ConnectedAccount,
-            request_options=request_options,
-        )
-
-    async def delete_organization_connected_account(
-        self,
-        organization_id: str,
-        slug: str,
-        *,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> None:
-        """Delete an organization connected account
-
-        Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
-
-        Args:
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-            }.items()
-            if v is not None
-        }
-        await self._client.request(
-            method="delete",
-            path=(
-                "organizations",
-                str(organization_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            params=params,
-            request_options=request_options,
-        )
-
-    async def list_organization_data_providers(
-        self,
-        organization_id: str,
-        *,
-        supports_multiple_connections: bool | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> DataIntegrationsListResponse:
-        """List providers for an organization
-
-        Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
-
-        Args:
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            DataIntegrationsListResponse
-
-        Raises:
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "supports_multiple_connections": supports_multiple_connections,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="get",
-            path=("organizations", str(organization_id), "data_providers"),
-            params=params,
-            model=DataIntegrationsListResponse,
-            request_options=request_options,
-        )
-
-    async def get_user_connected_account(
-        self,
-        user_id: str,
-        slug: str,
-        *,
-        organization_id: str | None = None,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Get a connected account
-
-        Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
-
-        Args:
-            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "organization_id": organization_id,
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="get",
-            path=(
-                "user_management",
-                "users",
-                str(user_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            params=params,
-            model=ConnectedAccount,
-            request_options=request_options,
-        )
-
-    async def create_user_connected_account(
-        self,
-        user_id: str,
-        slug: str,
-        *,
-        account_display_name: str | None | NotGiven = NOT_GIVEN,
-        account_identifier: str | None | NotGiven = NOT_GIVEN,
-        config: dict[str, str] | None = None,
-        access_token: str | None = None,
-        refresh_token: str | None = None,
-        expires_at: datetime | str | None = None,
-        scopes: list[str] | None = None,
-        state: CreateConnectedAccountState | str | None = None,
-        metadata: dict[str, Any] | None = None,
-        connection_intent: Literal["add"] | None = None,
-        organization_id: str | None = None,
-        idempotency_key: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Import a connected account
-
-        Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
-
-        Args:
-            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
-            account_identifier: A developer-attested account identifier; null clears it.
-            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
-            access_token: The OAuth access token for the connected account.
-            refresh_token: The OAuth refresh token for the connected account.
-            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
-            scopes: The OAuth scopes granted for this connection.
-            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
-            metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
-            connection_intent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
-            idempotency_key: Optional idempotency key for safe retries.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            UnprocessableEntityError: If the request data is unprocessable (422).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        body: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "config": config,
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "expires_at": expires_at,
-                "scopes": scopes,
-                "state": enum_value(state) if state is not None else None,
-                "metadata": metadata,
-                "connection_intent": connection_intent,
-            }.items()
-            if v is not None
-        }
-        if not isinstance(account_display_name, NotGiven):
-            body["account_display_name"] = account_display_name
-        if not isinstance(account_identifier, NotGiven):
-            body["account_identifier"] = account_identifier
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "organization_id": organization_id,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="post",
-            path=(
-                "user_management",
-                "users",
-                str(user_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            body=body,
-            params=params,
-            model=ConnectedAccount,
-            idempotency_key=idempotency_key,
-            request_options=request_options,
-        )
-
-    async def update_user_connected_account(
-        self,
-        user_id: str,
-        slug: str,
-        *,
-        account_display_name: str | None | NotGiven = NOT_GIVEN,
-        account_identifier: str | None | NotGiven = NOT_GIVEN,
-        config: dict[str, str] | None = None,
-        access_token: str | None = None,
-        refresh_token: str | None = None,
-        expires_at: datetime | str | None = None,
-        scopes: list[str] | None = None,
-        state: ConnectedAccountInputState | str | None = None,
-        organization_id: str | None = None,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        connection_intent: Literal["reauthorize"] | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> ConnectedAccount:
-        """Update a connected account
-
-        Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
-
-        Args:
-            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            account_display_name: A mutable, non-unique connection label; null clears it. Not an account identifier.
-            account_identifier: A developer-attested account identifier; null clears it.
-            config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
-            access_token: The OAuth access token for the connected account.
-            refresh_token: The OAuth refresh token for the connected account.
-            expires_at: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
-            scopes: The OAuth scopes granted for this connection.
-            state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
-            supports_multiple_connections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
-            connection_intent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            ConnectedAccount
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            UnprocessableEntityError: If the request data is unprocessable (422).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        body: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "config": config,
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "expires_at": expires_at,
-                "scopes": scopes,
-                "state": enum_value(state) if state is not None else None,
-            }.items()
-            if v is not None
-        }
-        if not isinstance(account_display_name, NotGiven):
-            body["account_display_name"] = account_display_name
-        if not isinstance(account_identifier, NotGiven):
-            body["account_identifier"] = account_identifier
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "organization_id": organization_id,
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-                "connection_intent": connection_intent,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="put",
-            path=(
-                "user_management",
-                "users",
-                str(user_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            body=body,
-            params=params,
-            model=ConnectedAccount,
-            request_options=request_options,
-        )
-
-    async def delete_user_connected_account(
-        self,
-        user_id: str,
-        slug: str,
-        *,
-        organization_id: str | None = None,
-        supports_multiple_connections: bool | None = None,
-        connected_account_id: str | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> None:
-        """Delete a connected account
-
-        Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. Access is not revoked on the provider side, except for the WorkOS OAuth provider, whose underlying AuthKit grant is revoked.
-
-        Args:
-            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier.
-            slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            connected_account_id: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Raises:
-            BadRequestError: If the request is malformed (400).
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            ConflictError: If a conflict occurs (409).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "organization_id": organization_id,
-                "supports_multiple_connections": supports_multiple_connections,
-                "connected_account_id": connected_account_id,
-            }.items()
-            if v is not None
-        }
-        await self._client.request(
-            method="delete",
-            path=(
-                "user_management",
-                "users",
-                str(user_id),
-                "connected_accounts",
-                str(slug),
-            ),
-            params=params,
-            request_options=request_options,
-        )
-
-    async def list_user_data_providers(
-        self,
-        user_id: str,
-        *,
-        organization_id: str | None = None,
-        supports_multiple_connections: bool | None = None,
-        request_options: RequestOptions | None = None,
-    ) -> DataIntegrationsListResponse:
-        """List providers for a user
-
-        Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
-
-        Args:
-            user_id: A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.
-            organization_id: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to filter connections for a specific organization.
-            supports_multiple_connections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
-            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
-
-        Returns:
-            DataIntegrationsListResponse
-
-        Raises:
-            AuthenticationError: If the API key is invalid (401).
-            NotFoundError: If the resource is not found (404).
-            RateLimitExceededError: If rate limited (429).
-            ServerError: If the server returns a 5xx error.
-        """
-        params: dict[str, Any] = {
-            k: v
-            for k, v in {
-                "organization_id": organization_id,
-                "supports_multiple_connections": supports_multiple_connections,
-            }.items()
-            if v is not None
-        }
-        return await self._client.request(
-            method="get",
-            path=("user_management", "users", str(user_id), "data_providers"),
-            params=params,
-            model=DataIntegrationsListResponse,
             request_options=request_options,
         )

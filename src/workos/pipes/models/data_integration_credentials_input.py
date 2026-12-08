@@ -21,7 +21,7 @@ class DataIntegrationCredentialsInput:
     client_id: str | None = None
     """OAuth client ID for the provider app. Required when `type` is `custom`; omit for `organization`."""
     client_secret: str | None = None
-    """OAuth client secret for the provider app. Required when `type` is `custom`; omit for `organization`."""
+    """OAuth client secret for the provider app. Omit for eligible public OAuth clients or `organization` credentials."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> DataIntegrationCredentialsInput:

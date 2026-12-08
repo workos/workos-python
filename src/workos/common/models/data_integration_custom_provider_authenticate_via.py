@@ -10,7 +10,7 @@ DataIntegrationCustomProviderAuthenticateVia: TypeAlias = (
     CustomProviderDefinitionAuthenticateVia
 )
 DataIntegrationCustomProviderAuthenticateViaLiteral: TypeAlias = Literal[
-    "request_body", "basic_auth_header"
+    "request_body", "basic_auth_header", "none"
 ]
 __all__ = [
     "DataIntegrationCustomProviderAuthenticateVia",

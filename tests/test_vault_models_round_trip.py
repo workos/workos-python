@@ -8,10 +8,16 @@ from workos.vault.models import (
     CreateDataKeyResponse,
     DecryptResponse,
     DeleteObjectResponse,
+    DeleteVaultKeyResponse,
     ObjectMetadata,
     ObjectSummary,
     ObjectVersion,
     ObjectWithoutValue,
+    UpdateVaultKeyResponse,
+    VaultKey,
+    VaultKeyMetadataResponse,
+    VaultKeyRotation,
+    VaultKeySummary,
     VaultObject,
     VersionListResponse,
 )
@@ -86,6 +92,21 @@ class TestModelRoundTrip:
         instance = DeleteObjectResponse.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["name"] == data["name"]
+        assert serialized["success"] == data["success"]
+
+    def test_delete_vault_key_response_round_trip(self):
+        data = load_fixture("delete_vault_key_response.json")
+        instance = DeleteVaultKeyResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = DeleteVaultKeyResponse.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_delete_vault_key_response_minimal_payload(self):
+        data = {"scheduled_deletion": "2024-06-22T10:30:00.000Z", "success": True}
+        instance = DeleteVaultKeyResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["scheduled_deletion"] == data["scheduled_deletion"]
         assert serialized["success"] == data["success"]
 
     def test_vault_object_round_trip(self):
@@ -246,6 +267,163 @@ class TestModelRoundTrip:
         assert serialized["id"] == data["id"]
         assert serialized["metadata"] == data["metadata"]
         assert serialized["name"] == data["name"]
+
+    def test_update_vault_key_response_round_trip(self):
+        data = load_fixture("update_vault_key_response.json")
+        instance = UpdateVaultKeyResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = UpdateVaultKeyResponse.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_update_vault_key_response_minimal_payload(self):
+        data = {"success": True}
+        instance = UpdateVaultKeyResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["success"] == data["success"]
+
+    def test_vault_key_round_trip(self):
+        data = load_fixture("vault_key.json")
+        instance = VaultKey.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = VaultKey.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_vault_key_minimal_payload(self):
+        data = {
+            "context": {"organization_id": "org_01K8ZYT4AWJ6XP0E0S8CTBHE3P"},
+            "created_at": "2024-06-15T10:30:00.000Z",
+            "id": "bf65e326-43a0-4b20-88c4-07ff3de5434c",
+            "provider": "wos_vault",
+            "ready": True,
+            "state": "enabled",
+        }
+        instance = VaultKey.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["context"] == data["context"]
+        assert serialized["created_at"] == data["created_at"]
+        assert serialized["id"] == data["id"]
+        assert serialized["provider"] == data["provider"]
+        assert serialized["ready"] == data["ready"]
+        assert serialized["state"] == data["state"]
+
+    def test_vault_key_preserves_nullable_fields(self):
+        data = {
+            "context": {"organization_id": "org_01K8ZYT4AWJ6XP0E0S8CTBHE3P"},
+            "created_at": "2024-06-15T10:30:00.000Z",
+            "description": None,
+            "id": "bf65e326-43a0-4b20-88c4-07ff3de5434c",
+            "key_rotation": None,
+            "provider": "wos_vault",
+            "ready": True,
+            "rotations": None,
+            "scheduled_deletion": None,
+            "state": "enabled",
+            "type": None,
+        }
+        instance = VaultKey.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["description"] is None
+        assert serialized["key_rotation"] is None
+        assert serialized["rotations"] is None
+        assert serialized["scheduled_deletion"] is None
+        assert serialized["type"] is None
+
+    def test_vault_key_round_trips_unknown_enum_values(self):
+        data = {
+            "context": {"organization_id": "org_01K8ZYT4AWJ6XP0E0S8CTBHE3P"},
+            "created_at": "2024-06-15T10:30:00.000Z",
+            "description": None,
+            "id": "bf65e326-43a0-4b20-88c4-07ff3de5434c",
+            "key_rotation": {
+                "enabled": True,
+                "next_rotation": "2025-06-15T10:30:00.000Z",
+                "rotation_period": 365,
+            },
+            "provider": "unexpected_vault_key_provider",
+            "ready": True,
+            "rotations": ["2025-06-15T10:30:00.000Z"],
+            "scheduled_deletion": None,
+            "state": "enabled",
+            "type": "AES-256-GCM",
+        }
+        instance = VaultKey.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_vault_key_metadata_response_round_trip(self):
+        data = load_fixture("vault_key_metadata_response.json")
+        instance = VaultKeyMetadataResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = VaultKeyMetadataResponse.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_vault_key_metadata_response_minimal_payload(self):
+        data = {}
+        instance = VaultKeyMetadataResponse.from_dict(data)
+        assert instance.to_dict() is not None
+
+    def test_vault_key_metadata_response_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {}
+        instance = VaultKeyMetadataResponse.from_dict(data)
+        serialized = instance.to_dict()
+        assert "key" not in serialized
+
+    def test_vault_key_rotation_round_trip(self):
+        data = load_fixture("vault_key_rotation.json")
+        instance = VaultKeyRotation.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = VaultKeyRotation.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_vault_key_rotation_minimal_payload(self):
+        data = {"enabled": True}
+        instance = VaultKeyRotation.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["enabled"] == data["enabled"]
+
+    def test_vault_key_rotation_preserves_nullable_fields(self):
+        data = {"enabled": True, "next_rotation": None, "rotation_period": None}
+        instance = VaultKeyRotation.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["next_rotation"] is None
+        assert serialized["rotation_period"] is None
+
+    def test_vault_key_summary_round_trip(self):
+        data = load_fixture("vault_key_summary.json")
+        instance = VaultKeySummary.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = VaultKeySummary.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_vault_key_summary_minimal_payload(self):
+        data = {
+            "context": {"organization_id": "org_01K8ZYT4AWJ6XP0E0S8CTBHE3P"},
+            "created_at": "2024-06-15T10:30:00.000Z",
+            "id": "bf65e326-43a0-4b20-88c4-07ff3de5434c",
+            "provider": "wos_vault",
+        }
+        instance = VaultKeySummary.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["context"] == data["context"]
+        assert serialized["created_at"] == data["created_at"]
+        assert serialized["id"] == data["id"]
+        assert serialized["provider"] == data["provider"]
+
+    def test_vault_key_summary_round_trips_unknown_enum_values(self):
+        data = {
+            "context": {"organization_id": "org_01K8ZYT4AWJ6XP0E0S8CTBHE3P"},
+            "created_at": "2024-06-15T10:30:00.000Z",
+            "id": "bf65e326-43a0-4b20-88c4-07ff3de5434c",
+            "provider": "unexpected_vault_key_summary_provider",
+        }
+        instance = VaultKeySummary.from_dict(data)
+        assert instance.to_dict() == data
 
     def test_version_list_response_round_trip(self):
         data = load_fixture("version_list_response.json")

@@ -317,6 +317,16 @@ class _BaseWorkOSClient:
             )
         return self._api_key
 
+    def _client_secret(self, method: str) -> Optional[str]:
+        """The API key, for a request that sends it as ``client_secret``.
+
+        ``method`` is the name of the calling method.
+
+        Returns None for a client that has no API key, such as a public client
+        in a PKCE flow; the caller then leaves the field out.
+        """
+        return self._api_key or None
+
     def _require_client_id(self) -> str:
         if not self.client_id:
             raise ConfigurationError(

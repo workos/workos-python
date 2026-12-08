@@ -20,7 +20,7 @@ class AgentBlueprintCreatedDataScopedPermission:
     slug: str
     """Slug of the permission."""
     instance_types: list[AgentBlueprintCreatedDataScopedPermissionInstanceTypes]
-    """Instance types whose sessions receive the permission: `delegated`, `autonomous`, or both."""
+    """Instance types whose sessions receive the permission: any of `delegated`, `autonomous`, and `anonymous`."""
 
     @classmethod
     def from_dict(

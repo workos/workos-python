@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any, cast
 
 from workos._types import _raise_deserialize_error
+from workos.common.models.agent_blueprints_update_request_allowed_auth_methods import (
+    AgentBlueprintsUpdateRequestAllowedAuthMethods,
+)
+from workos.common.models.agent_blueprints_update_request_permissions_enforcement import (
+    AgentBlueprintsUpdateRequestPermissionsEnforcement,
+)
 
 from .agent_blueprints_update_request_invocable_as import (
     AgentBlueprintsUpdateRequestInvocableAs,
@@ -29,6 +36,16 @@ class AgentBlueprintsUpdateRequest:
     """Human-readable name of the agent blueprint."""
     description: str | None = None
     """Human-readable description of the agent blueprint. Pass `null` to clear it."""
+    permissions_enforcement: (
+        AgentBlueprintsUpdateRequestPermissionsEnforcement | None
+    ) = None
+    """How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta."""
+    allowed_auth_methods: (
+        list[AgentBlueprintsUpdateRequestAllowedAuthMethods] | None
+    ) = None
+    """Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`."""
+    revoke_existing_grants: bool | None = None
+    """When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`."""
     permissions: list[AgentBlueprintsUpdateRequestPermission | str] | None = None
     """Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once."""
     invocable_by: AgentBlueprintsUpdateRequestInvocableBy | None = None
@@ -45,6 +62,20 @@ class AgentBlueprintsUpdateRequest:
             return cls(
                 name=data.get("name"),
                 description=data.get("description"),
+                permissions_enforcement=AgentBlueprintsUpdateRequestPermissionsEnforcement(
+                    _v_permissions_enforcement
+                )
+                if (_v_permissions_enforcement := data.get("permissions_enforcement"))
+                is not None
+                else None,
+                allowed_auth_methods=[
+                    AgentBlueprintsUpdateRequestAllowedAuthMethods(item)
+                    for item in cast(list[Any], _v_allowed_auth_methods)
+                ]
+                if (_v_allowed_auth_methods := data.get("allowed_auth_methods"))
+                is not None
+                else None,
+                revoke_existing_grants=data.get("revoke_existing_grants"),
                 permissions=data.get("permissions"),
                 invocable_by=AgentBlueprintsUpdateRequestInvocableBy.from_dict(
                     cast(dict[str, Any], _v_invocable_by)
@@ -74,6 +105,19 @@ class AgentBlueprintsUpdateRequest:
             result["description"] = self.description
         else:
             result["description"] = None
+        if self.permissions_enforcement is not None:
+            result["permissions_enforcement"] = (
+                self.permissions_enforcement.value
+                if isinstance(self.permissions_enforcement, Enum)
+                else self.permissions_enforcement
+            )
+        if self.allowed_auth_methods is not None:
+            result["allowed_auth_methods"] = [
+                item.value if isinstance(item, Enum) else item
+                for item in self.allowed_auth_methods
+            ]
+        if self.revoke_existing_grants is not None:
+            result["revoke_existing_grants"] = self.revoke_existing_grants
         if self.permissions is not None:
             result["permissions"] = self.permissions
         if self.invocable_by is not None:

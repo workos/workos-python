@@ -10,7 +10,7 @@ AgentBlueprintUpdatedDataInvocableAsInstanceTypes: TypeAlias = (
     AgentBlueprintCreatedDataInvocableAsInstanceTypes
 )
 AgentBlueprintUpdatedDataInvocableAsInstanceTypesLiteral: TypeAlias = Literal[
-    "delegated", "autonomous"
+    "delegated", "autonomous", "anonymous"
 ]
 __all__ = [
     "AgentBlueprintUpdatedDataInvocableAsInstanceTypes",

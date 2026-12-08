@@ -20,7 +20,6 @@ from workos_workload_identity_gcp import gcp_metadata
 client = WorkOSClient(
     credentials=WorkloadIdentityCredentials(
         client_id="client_...",
-        token_url="https://.../oauth2/token",
         environment_id="environment_...",
         identity_token_provider=gcp_metadata("urn:workos:client:client_..."),
     )

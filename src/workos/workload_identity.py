@@ -13,7 +13,6 @@ Build a :class:`WorkloadIdentityCredentials` and pass it as ``credentials=`` to
     client = WorkOSClient(
         credentials=WorkloadIdentityCredentials(
             client_id="client_...",
-            token_url="https://.../oauth2/token",
             environment_id="environment_...",
             identity_token_provider=token_file("/run/workos/identity-token"),
         )
@@ -23,8 +22,9 @@ The identity token provider is any callable that returns the workload's JWT.
 :func:`token_file` and :func:`token_env` are built in; the GitHub Actions, GCP
 and AWS providers are separate distributions.
 
-The token URL must be an absolute ``https`` URL with no user name or password.
-Any other URL fails when the credentials are built.
+The token URL defaults to the WorkOS token endpoint. A token URL that you set
+must be an absolute ``https`` URL with no user name or password. Any other URL
+fails when the credentials are built.
 """
 
 from __future__ import annotations
@@ -80,6 +80,8 @@ __all__ = [
 # environment ID. Left off when they have none.
 ENVIRONMENT_ID_HEADER = "x-url-environment-id"
 GRANT_TYPE = "urn:ietf:params:oauth:grant-type:jwt-bearer"
+# The WorkOS token endpoint. One URL serves every environment.
+DEFAULT_TOKEN_URL = "https://signin.workos.com/oauth2/token"
 DEFAULT_RESOURCE = "https://api.workos.com"
 # A token is refreshed once less than min(60 seconds, 20% of its lifetime) is left.
 REFRESH_THRESHOLD_SECONDS = 60.0
@@ -609,13 +611,15 @@ class WorkloadIdentityCredentials:
             your own function.
         client_id: The M2M application's client ID. Falls back to
             ``WORKOS_CLIENT_ID``.
-        token_url: The token exchange endpoint. Required, and set only here:
-            no environment variable is read for it and there is no built-in
-            default. It must be an absolute ``https`` URL. The scheme is not
-            case-sensitive. Any other URL is refused, ``http://localhost``
-            included, because the request carries the identity token and the
-            response carries the access token. A URL that carries a user name
-            or a password is refused too.
+        token_url: The token exchange endpoint. Defaults to
+            ``https://signin.workos.com/oauth2/token``, which serves every
+            environment. Set only here: no environment variable is read for
+            it. An empty string counts as not set. A URL that you set must be
+            an absolute ``https`` URL. The scheme is not case-sensitive. Any
+            other URL is refused, ``http://localhost`` included, because the
+            request carries the identity token and the response carries the
+            access token. A URL that carries a user name or a password is
+            refused too.
         environment_id: Optional, and set only here: no environment variable
             is read for it. When set, it is sent as the
             ``x-url-environment-id`` header on every API request; when not
@@ -675,7 +679,8 @@ class WorkloadIdentityCredentials:
         # Only an asynchronous caller can start an exchange with such a provider.
         self._provider_is_async = _is_coroutine_callable(identity_token_provider)
         self._client_id = self._required("client_id", client_id, _CLIENT_ID_ENV)
-        self._token_url = _https_url(self._required("token_url", token_url))
+        # A token URL that is not set, or is an empty string, is the default one.
+        self._token_url = _https_url(token_url or DEFAULT_TOKEN_URL)
         self._environment_id = environment_id or None
         self._resource = resource or DEFAULT_RESOURCE
         self._scope = scope or None

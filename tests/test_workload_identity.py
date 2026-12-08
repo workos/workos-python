@@ -74,6 +74,8 @@ from workos.user_management.models import AuthenticateResponse
 CLIENT_ID = "client_wif_test"
 ENVIRONMENT_ID = "environment_wif_test"
 TOKEN_URL = "https://token.test/oauth2/token"
+# Written out here, not imported, so that a change of the default fails a test.
+DEFAULT_TOKEN_URL = "https://signin.workos.com/oauth2/token"
 API_URL = "https://api.test"
 ELSEWHERE_URL = "https://elsewhere.test/oauth2/token"
 # No mock answers this host: a request to it fails the test.
@@ -240,6 +242,8 @@ class Network:
         self.unexpected: List[str] = []
         self._hosts = {
             "token.test": self.token,
+            # The host of the default token URL.
+            "signin.workos.com": self.token,
             "api.test": self.api,
             "elsewhere.test": self.elsewhere,
         }
@@ -1128,13 +1132,16 @@ def WIF_20_explicit_credentials_win_over_the_environment_api_key(h: Harness) -> 
     assert h.api.bearers() == ["access-1"]
     assert client._api_key is None
 
-    # (b) Credentials with no token URL cannot be built.
-    with pytest.raises(WorkloadIdentityError) as missing:
+    # (b) Credentials with a token URL that is not https cannot be built.
+    with pytest.raises(WorkloadIdentityError) as refused:
         h.bare_credentials(
-            Provider(), client_id=CLIENT_ID, environment_id=ENVIRONMENT_ID
+            Provider(),
+            client_id=CLIENT_ID,
+            token_url="http://token.test/oauth2/token",
+            environment_id=ENVIRONMENT_ID,
         )
-    assert missing.value.code == "invalid_configuration"
-    assert missing.value.description == "token_url is required"
+    assert refused.value.code == "invalid_configuration"
+    assert refused.value.description == "token_url must be an absolute https URL"
 
     # (c) A failing exchange is an error, never a fall back to the key.
     h.token.script.append(oauth_error("invalid_client"))
@@ -1198,12 +1205,11 @@ def WIF_22_env_and_callback_providers_and_environment_defaults(h: Harness) -> No
     )
     assert h.token.forms()[-1]["client_id"] == "client_explicit"
 
-    # (e) With no token URL in code, the credentials cannot be built.
-    with pytest.raises(WorkloadIdentityError) as missing:
-        h.bare_credentials(Provider())
-    assert missing.value.code == "invalid_configuration"
-    assert missing.value.description == "token_url is required"
-    assert h.token.count == before + 2
+    # (e) With no token URL in code, the exchange goes to the default token
+    # URL. The variable does not fill it.
+    h.get(h.client(h.bare_credentials(Provider())))
+    assert h.token.count == before + 3
+    assert h.token.requests[-1].url == DEFAULT_TOKEN_URL
 
 
 @scenario
@@ -2796,9 +2802,9 @@ def test_a_client_with_its_own_http_client_still_needs_the_settings_on_the_crede
 @pytest.mark.parametrize(
     ("settings", "description"),
     [
+        ({}, "client_id is required (or set WORKOS_CLIENT_ID)"),
+        ({"client_id": ""}, "client_id is required (or set WORKOS_CLIENT_ID)"),
         ({"token_url": TOKEN_URL}, "client_id is required (or set WORKOS_CLIENT_ID)"),
-        ({"client_id": CLIENT_ID}, "token_url is required"),
-        ({"client_id": CLIENT_ID, "token_url": ""}, "token_url is required"),
     ],
 )
 def test_a_missing_required_setting_fails_at_construction(
@@ -2890,6 +2896,23 @@ def test_a_token_url_that_carries_a_user_name_or_password_fails_at_construction(
     assert secrets_in(caught.value, "url-user", "url-password") == []
     assert caught.value.__cause__ is None
     assert network.token.count == 0
+
+
+@pytest.mark.parametrize("token_url", [None, ""])
+def test_a_token_url_that_is_not_set_is_the_default_token_url(
+    network: Network, token_url: Optional[str]
+) -> None:
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=Provider(),
+        client_id=CLIENT_ID,
+        token_url=token_url,
+    )
+
+    assert credentials.token_url == DEFAULT_TOKEN_URL
+    credentials.resolve()
+
+    assert [request.url for request in network.token.requests] == [DEFAULT_TOKEN_URL]
+    assert network.token.forms()[0]["client_id"] == CLIENT_ID
 
 
 def test_the_token_url_scheme_is_not_case_sensitive(network: Network) -> None:

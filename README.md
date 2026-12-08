@@ -93,12 +93,30 @@ The calls that send the API key as the client secret still need a client built w
 | `environment_id` | | The environment ID (optional; set in code only). When set, it is sent as the `x-url-environment-id` header on every API request |
 | `resource` | | The resource to request a token for (defaults to `https://api.workos.com`) |
 | `scope` | | The scope to request (optional; set in code only, and omitted when unset) |
+| `ssl_context` | | The TLS settings for the exchange request, such as a private certificate authority (optional) |
+| `proxy` | | The URL of a proxy for the exchange request (optional) |
 
 `WORKOS_CLIENT_ID` is the only environment variable the credentials read, and an explicit `client_id` wins over it. Every other argument is set in code.
 
 `token_url` must be an absolute `https` URL, because the exchange request carries the workload's identity token and the response carries the access token. Any other URL, `http://localhost` included, raises `WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password is refused too.
 
 `environment_id` is optional. WorkOS binds a workload identity client to exactly one environment, so the header selects nothing, and when no environment ID is set the header is not sent. Setting it is a safety check: if the value names a different environment from the one the client is bound to, the API refuses the request with `403 environment_mismatch`.
+
+The exchange request does not go through the `http_client` of the WorkOS client. The credentials send it with an HTTP client of their own, so that nothing installed on the API client sees either token. A certificate authority or a proxy that you set on `http_client` is thus not used for the exchange. Set it on the credentials too:
+
+```python
+import ssl
+
+credentials = WorkloadIdentityCredentials(
+    client_id="client_1234",
+    token_url="https://.../oauth2/token",
+    identity_token_provider=provider,
+    ssl_context=ssl.create_default_context(cafile="/etc/ssl/corp-ca.pem"),
+    proxy="http://proxy.internal:3128",
+)
+```
+
+`ssl_context` must verify the server's certificate and host name. When `ssl_context` or `proxy` is not set, the exchange follows the environment for it, as `httpx2` does: `SSL_CERT_FILE`, `SSL_CERT_DIR`, `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`.
 
 ### Platform Providers
 

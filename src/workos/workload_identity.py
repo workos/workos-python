@@ -35,6 +35,7 @@ import contextvars
 import inspect
 import math
 import os
+import ssl
 import threading
 import time
 import traceback
@@ -545,6 +546,49 @@ def _https_url(token_url: str) -> str:
     return token_url
 
 
+def _exchange_transport(
+    ssl_context: Optional[ssl.SSLContext], proxy: Optional[str]
+) -> Dict[str, Any]:
+    """The settings of the exchange's HTTP client that a caller chose. Raises when one is unusable.
+
+    A setting that is not passed is left to the HTTP client, which reads the
+    environment for it (``SSL_CERT_FILE``, ``HTTPS_PROXY`` and the like).
+    """
+    settings: Dict[str, Any] = {}
+    if ssl_context is not None:
+        # isinstance() on a caller's value: the annotation does not check it.
+        if not isinstance(cast(object, ssl_context), ssl.SSLContext):
+            raise WorkloadIdentityError(
+                "invalid_configuration", "ssl_context must be an ssl.SSLContext"
+            )
+        # A context that does not check the certificate or the host name
+        # would undo the https rule: anyone on the path could read both tokens.
+        if (
+            ssl_context.verify_mode != ssl.CERT_REQUIRED
+            or not ssl_context.check_hostname
+        ):
+            raise WorkloadIdentityError(
+                "invalid_configuration",
+                "ssl_context must verify the server's certificate and host name",
+            )
+        settings["verify"] = ssl_context
+    if proxy:
+        # Parsed by httpx2, which also connects to it. A URL it cannot use
+        # fails here, not inside the exchange.
+        try:
+            parsed: Optional[httpx2.Proxy] = httpx2.Proxy(proxy)
+        except (TypeError, ValueError, httpx2.InvalidURL):
+            parsed = None
+        if parsed is None or not parsed.url.host:
+            # The URL itself is left out of the error: it may hold credentials.
+            raise WorkloadIdentityError(
+                "invalid_configuration",
+                "proxy must be an absolute http, https or socks5 URL",
+            )
+        settings["proxy"] = parsed
+    return settings
+
+
 class WorkloadIdentityCredentials:
     """Credentials that exchange a workload's JWT for a WorkOS access token.
 
@@ -585,13 +629,29 @@ class WorkloadIdentityCredentials:
         scope: The ``scope`` to request. Optional, and set only here: no
             environment variable is read for it. Left out of the request when
             not set or empty.
+        ssl_context: The TLS settings for the exchange request, for example
+            ``ssl.create_default_context(cafile="/etc/ssl/corp-ca.pem")`` for
+            a private certificate authority. Optional. It must verify the
+            server's certificate and host name.
+        proxy: The URL of a proxy for the exchange request, for example
+            ``http://proxy.internal:3128``. Optional.
+
+    The exchange request does not go through the ``http_client`` of a WorkOS
+    client: the credentials send it with an HTTP client of their own, so that
+    nothing installed on the API client sees either token. A certificate
+    authority or a proxy that you set on ``http_client`` is thus not used for
+    the exchange. Set it here too, with ``ssl_context`` and ``proxy``. When
+    one of them is not set, the exchange follows the environment for it, as
+    httpx2 does (``SSL_CERT_FILE``, ``SSL_CERT_DIR``, ``HTTPS_PROXY``,
+    ``ALL_PROXY``, ``NO_PROXY``).
 
     Raises:
         WorkloadIdentityError: With code ``invalid_configuration`` when a
             required setting is missing; for ``client_id``, that is after
             ``WORKOS_CLIENT_ID`` is consulted. The same code is raised when
             ``token_url`` is not an absolute ``https`` URL or carries a user
-            name or a password.
+            name or a password, when ``ssl_context`` does not verify the
+            server, and when ``proxy`` is not a proxy URL.
     """
 
     def __init__(
@@ -603,6 +663,8 @@ class WorkloadIdentityCredentials:
         environment_id: Optional[str] = None,
         resource: Optional[str] = None,
         scope: Optional[str] = None,
+        ssl_context: Optional[ssl.SSLContext] = None,
+        proxy: Optional[str] = None,
     ) -> None:
         if not callable(identity_token_provider):
             raise WorkloadIdentityError(
@@ -617,6 +679,8 @@ class WorkloadIdentityCredentials:
         self._environment_id = environment_id or None
         self._resource = resource or DEFAULT_RESOURCE
         self._scope = scope or None
+        # Not shown by repr() and not a property: a proxy URL may hold a password.
+        self._transport = _exchange_transport(ssl_context, proxy)
 
         # The cache. Guarded by _lock, which is held only for these few fields
         # and never across I/O, so both the sync and the async path may take it.
@@ -928,8 +992,9 @@ class WorkloadIdentityCredentials:
         run = _ExchangeRun(deadline)
         # A client of its own: redirects are never followed, and nothing a
         # caller installed on the API client (hooks, auth, logging) sees the
-        # assertion or the token.
-        with httpx2.Client(follow_redirects=False) as http:
+        # assertion or the token. Of a caller's settings it takes only the
+        # TLS context and the proxy that the credentials were given.
+        with httpx2.Client(follow_redirects=False, **self._transport) as http:
             backend = HttpxBackend(http)
             for attempt in range(MAX_RETRIES + 1):
                 if attempt > 0:

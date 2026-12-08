@@ -20,12 +20,18 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import datetime
 import errno
+import http.server
+import ipaddress
 import json
 import logging
 import os
 import re
+import select
 import socket
+import socketserver
+import ssl
 import subprocess
 import sys
 import threading
@@ -38,7 +44,11 @@ from urllib.parse import parse_qs
 
 import httpx2
 import pytest
+from cryptography import x509
 from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 from tests.generated_helpers import load_fixture
 from workos import (
@@ -2406,6 +2416,380 @@ def test_a_token_endpoint_that_does_not_answer_names_the_reason(
     assert said.endswith("timed out.")
 
 
+# --- a private certificate authority and a proxy, on the real HTTP stack ------------------
+
+# What would send the exchange somewhere else, or make it trust another
+# certificate authority, on the machine that runs the tests.
+TRANSPORT_ENVIRONMENT = (
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+)
+
+
+def _certificate(
+    subject: str,
+    key: ec.EllipticCurvePrivateKey,
+    issuer: str,
+    issuer_key: ec.EllipticCurvePrivateKey,
+    authority: bool,
+) -> x509.Certificate:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, subject)]))
+        .issuer_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, issuer)]))
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(hours=1))
+        .add_extension(
+            x509.BasicConstraints(ca=authority, path_length=None), critical=True
+        )
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                key_cert_sign=authority,
+                crl_sign=authority,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(key.public_key()),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer_key.public_key()),
+            critical=False,
+        )
+    )
+    if not authority:
+        builder = builder.add_extension(
+            x509.SubjectAlternativeName(
+                [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+            ),
+            critical=False,
+        ).add_extension(
+            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False
+        )
+    return builder.sign(issuer_key, hashes.SHA256())
+
+
+class PrivateTokenEndpoint:
+    """A token endpoint on a loopback port, with a certificate no trust store knows.
+
+    ``ca_file`` is the certificate authority that signed it. ``forms`` holds
+    the form of each exchange that got through.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        ca_key = ec.generate_private_key(ec.SECP256R1())
+        ca = _certificate(
+            "workos-python test CA", ca_key, "workos-python test CA", ca_key, True
+        )
+        key = ec.generate_private_key(ec.SECP256R1())
+        certificate = _certificate(
+            "127.0.0.1", key, "workos-python test CA", ca_key, False
+        )
+
+        self.ca_file = directory / "ca.pem"
+        self.ca_file.write_bytes(ca.public_bytes(serialization.Encoding.PEM))
+        chain = directory / "server.pem"
+        chain.write_bytes(
+            key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            )
+            + certificate.public_bytes(serialization.Encoding.PEM)
+        )
+
+        self.forms: List[Dict[str, str]] = []
+        forms = self.forms
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                fields = parse_qs(self.rfile.read(length).decode())
+                forms.append({name: values[0] for name, values in fields.items()})
+                body = json.dumps(
+                    {
+                        "access_token": "access-private",
+                        "token_type": "Bearer",
+                        "expires_in": 300,
+                    }
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format: str, *args: Any) -> None:
+                pass
+
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.load_cert_chain(chain)
+        self._server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._server.daemon_threads = True
+        # A handshake that the client gives up fails in accept(), which the
+        # server treats as a connection that never arrived.
+        self._server.socket = tls.wrap_socket(self._server.socket, server_side=True)
+        self.host = f"127.0.0.1:{self._server.server_address[1]}"
+        self.token_url = f"https://{self.host}/oauth2/token"
+        # A short poll, so that close() does not wait.
+        self._thread = threading.Thread(
+            target=self._server.serve_forever,
+            kwargs={"poll_interval": 0.01},
+            daemon=True,
+        )
+        self._thread.start()
+
+    def trusting(self) -> ssl.SSLContext:
+        """A TLS context that trusts this endpoint's certificate authority, and only it."""
+        return ssl.create_default_context(cafile=str(self.ca_file))
+
+    def close(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+        self._thread.join(10)
+
+
+class ConnectProxy:
+    """An HTTP proxy on a loopback port that opens the tunnels it is asked for.
+
+    ``tunnels`` holds the ``host:port`` of each ``CONNECT`` it received.
+    """
+
+    def __init__(self) -> None:
+        self.tunnels: List[str] = []
+        tunnels = self.tunnels
+
+        class Tunnel(socketserver.StreamRequestHandler):
+            def handle(self) -> None:
+                method, target, _version = self.rfile.readline().decode().split()
+                while self.rfile.readline() not in (b"\r\n", b"\n", b""):
+                    pass
+                assert method == "CONNECT", method
+                tunnels.append(target)
+                host, _, port = target.rpartition(":")
+                with socket.create_connection(
+                    (host, int(port)), timeout=10
+                ) as upstream:
+                    self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                    self.wfile.flush()
+                    ends = [self.connection, upstream]
+                    while True:
+                        readable, _, _ = select.select(ends, [], [], 10)
+                        if not readable:
+                            return
+                        for source in readable:
+                            data = source.recv(65536)
+                            if not data:
+                                return
+                            other = (
+                                upstream
+                                if source is self.connection
+                                else self.connection
+                            )
+                            other.sendall(data)
+
+        self._server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Tunnel)
+        self._server.daemon_threads = True
+        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
+        # A short poll, so that close() does not wait.
+        self._thread = threading.Thread(
+            target=self._server.serve_forever,
+            kwargs={"poll_interval": 0.01},
+            daemon=True,
+        )
+        self._thread.start()
+
+    def close(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+        self._thread.join(10)
+
+
+@pytest.fixture
+def private_endpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[PrivateTokenEndpoint]:
+    for name in TRANSPORT_ENVIRONMENT:
+        monkeypatch.delenv(name, raising=False)
+    # Whatever proxy the machine is set up with, loopback is reached directly.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    endpoint = PrivateTokenEndpoint(tmp_path)
+    yield endpoint
+    endpoint.close()
+
+
+@pytest.fixture
+def connect_proxy() -> Iterator[ConnectProxy]:
+    proxy = ConnectProxy()
+    yield proxy
+    proxy.close()
+
+
+def real_exchange(
+    endpoint: PrivateTokenEndpoint, asynchronous: bool, **settings: Any
+) -> CredentialSnapshot:
+    """Exchange at the private endpoint with nothing mocked."""
+    credentials = WorkloadIdentityCredentials(
+        client_id=CLIENT_ID,
+        token_url=endpoint.token_url,
+        identity_token_provider=Provider(),
+        **settings,
+    )
+    credentials._sleep = lambda seconds: None
+    if asynchronous:
+        return asyncio.run(credentials.aresolve())
+    return credentials.resolve()
+
+
+@both_clients
+def test_an_exchange_does_not_trust_a_private_certificate_authority_by_itself(
+    asynchronous: bool, private_endpoint: PrivateTokenEndpoint
+) -> None:
+    error = real_failure(private_endpoint.token_url, asynchronous)
+
+    # The reason is the TLS library's, and its words differ by platform.
+    assert error.description.startswith(
+        f"The request to the token endpoint at {private_endpoint.host} failed: "
+    )
+    assert private_endpoint.forms == []
+
+
+@both_clients
+def test_an_exchange_trusts_the_certificate_authority_of_its_ssl_context(
+    asynchronous: bool, private_endpoint: PrivateTokenEndpoint
+) -> None:
+    snapshot = real_exchange(
+        private_endpoint, asynchronous, ssl_context=private_endpoint.trusting()
+    )
+
+    assert snapshot.headers["Authorization"] == "Bearer access-private"
+    assert [form["assertion"] for form in private_endpoint.forms] == ["assertion-1"]
+
+
+@both_clients
+def test_an_exchange_goes_through_the_proxy_it_was_given(
+    asynchronous: bool,
+    private_endpoint: PrivateTokenEndpoint,
+    connect_proxy: ConnectProxy,
+) -> None:
+    snapshot = real_exchange(
+        private_endpoint,
+        asynchronous,
+        ssl_context=private_endpoint.trusting(),
+        proxy=connect_proxy.url,
+    )
+
+    assert snapshot.headers["Authorization"] == "Bearer access-private"
+    # One tunnel to the token endpoint. The proxy relays the TLS stream and
+    # reads neither token.
+    assert connect_proxy.tunnels == [private_endpoint.host]
+    assert len(private_endpoint.forms) == 1
+
+
+@both_clients
+def test_an_exchange_follows_the_environment_when_it_was_given_no_setting(
+    asynchronous: bool,
+    private_endpoint: PrivateTokenEndpoint,
+    connect_proxy: ConnectProxy,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SSL_CERT_FILE", str(private_endpoint.ca_file))
+    monkeypatch.setenv("HTTPS_PROXY", connect_proxy.url)
+    monkeypatch.delenv("NO_PROXY")
+
+    snapshot = real_exchange(private_endpoint, asynchronous)
+
+    assert snapshot.headers["Authorization"] == "Bearer access-private"
+    assert connect_proxy.tunnels == [private_endpoint.host]
+
+
+@both_clients
+def test_a_proxy_that_cannot_be_reached_does_not_show_its_password(
+    asynchronous: bool, private_endpoint: PrivateTokenEndpoint
+) -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as closed:
+        closed.bind(("127.0.0.1", 0))
+        port = closed.getsockname()[1]
+    credentials = WorkloadIdentityCredentials(
+        client_id=CLIENT_ID,
+        token_url=private_endpoint.token_url,
+        identity_token_provider=Provider(),
+        ssl_context=private_endpoint.trusting(),
+        proxy=f"http://proxy-user:proxy-password@127.0.0.1:{port}",
+    )
+    credentials._sleep = lambda seconds: None
+
+    with pytest.raises(WorkloadIdentityError) as raised:
+        if asynchronous:
+            asyncio.run(credentials.aresolve())
+        else:
+            credentials.resolve()
+
+    error = raised.value
+    assert error.code == "exchange_failed"
+    # The description names the token endpoint, as for any failure to connect.
+    assert error.description.startswith(
+        f"The request to the token endpoint at {private_endpoint.host} failed: "
+    )
+    # In the error, its causes and their tracebacks. The frames of this test
+    # hold the URL it wrote, so their local variables are not searched.
+    assert secrets_in(error, "proxy-user", "proxy-password") == []
+    assert private_endpoint.forms == []
+
+
+def test_a_client_with_its_own_http_client_still_needs_the_settings_on_the_credentials(
+    private_endpoint: PrivateTokenEndpoint,
+) -> None:
+    # The API client trusts the private certificate authority. The exchange
+    # does not use that client, so the credentials are told too.
+    def credentials(**settings: Any) -> WorkloadIdentityCredentials:
+        built = WorkloadIdentityCredentials(
+            client_id=CLIENT_ID,
+            token_url=private_endpoint.token_url,
+            identity_token_provider=Provider(),
+            **settings,
+        )
+        built._sleep = lambda seconds: None
+        return built
+
+    def api(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json={"bearer": request.headers["authorization"]})
+
+    def client(**settings: Any) -> WorkOSClient:
+        return WorkOSClient(
+            base_url=API_URL,
+            http_client=httpx2.Client(
+                verify=private_endpoint.trusting(), transport=httpx2.MockTransport(api)
+            ),
+            credentials=credentials(**settings),
+        )
+
+    with pytest.raises(WorkloadIdentityError) as refused:
+        client().request("GET", ("organizations",))
+    assert refused.value.code == "exchange_failed"
+
+    told = client(ssl_context=private_endpoint.trusting())
+    response = told.request("GET", ("organizations",))
+    assert response == {"bearer": "Bearer access-private"}
+
+
 # --- configuration -------------------------------------------------------------------
 
 
@@ -2418,7 +2802,7 @@ def test_a_token_endpoint_that_does_not_answer_names_the_reason(
     ],
 )
 def test_a_missing_required_setting_fails_at_construction(
-    network: Network, settings: Dict[str, str], description: str
+    network: Network, settings: Dict[str, Any], description: str
 ) -> None:
     with pytest.raises(WorkloadIdentityError) as caught:
         WorkloadIdentityCredentials(identity_token_provider=Provider(), **settings)
@@ -2522,6 +2906,110 @@ def test_the_token_url_scheme_is_not_case_sensitive(network: Network) -> None:
 
     assert network.token.requests[0].url == TOKEN_URL
     assert network.api.bearers() == ["access-1"]
+
+
+def unverified_context() -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return context
+
+
+def no_host_name_context() -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    return context
+
+
+@pytest.mark.parametrize(
+    ("ssl_context", "description"),
+    [
+        (
+            unverified_context(),
+            "ssl_context must verify the server's certificate and host name",
+        ),
+        (
+            no_host_name_context(),
+            "ssl_context must verify the server's certificate and host name",
+        ),
+        # What httpx2 takes as "verify" is not accepted here.
+        ("/etc/ssl/corp-ca.pem", "ssl_context must be an ssl.SSLContext"),
+        (False, "ssl_context must be an ssl.SSLContext"),
+    ],
+)
+def test_an_ssl_context_that_does_not_verify_the_server_fails_at_construction(
+    network: Network, ssl_context: Any, description: str
+) -> None:
+    # It would undo the https rule of the token URL.
+    with pytest.raises(WorkloadIdentityError) as caught:
+        WorkloadIdentityCredentials(
+            identity_token_provider=Provider(),
+            client_id=CLIENT_ID,
+            token_url=TOKEN_URL,
+            ssl_context=ssl_context,
+        )
+
+    assert caught.value.code == "invalid_configuration"
+    assert caught.value.description == description
+    assert network.token.count == 0
+
+
+@pytest.mark.parametrize(
+    "proxy",
+    [
+        "proxy.internal:3128",
+        "ftp://proxy-user:proxy-password@proxy.internal",
+        "http://",
+        "http://proxy-user:proxy-password@proxy.internal:port",
+    ],
+)
+def test_a_proxy_that_is_not_a_proxy_url_fails_at_construction(
+    network: Network, proxy: str
+) -> None:
+    with pytest.raises(WorkloadIdentityError) as caught:
+        WorkloadIdentityCredentials(
+            identity_token_provider=Provider(),
+            client_id=CLIENT_ID,
+            token_url=TOKEN_URL,
+            proxy=proxy,
+        )
+
+    assert caught.value.code == "invalid_configuration"
+    assert caught.value.description == (
+        "proxy must be an absolute http, https or socks5 URL"
+    )
+    assert secrets_in(caught.value, "proxy-user", "proxy-password") == []
+    assert caught.value.__cause__ is None
+    assert network.token.count == 0
+
+
+def test_a_proxy_password_is_not_shown(network: Network) -> None:
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=Provider(),
+        client_id=CLIENT_ID,
+        token_url=TOKEN_URL,
+        proxy="http://proxy-user:proxy-password@proxy.internal:3128",
+    )
+
+    assert "proxy-user" not in repr(credentials)
+    assert "proxy-password" not in repr(credentials)
+    assert not hasattr(credentials, "proxy")
+
+
+@pytest.mark.parametrize("proxy", ["", None])
+def test_an_empty_proxy_counts_as_not_set(
+    network: Network, proxy: Optional[str]
+) -> None:
+    credentials = WorkloadIdentityCredentials(
+        identity_token_provider=Provider(),
+        client_id=CLIENT_ID,
+        token_url=TOKEN_URL,
+        proxy=proxy,
+    )
+
+    credentials.resolve()
+
+    assert network.token.count == 1
 
 
 @pytest.mark.parametrize("environment_id", ["", None])

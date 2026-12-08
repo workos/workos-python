@@ -250,6 +250,15 @@ jobs:
       - name: Build
         run: uv build
 
+      # The extras of the SDK name the provider distributions, and each
+      # provider has its own release PR and its own publish job below. The SDK
+      # is published only when every provider that an extra names is on PyPI,
+      # so `pip install "workos[aws]"` never fails for a published SDK. If
+      # this step fails, merge the release PRs of the providers, wait for
+      # their publish jobs, then run this job again.
+      - name: Check that the extras install from PyPI
+        run: ./scripts/check_extras.sh
+
       - name: Publish to PyPI
         run: uv publish
 

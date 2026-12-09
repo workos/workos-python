@@ -931,6 +931,7 @@ from .models import (
 from .models import (
     DefaultRedirectUriRequiredErrorBody as DefaultRedirectUriRequiredErrorBody,
 )
+from .models import DeprecatedEventsErrorBody as DeprecatedEventsErrorBody
 from .models import DirectoryGroup as DirectoryGroup
 from .models import DirectoryState as DirectoryState
 from .models import DirectoryStateLiteral as DirectoryStateLiteral

@@ -1193,6 +1193,9 @@ from .data_integrations_vend_credentials_request_connection_owner import (
 from .default_redirect_uri_required_error_body import (
     DefaultRedirectUriRequiredErrorBody as DefaultRedirectUriRequiredErrorBody,
 )
+from .deprecated_events_error_body import (
+    DeprecatedEventsErrorBody as DeprecatedEventsErrorBody,
+)
 from .directory_group import DirectoryGroup as DirectoryGroup
 from .directory_state import DirectoryState as DirectoryState
 from .directory_state import DirectoryStateLiteral as DirectoryStateLiteral

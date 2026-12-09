@@ -187,6 +187,7 @@ from workos.common.models import (
     DataIntegrationCredentialsResponseWithCredential,
     DataIntegrationCredentialsResponseWithError,
     DefaultRedirectUriRequiredErrorBody,
+    DeprecatedEventsErrorBody,
     DirectorySyncRateLimitError,
     DomainProtections,
     DsyncActivated,
@@ -2982,6 +2983,24 @@ class TestModelRoundTrip:
     def test_invalid_url_error_body_minimal_payload(self):
         data = {"code": "invalid_url", "message": "Request could not be processed."}
         instance = InvalidUrlErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_deprecated_events_error_body_round_trip(self):
+        data = load_fixture("deprecated_events_error_body.json")
+        instance = DeprecatedEventsErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = DeprecatedEventsErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_deprecated_events_error_body_minimal_payload(self):
+        data = {
+            "code": "deprecated_events",
+            "message": "Request could not be processed.",
+        }
+        instance = DeprecatedEventsErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]

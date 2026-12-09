@@ -124,7 +124,7 @@ class UserManagement:
         Returns the JSON Web Key Set (JWKS) containing the public keys used for verifying access tokens.
 
         Args:
-            client_id: Identifies the application making the request to the WorkOS server. You can obtain your client ID from the [API Keys](https://dashboard.workos.com/api-keys) page in the dashboard.
+            client_id: Identifies the application making the request to the WorkOS server. You can find your client ID on the [Applications](https://dashboard.workos.com/applications) page in the dashboard.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:
@@ -3139,7 +3139,7 @@ class AsyncUserManagement:
         Returns the JSON Web Key Set (JWKS) containing the public keys used for verifying access tokens.
 
         Args:
-            client_id: Identifies the application making the request to the WorkOS server. You can obtain your client ID from the [API Keys](https://dashboard.workos.com/api-keys) page in the dashboard.
+            client_id: Identifies the application making the request to the WorkOS server. You can find your client ID on the [Applications](https://dashboard.workos.com/applications) page in the dashboard.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:

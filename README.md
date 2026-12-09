@@ -59,6 +59,150 @@ The client reads credentials from the environment when not passed explicitly:
 | `WORKOS_REQUEST_TIMEOUT` | HTTP timeout in seconds (defaults to `60`) |
 | `WORKOS_ISSUER` | Expected `iss` claim of session access tokens, comma-separated to accept several (not validated when unset; also settable via `jwt_issuer=`) |
 
+## Workload Identity
+
+A workload running in GitHub Actions, GCP or AWS can call the WorkOS API without a stored API key. The SDK exchanges a JWT issued by the platform for a short-lived WorkOS access token, caches it in memory, and refreshes it before it expires.
+
+Build a `WorkloadIdentityCredentials` and pass it as `credentials` instead of `api_key`:
+
+```python
+from workos import WorkOSClient, WorkloadIdentityCredentials
+from workos_workload_identity_github_actions import github_actions
+
+client = WorkOSClient(
+    credentials=WorkloadIdentityCredentials(
+        client_id="client_1234",  # the M2M application's client ID
+        environment_id="environment_1234",  # optional, see below
+        identity_token_provider=github_actions(),
+    )
+)
+
+page = client.organizations.list_organizations()
+```
+
+`AsyncWorkOSClient` takes the same `credentials` argument. Workload identity is used only when you pass `credentials`: no environment variable switches it on, `WORKOS_API_KEY` is ignored when credentials are passed, and a failed exchange is an error, never a fallback to an API key. Passing both `api_key` and `credentials` raises `ValueError`.
+
+The calls that send the API key as the client secret still need a client built with `api_key`: the `user_management` sign-in methods such as `authenticate_with_password` and `authenticate_with_code`, `sso.get_profile_and_token`, and `refresh()` on a session.
+
+| Argument | Environment variable | Description |
+|----------|----------------------|-------------|
+| `identity_token_provider` | | A callable that returns the workload's JWT (required) |
+| `client_id` | `WORKOS_CLIENT_ID` | The M2M application's client ID (required) |
+| `token_url` | | The token exchange endpoint (defaults to `https://signin.workos.com/oauth2/token`; set in code only). A URL that you set must be an `https` URL with no user name or password |
+| `environment_id` | | The environment ID (optional; set in code only). When set, it is sent as the `x-url-environment-id` header on every API request |
+| `resource` | | The resource to request a token for (defaults to `https://api.workos.com`) |
+| `scope` | | The scope to request (optional; set in code only, and omitted when unset) |
+| `ssl_context` | | The TLS settings for the exchange request, such as a private certificate authority (optional) |
+| `proxy` | | The URL of a proxy for the exchange request (optional) |
+
+`WORKOS_CLIENT_ID` is the only environment variable the credentials read, and an explicit `client_id` wins over it. Every other argument is set in code.
+
+`token_url` defaults to `https://signin.workos.com/oauth2/token`, which serves every environment. A `token_url` that you set must be an absolute `https` URL, because the exchange request carries the workload's identity token and the response carries the access token. Any other URL, `http://localhost` included, raises `WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password is refused too.
+
+`environment_id` is optional. WorkOS binds a workload identity client to exactly one environment, so the header selects nothing, and when no environment ID is set the header is not sent. Setting it is a safety check: if the value names a different environment from the one the client is bound to, the API refuses the request with `403 environment_mismatch`.
+
+The exchange request does not go through the `http_client` of the WorkOS client. The credentials send it with an HTTP client of their own, so that nothing installed on the API client sees either token. A certificate authority or a proxy that you set on `http_client` is thus not used for the exchange. Set it on the credentials too:
+
+```python
+import ssl
+
+credentials = WorkloadIdentityCredentials(
+    client_id="client_1234",
+    identity_token_provider=provider,
+    ssl_context=ssl.create_default_context(cafile="/etc/ssl/corp-ca.pem"),
+    proxy="http://proxy.internal:3128",
+)
+```
+
+`ssl_context` must verify the server's certificate and host name. When `ssl_context` or `proxy` is not set, the exchange follows the environment for it, as `httpx2` does: `SSL_CERT_FILE`, `SSL_CERT_DIR`, `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`.
+
+### Platform Providers
+
+Each platform's provider is a separate distribution, so the SDK itself gains no dependencies. Install the one you need; installing a provider does not select it.
+
+```bash
+pip install "workos[github-actions]"  # workos-workload-identity-github-actions
+pip install "workos[gcp]"             # workos-workload-identity-gcp
+pip install "workos[aws]"             # workos-workload-identity-aws (depends on boto3)
+```
+
+WorkOS accepts an identity token for one audience only: the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. The credentials call each platform provider with that audience, so you do not write it.
+
+**GitHub Actions.** The job needs `permissions: id-token: write`.
+
+```python
+from workos_workload_identity_github_actions import github_actions
+
+provider = github_actions()
+```
+
+**GCP.** Uses the default service account's identity token from the metadata server (Compute Engine, GKE, Cloud Run, Cloud Functions).
+
+```python
+from workos_workload_identity_gcp import gcp_metadata
+
+provider = gcp_metadata()
+```
+
+**AWS.** Calls STS `GetWebIdentityToken` with the default AWS credential chain. The calling identity needs the `sts:GetWebIdentityToken` permission. `region` is optional when boto3 can resolve one.
+
+```python
+from workos_workload_identity_aws import aws_sts
+
+provider = aws_sts(region="us-east-1")
+```
+
+### Custom Providers
+
+A provider is any callable that returns the JWT as a string. The SDK ships two, and you can pass your own function:
+
+```python
+from workos import WorkloadIdentityCredentials, token_env, token_file
+
+# A file that another process writes, such as a sidecar or an earlier CI step
+# that fetches a new token. The file is read again on every exchange
+provider = token_file("/run/workos/identity-token")
+
+# An environment variable, read on every exchange
+provider = token_env("MY_IDENTITY_TOKEN")
+
+# Your own callable
+def provider() -> str:
+    return fetch_identity_token_somehow()
+
+# client_id comes from WORKOS_CLIENT_ID here
+credentials = WorkloadIdentityCredentials(identity_token_provider=provider)
+```
+
+A provider that has a parameter named `audience` is called with the audience of the client as a keyword argument. Use it when your function asks a platform for the token:
+
+```python
+def provider(audience: str) -> str:
+    # audience is "urn:workos:client:<client_id>"
+    return fetch_identity_token_for(audience)
+```
+
+The same value is `credentials.audience`.
+
+WorkOS accepts an identity token for one exchange only. The SDK exchanges again about every four minutes. If the file or the variable still holds the same token then, that exchange fails with `invalid_grant`. So use `token_file` and `token_env` for a source that something rewrites before each exchange, or for a job shorter than four minutes. The platform providers (GitHub Actions, GCP and AWS) fetch a new token every time.
+
+With `AsyncWorkOSClient`, a plain function runs in a worker thread so it cannot block the event loop, and an `async def` provider is awaited.
+
+### Workload Identity Errors
+
+A failed exchange raises `WorkloadIdentityError`. Its `code` is the OAuth error code from the token endpoint (such as `invalid_grant`) or one of `exchange_failed`, `invalid_response`, `provider_failed` and `invalid_configuration`; `hint` says what to check; `description` carries the server's detail when there is any. Neither token ever appears in an error.
+
+```python
+from workos import WorkloadIdentityError
+
+try:
+    client.organizations.list_organizations()
+except WorkloadIdentityError as e:
+    print(e.code, e.hint)
+```
+
+The exchange is retried on connection failures, 429 and 5xx responses. If the API answers a request with a 401, the SDK discards that token, exchanges again, and retries the request once.
+
 ## Available Resources
 
 The client exposes the WorkOS API through typed namespace properties:

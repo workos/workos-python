@@ -21,8 +21,8 @@ class WebhookEndpoint:
     """Unique identifier of the Webhook Endpoint."""
     endpoint_url: str
     """The URL to which webhooks are sent."""
-    secret: str
-    """The secret used to sign webhook payloads."""
+    secret: str | None
+    """The secret used to sign webhook payloads. A scoped API key receives it only in the response that creates the endpoint."""
     status: WebhookEndpointStatus
     """Whether the Webhook Endpoint is enabled or disabled."""
     events: list[str]
@@ -40,11 +40,11 @@ class WebhookEndpoint:
                 object=data.get("object", "webhook_endpoint"),
                 id=data["id"],
                 endpoint_url=data["endpoint_url"],
-                secret=data["secret"],
                 status=WebhookEndpointStatus(data["status"]),
                 events=data["events"],
                 created_at=_parse_datetime(data["created_at"]),
                 updated_at=_parse_datetime(data["updated_at"]),
+                secret=data.get("secret"),
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("WebhookEndpoint", e)
@@ -55,11 +55,12 @@ class WebhookEndpoint:
         result["object"] = self.object
         result["id"] = self.id
         result["endpoint_url"] = self.endpoint_url
-        result["secret"] = self.secret
         result["status"] = (
             self.status.value if isinstance(self.status, Enum) else self.status
         )
         result["events"] = self.events
         result["created_at"] = _format_datetime(self.created_at)
         result["updated_at"] = _format_datetime(self.updated_at)
+        if self.secret is not None:
+            result["secret"] = self.secret
         return result

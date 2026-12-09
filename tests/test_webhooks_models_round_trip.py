@@ -20,7 +20,6 @@ class TestModelRoundTrip:
             "object": "webhook_endpoint",
             "id": "we_0123456789",
             "endpoint_url": "https://example.com/webhooks",
-            "secret": "whsec_0FWAiVGkEfGBqqsJH4aNAGBJ4",
             "status": "enabled",
             "events": ["user.created", "dsync.user.created"],
             "created_at": "2026-01-15T12:00:00.000Z",
@@ -31,11 +30,24 @@ class TestModelRoundTrip:
         assert serialized["object"] == data["object"]
         assert serialized["id"] == data["id"]
         assert serialized["endpoint_url"] == data["endpoint_url"]
-        assert serialized["secret"] == data["secret"]
         assert serialized["status"] == data["status"]
         assert serialized["events"] == data["events"]
         assert serialized["created_at"] == data["created_at"]
         assert serialized["updated_at"] == data["updated_at"]
+
+    def test_webhook_endpoint_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "webhook_endpoint",
+            "id": "we_0123456789",
+            "endpoint_url": "https://example.com/webhooks",
+            "status": "enabled",
+            "events": ["user.created", "dsync.user.created"],
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = WebhookEndpoint.from_dict(data)
+        serialized = instance.to_dict()
+        assert "secret" not in serialized
 
     def test_webhook_endpoint_round_trips_unknown_enum_values(self):
         data = {

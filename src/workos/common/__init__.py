@@ -1267,6 +1267,9 @@ from .models import GroupMemberRemovedData as GroupMemberRemovedData
 from .models import GroupUpdated as GroupUpdated
 from .models import IdpMetadataFetchFailedErrorBody as IdpMetadataFetchFailedErrorBody
 from .models import ImpossibleTravel as ImpossibleTravel
+from .models import (
+    InsufficientScopeErrorBodyWithRequiredScope as InsufficientScopeErrorBodyWithRequiredScope,
+)
 from .models import InvalidClientOAuthErrorBody as InvalidClientOAuthErrorBody
 from .models import InvalidConnectionOAuthErrorBody as InvalidConnectionOAuthErrorBody
 from .models import InvalidCredentialsErrorBody as InvalidCredentialsErrorBody
@@ -1657,7 +1660,6 @@ from .models import (
 )
 from .models import PipesOwnership as PipesOwnership
 from .models import PipesOwnershipLiteral as PipesOwnershipLiteral
-from .models import PipesProviderOwnershipLiteral as PipesProviderOwnershipLiteral
 from .models import PKCENotSupportedOAuthErrorBody as PKCENotSupportedOAuthErrorBody
 from .models import PolicyDeniedErrorBody as PolicyDeniedErrorBody
 from .models import ProfileConnectionType as ProfileConnectionType

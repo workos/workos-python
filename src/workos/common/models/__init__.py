@@ -1643,6 +1643,9 @@ from .idp_metadata_fetch_failed_error_body import (
     IdpMetadataFetchFailedErrorBody as IdpMetadataFetchFailedErrorBody,
 )
 from .impossible_travel import ImpossibleTravel as ImpossibleTravel
+from .insufficient_scope_error_body_with_required_scope import (
+    InsufficientScopeErrorBodyWithRequiredScope as InsufficientScopeErrorBodyWithRequiredScope,
+)
 from .invalid_client_oauth_error_body import (
     InvalidClientOAuthErrorBody as InvalidClientOAuthErrorBody,
 )
@@ -2151,9 +2154,6 @@ from .pipes_connected_account_reauthorization_needed import (
 )
 from .pipes_ownership import PipesOwnership as PipesOwnership
 from .pipes_ownership import PipesOwnershipLiteral as PipesOwnershipLiteral
-from .pipes_provider_ownership_literal import (
-    PipesProviderOwnershipLiteral as PipesProviderOwnershipLiteral,
-)
 from .pkce_not_supported_oauth_error_body import (
     PKCENotSupportedOAuthErrorBody as PKCENotSupportedOAuthErrorBody,
 )

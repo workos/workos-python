@@ -325,6 +325,7 @@ from workos.common.models import (
     GroupUpdated,
     IdpMetadataFetchFailedErrorBody,
     ImpossibleTravel,
+    InsufficientScopeErrorBodyWithRequiredScope,
     InvalidClientOAuthErrorBody,
     InvalidConnectionOAuthErrorBody,
     InvalidCredentialsErrorBody,
@@ -1355,6 +1356,35 @@ class TestModelRoundTrip:
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]
         assert serialized["email_completion_token"] == data["email_completion_token"]
+
+    def test_insufficient_scope_error_body_with_required_scope_round_trip(self):
+        data = load_fixture("insufficient_scope_error_body_with_required_scope.json")
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InsufficientScopeErrorBodyWithRequiredScope.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_insufficient_scope_error_body_with_required_scope_minimal_payload(self):
+        data = {
+            "code": "insufficient_scope",
+            "message": "Request could not be processed.",
+        }
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_insufficient_scope_error_body_with_required_scope_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "code": "insufficient_scope",
+            "message": "Request could not be processed.",
+        }
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert "required_scope" not in serialized
 
     def test_unauthorized_error_body_round_trip(self):
         data = load_fixture("unauthorized_error_body.json")

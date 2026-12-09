@@ -21,6 +21,8 @@ from .._types import NOT_GIVEN, NotGiven, RequestOptions, enum_value
 from .models import (
     CreateDataKeyResponse,
     DecryptResponse,
+    DeleteObjectResponse,
+    DeleteVaultKeyResponse,
     ObjectMetadata,
     ObjectSummary,
     ObjectWithoutValue,
@@ -391,7 +393,7 @@ class Vault:
         id: str,
         *,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteVaultKeyResponse:
         """Delete a key
 
         Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
@@ -399,6 +401,9 @@ class Vault:
         Args:
             id: Unique identifier of the key.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteVaultKeyResponse
 
         Raises:
             BadRequestError: If the request is malformed (400).
@@ -408,9 +413,10 @@ class Vault:
             RateLimitExceededError: If rate limited (429).
             ServerError: If the server returns a 5xx error.
         """
-        self._client.request(
+        return self._client.request(
             method="delete",
             path=("vault", "v1", "keys", str(id)),
+            model=DeleteVaultKeyResponse,
             request_options=request_options,
         )
 
@@ -618,7 +624,7 @@ class Vault:
         *,
         version_check: str | None = None,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteObjectResponse:
         """Delete an object
 
         Delete an encrypted object.
@@ -627,6 +633,9 @@ class Vault:
             id: Unique identifier of the object.
             version_check: Expected current version for optimistic locking.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteObjectResponse
 
         Raises:
             NotFoundError: If the resource is not found (404).
@@ -642,10 +651,11 @@ class Vault:
             }.items()
             if v is not None
         }
-        self._client.request(
+        return self._client.request(
             method="delete",
             path=("vault", "v1", "kv", str(id)),
             params=params,
+            model=DeleteObjectResponse,
             request_options=request_options,
         )
 
@@ -1032,7 +1042,7 @@ class AsyncVault:
         id: str,
         *,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteVaultKeyResponse:
         """Delete a key
 
         Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
@@ -1040,6 +1050,9 @@ class AsyncVault:
         Args:
             id: Unique identifier of the key.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteVaultKeyResponse
 
         Raises:
             BadRequestError: If the request is malformed (400).
@@ -1049,9 +1062,10 @@ class AsyncVault:
             RateLimitExceededError: If rate limited (429).
             ServerError: If the server returns a 5xx error.
         """
-        await self._client.request(
+        return await self._client.request(
             method="delete",
             path=("vault", "v1", "keys", str(id)),
+            model=DeleteVaultKeyResponse,
             request_options=request_options,
         )
 
@@ -1259,7 +1273,7 @@ class AsyncVault:
         *,
         version_check: str | None = None,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteObjectResponse:
         """Delete an object
 
         Delete an encrypted object.
@@ -1268,6 +1282,9 @@ class AsyncVault:
             id: Unique identifier of the object.
             version_check: Expected current version for optimistic locking.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteObjectResponse
 
         Raises:
             NotFoundError: If the resource is not found (404).
@@ -1283,10 +1300,11 @@ class AsyncVault:
             }.items()
             if v is not None
         }
-        await self._client.request(
+        return await self._client.request(
             method="delete",
             path=("vault", "v1", "kv", str(id)),
             params=params,
+            model=DeleteObjectResponse,
             request_options=request_options,
         )
 

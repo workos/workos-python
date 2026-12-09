@@ -100,6 +100,7 @@ class ErrorBodyCode(str, Enum):
     )
     IDP_METADATA_FETCH_FAILED = "idp_metadata_fetch_failed"
     INCOMPLETE_SAML_OPTIONS = "incomplete_saml_options"
+    INSUFFICIENT_SCOPE = "insufficient_scope"
     INVALID_AGENT_ACCESS_TOKEN = "invalid_agent_access_token"
     INVALID_CERTIFICATE = "invalid_certificate"
     INVALID_CLAIM = "invalid_claim"
@@ -319,6 +320,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "id_token_signature_algorithm_not_supported",
     "idp_metadata_fetch_failed",
     "incomplete_saml_options",
+    "insufficient_scope",
     "invalid_agent_access_token",
     "invalid_certificate",
     "invalid_claim",

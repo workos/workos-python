@@ -1,0 +1,14 @@
+{
+  "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "kind": "authorization_code",
+  "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+  "device_authorization_id": null,
+  "session_refresh_token_id": null,
+  "connection_id": null,
+  "issuer_trust_id": null,
+  "application_credential_id": null,
+  "parent_application_grant_id": null,
+  "session_id": null,
+  "workos_api_key_id": null,
+  "agent_registration_id": null
+}

@@ -21,9 +21,15 @@ class ApplicationTokenExchangeFailedData:
     client_id: str
     """The client ID of the application that made the token request."""
     issuer: str | None
-    """The issuer the presented token claims. It is not verified, and is `null` when the token could not be read."""
+    """The issuer the presented token claims. It is verified only when `signature_verified` is `true`, and is `null` when the token could not be read."""
     error: ApplicationTokenExchangeFailedDataError
     """Why the token exchange failed."""
+    unverified_email: str | None = None
+    """The email address the presented token names. WorkOS has not verified it, and it is `null` when the token could not be read or names no email address."""
+    unverified_email_domain: str | None = None
+    """The domain of the email address the presented token names. WorkOS has not verified the domain, and it is `null` when the token could not be read or names no email address."""
+    signature_verified: bool | None = None
+    """Whether the signature of the presented token was verified before the exchange failed."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ApplicationTokenExchangeFailedData:
@@ -36,6 +42,9 @@ class ApplicationTokenExchangeFailedData:
                 error=ApplicationTokenExchangeFailedDataError.from_dict(
                     cast(dict[str, Any], data["error"])
                 ),
+                unverified_email=data.get("unverified_email"),
+                unverified_email_domain=data.get("unverified_email_domain"),
+                signature_verified=data.get("signature_verified"),
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("ApplicationTokenExchangeFailedData", e)
@@ -50,4 +59,14 @@ class ApplicationTokenExchangeFailedData:
         else:
             result["issuer"] = None
         result["error"] = self.error.to_dict()
+        if self.unverified_email is not None:
+            result["unverified_email"] = self.unverified_email
+        else:
+            result["unverified_email"] = None
+        if self.unverified_email_domain is not None:
+            result["unverified_email_domain"] = self.unverified_email_domain
+        else:
+            result["unverified_email_domain"] = None
+        if self.signature_verified is not None:
+            result["signature_verified"] = self.signature_verified
         return result

@@ -19,6 +19,7 @@ class ErrorBodyCode(str, Enum):
     APPLICATION_CONSENT_REQUIRED = "application_consent_required"
     AUTH_METHOD_DISABLED = "auth_method_disabled"
     AUTH_METHOD_MISMATCH = "auth_method_mismatch"
+    AUTH_METHOD_NOT_ALLOWED = "auth_method_not_allowed"
     AUTHENTICATION_METHOD_NOT_ALLOWED = "authentication_method_not_allowed"
     AUTHORIZATION_RESOURCE_EXTERNAL_ID_CONFLICT = (
         "authorization_resource_external_id_conflict"
@@ -51,6 +52,7 @@ class ErrorBodyCode(str, Enum):
     CONNECTION_TYPE_NOT_UPDATABLE = "connection_type_not_updatable"
     CONNECTION_TYPE_OR_OPTIONS_REQUIRED = "connection_type_or_options_required"
     DAILY_QUOTA_EXCEEDED = "daily_quota_exceeded"
+    DEFAULT_REDIRECT_URI_REQUIRED = "default_redirect_uri_required"
     DIRECTORY_SYNC_DISABLED = "directory_sync_disabled"
     DIRECTORY_SYNC_IN_PROGRESS = "directory_sync_in_progress"
     DIRECTORY_SYNC_RATE_LIMITED = "directory_sync_rate_limited"
@@ -61,6 +63,7 @@ class ErrorBodyCode(str, Enum):
     DOMAIN_ALREADY_VERIFIED = "domain_already_verified"
     DUPLICATE_ENDPOINT = "duplicate_endpoint"
     DUPLICATE_GROUP_ROLE_ASSIGNMENT = "duplicate_group_role_assignment"
+    DUPLICATE_LOGOUT_URI = "duplicate_logout_uri"
     EMAIL_ALREADY_IN_USE = "email_already_in_use"
     EMAIL_ALREADY_INVITED = "email_already_invited"
     EMAIL_ALREADY_INVITED_TO_ORGANIZATION = "email_already_invited_to_organization"
@@ -88,6 +91,7 @@ class ErrorBodyCode(str, Enum):
     EXTERNAL_AUTH_SESSION_ALREADY_COMPLETED = "external_auth_session_already_completed"
     EXTERNAL_ID_ALREADY_IN_USE = "external_id_already_in_use"
     EXTERNAL_ID_ALREADY_USED = "external_id_already_used"
+    GRANT_REVOKED = "grant_revoked"
     GROUP_MEMBERSHIP_LIMIT_EXCEEDED = "group_membership_limit_exceeded"
     GROUP_MEMBERSHIP_UPDATE_OVERLAP = "group_membership_update_overlap"
     GROUP_ROLE_ASSIGNMENT_UPDATE_OVERLAP = "group_role_assignment_update_overlap"
@@ -96,6 +100,7 @@ class ErrorBodyCode(str, Enum):
     )
     IDP_METADATA_FETCH_FAILED = "idp_metadata_fetch_failed"
     INCOMPLETE_SAML_OPTIONS = "incomplete_saml_options"
+    INSUFFICIENT_SCOPE = "insufficient_scope"
     INVALID_AGENT_ACCESS_TOKEN = "invalid_agent_access_token"
     INVALID_CERTIFICATE = "invalid_certificate"
     INVALID_CLAIM = "invalid_claim"
@@ -106,6 +111,7 @@ class ErrorBodyCode(str, Enum):
     INVALID_ISSUER_METADATA = "invalid_issuer_metadata"
     INVALID_ISSUER_URL = "invalid_issuer_url"
     INVALID_LOCALE = "invalid_locale"
+    INVALID_LOGOUT_URI = "invalid_logout_uri"
     INVALID_METADATA = "invalid_metadata"
     INVALID_ONE_TIME_CODE = "invalid_one_time_code"
     INVALID_ORGANIZATION = "invalid_organization"
@@ -120,6 +126,7 @@ class ErrorBodyCode(str, Enum):
     INVALID_STATE = "invalid_state"
     INVALID_URL = "invalid_url"
     INVALID_USER_ACCESS_TOKEN = "invalid_user_access_token"
+    INVALID_WILDCARD_LOGOUT_URI = "invalid_wildcard_logout_uri"
     INVITATION_EMAIL_NOT_SENT = "invitation_email_not_sent"
     INVITE_ACCEPTED = "invite_accepted"
     INVITE_EXPIRED = "invite_expired"
@@ -175,6 +182,7 @@ class ErrorBodyCode(str, Enum):
     PERMISSION_SLUG_CONFLICT = "permission_slug_conflict"
     PHONE_NUMBER_REQUIRED = "phone_number_required"
     PRODUCTION_FEATURE_REQUIRES_BILLING = "production_feature_requires_billing"
+    PROTECTED_RESOURCE_IN_USE = "protected_resource_in_use"
     RADAR_CHALLENGE = "radar_challenge"
     RADAR_EMAIL_CHALLENGE = "radar_email_challenge"
     RADAR_SIGN_UP_CHALLENGE = "radar_sign_up_challenge"
@@ -215,6 +223,9 @@ class ErrorBodyCode(str, Enum):
     USER_NOT_MEMBER_OF_ORGANIZATION = "user_not_member_of_organization"
     USER_SESSION_ENDED = "user_session_ended"
     VERIFICATION_ID_REQUIRED = "verification_id_required"
+    WILDCARD_DEFAULT_REDIRECT_URI_NOT_ALLOWED = (
+        "wildcard_default_redirect_uri_not_allowed"
+    )
     WRONG_ACCOUNT = "wrong_account"
 
     @classmethod
@@ -236,6 +247,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "application_consent_required",
     "auth_method_disabled",
     "auth_method_mismatch",
+    "auth_method_not_allowed",
     "authentication_method_not_allowed",
     "authorization_resource_external_id_conflict",
     "bad_request",
@@ -262,6 +274,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "connection_type_not_updatable",
     "connection_type_or_options_required",
     "daily_quota_exceeded",
+    "default_redirect_uri_required",
     "directory_sync_disabled",
     "directory_sync_in_progress",
     "directory_sync_rate_limited",
@@ -272,6 +285,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "domain_already_verified",
     "duplicate_endpoint",
     "duplicate_group_role_assignment",
+    "duplicate_logout_uri",
     "email_already_in_use",
     "email_already_invited",
     "email_already_invited_to_organization",
@@ -299,12 +313,14 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "external_auth_session_already_completed",
     "external_id_already_in_use",
     "external_id_already_used",
+    "grant_revoked",
     "group_membership_limit_exceeded",
     "group_membership_update_overlap",
     "group_role_assignment_update_overlap",
     "id_token_signature_algorithm_not_supported",
     "idp_metadata_fetch_failed",
     "incomplete_saml_options",
+    "insufficient_scope",
     "invalid_agent_access_token",
     "invalid_certificate",
     "invalid_claim",
@@ -315,6 +331,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "invalid_issuer_metadata",
     "invalid_issuer_url",
     "invalid_locale",
+    "invalid_logout_uri",
     "invalid_metadata",
     "invalid_one_time_code",
     "invalid_organization",
@@ -329,6 +346,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "invalid_state",
     "invalid_url",
     "invalid_user_access_token",
+    "invalid_wildcard_logout_uri",
     "invitation_email_not_sent",
     "invite_accepted",
     "invite_expired",
@@ -374,6 +392,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "permission_slug_conflict",
     "phone_number_required",
     "production_feature_requires_billing",
+    "protected_resource_in_use",
     "radar_challenge",
     "radar_email_challenge",
     "radar_sign_up_challenge",
@@ -412,5 +431,6 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "user_not_member_of_organization",
     "user_session_ended",
     "verification_id_required",
+    "wildcard_default_redirect_uri_not_allowed",
     "wrong_account",
 ]

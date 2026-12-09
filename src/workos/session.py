@@ -644,6 +644,9 @@ class Session:
                 issuer=self._client._jwt_issuer,
             )
         except jwt.exceptions.InvalidTokenError:
+            # ``_get_signing_key`` gives this error for a JWKS that has no
+            # usable key. Do not catch ``PyJWKClientError`` here: a JWKS
+            # request failure is not a defect of the token.
             return AuthenticateWithSessionCookieErrorResponse(
                 authenticated=False,
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,
@@ -874,6 +877,9 @@ class AsyncSession:
                 issuer=self._client._jwt_issuer,
             )
         except jwt.exceptions.InvalidTokenError:
+            # ``_get_signing_key`` gives this error for a JWKS that has no
+            # usable key. Do not catch ``PyJWKClientError`` here: a JWKS
+            # request failure is not a defect of the token.
             return AuthenticateWithSessionCookieErrorResponse(
                 authenticated=False,
                 reason=AuthenticateWithSessionCookieFailureReason.INVALID_JWT,

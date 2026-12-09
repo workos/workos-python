@@ -21,9 +21,15 @@ from .._types import NOT_GIVEN, NotGiven, RequestOptions, enum_value
 from .models import (
     CreateDataKeyResponse,
     DecryptResponse,
+    DeleteObjectResponse,
+    DeleteVaultKeyResponse,
     ObjectMetadata,
     ObjectSummary,
     ObjectWithoutValue,
+    UpdateVaultKeyResponse,
+    VaultKey,
+    VaultKeyMetadataResponse,
+    VaultKeySummary,
     VaultObject,
     VaultOrder,
     VersionListResponse,
@@ -123,6 +129,56 @@ class Vault:
     def __init__(self, client: WorkOSClient) -> None:
         self._client = client
 
+    def list_keys(
+        self,
+        *,
+        limit: int | None = None,
+        before: str | None = None,
+        after: str | None = None,
+        order: str | None = None,
+        search: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> SyncPage[VaultKeySummary]:
+        """List keys
+
+        List the encryption keys in the environment with cursor-based pagination.
+
+        Args:
+            limit: Upper limit on the number of keys to return. Defaults to `10`.
+            before: Cursor for the previous page of results.
+            after: Cursor for the next page of results.
+            order: The order.
+            search: JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the same key match if any of them does.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            SyncPage[VaultKeySummary]
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params = {
+            k: v
+            for k, v in {
+                "limit": limit,
+                "before": before,
+                "after": after,
+                "order": order,
+                "search": search,
+            }.items()
+            if v is not None
+        }
+        return self._client.request_page(
+            method="get",
+            path=("vault", "v1", "keys"),
+            model=VaultKeySummary,
+            params=params,
+            request_options=request_options,
+        )
+
     def create_data_key(
         self,
         *,
@@ -192,6 +248,41 @@ class Vault:
             request_options=request_options,
         )
 
+    def update_metadata(
+        self,
+        *,
+        key_context: dict[str, str],
+        request_options: RequestOptions | None = None,
+    ) -> VaultKeyMetadataResponse:
+        """Get keys by context
+
+        Look up the keys for a key context. Each key-value pair in `key_context` is looked up on its own and returns the key Vault uses for that pair. The response maps the ID of each key found to its metadata, in the same shape as getting a single key. Pairs with no key are left out, so the response is an empty object when none of them has a key. This request only reads keys; it never creates one.
+
+        Args:
+            key_context: The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            VaultKeyMetadataResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            "key_context": key_context,
+        }
+        return self._client.request(
+            method="put",
+            path=("vault", "v1", "keys", "metadata"),
+            body=body,
+            model=VaultKeyMetadataResponse,
+            request_options=request_options,
+        )
+
     def create_rekey(
         self,
         *,
@@ -227,6 +318,105 @@ class Vault:
             path=("vault", "v1", "keys", "rekey"),
             body=body,
             model=CreateDataKeyResponse,
+            request_options=request_options,
+        )
+
+    def get_key(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> VaultKey:
+        """Get a key
+
+        Fetch the metadata of an encryption key.
+
+        Args:
+            id: Unique identifier of the key.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            VaultKey
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return self._client.request(
+            method="get",
+            path=("vault", "v1", "keys", str(id)),
+            model=VaultKey,
+            request_options=request_options,
+        )
+
+    def update_key(
+        self,
+        id: str,
+        *,
+        rotation_period: int,
+        request_options: RequestOptions | None = None,
+    ) -> UpdateVaultKeyResponse:
+        """Update a key's rotation period
+
+        Set how often a key is automatically rotated. Automatic rotation is enabled if it isn't already.
+
+        Args:
+            id: Unique identifier of the key.
+            rotation_period: Number of days between automatic rotations, from 90 to 2560.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            UpdateVaultKeyResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            NotFoundError: If the resource is not found (404).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            "rotation_period": rotation_period,
+        }
+        return self._client.request(
+            method="put",
+            path=("vault", "v1", "keys", str(id)),
+            body=body,
+            model=UpdateVaultKeyResponse,
+            request_options=request_options,
+        )
+
+    def delete_key(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> DeleteVaultKeyResponse:
+        """Delete a key
+
+        Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
+
+        Args:
+            id: Unique identifier of the key.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteVaultKeyResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return self._client.request(
+            method="delete",
+            path=("vault", "v1", "keys", str(id)),
+            model=DeleteVaultKeyResponse,
             request_options=request_options,
         )
 
@@ -434,7 +624,7 @@ class Vault:
         *,
         version_check: str | None = None,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteObjectResponse:
         """Delete an object
 
         Delete an encrypted object.
@@ -443,6 +633,9 @@ class Vault:
             id: Unique identifier of the object.
             version_check: Expected current version for optimistic locking.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteObjectResponse
 
         Raises:
             NotFoundError: If the resource is not found (404).
@@ -458,10 +651,11 @@ class Vault:
             }.items()
             if v is not None
         }
-        self._client.request(
+        return self._client.request(
             method="delete",
             path=("vault", "v1", "kv", str(id)),
             params=params,
+            model=DeleteObjectResponse,
             request_options=request_options,
         )
 
@@ -584,6 +778,56 @@ class AsyncVault:
     def __init__(self, client: AsyncWorkOSClient) -> None:
         self._client = client
 
+    async def list_keys(
+        self,
+        *,
+        limit: int | None = None,
+        before: str | None = None,
+        after: str | None = None,
+        order: str | None = None,
+        search: str | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> AsyncPage[VaultKeySummary]:
+        """List keys
+
+        List the encryption keys in the environment with cursor-based pagination.
+
+        Args:
+            limit: Upper limit on the number of keys to return. Defaults to `10`.
+            before: Cursor for the previous page of results.
+            after: Cursor for the next page of results.
+            order: The order.
+            search: JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the same key match if any of them does.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            AsyncPage[VaultKeySummary]
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        params = {
+            k: v
+            for k, v in {
+                "limit": limit,
+                "before": before,
+                "after": after,
+                "order": order,
+                "search": search,
+            }.items()
+            if v is not None
+        }
+        return await self._client.request_page(
+            method="get",
+            path=("vault", "v1", "keys"),
+            model=VaultKeySummary,
+            params=params,
+            request_options=request_options,
+        )
+
     async def create_data_key(
         self,
         *,
@@ -653,6 +897,41 @@ class AsyncVault:
             request_options=request_options,
         )
 
+    async def update_metadata(
+        self,
+        *,
+        key_context: dict[str, str],
+        request_options: RequestOptions | None = None,
+    ) -> VaultKeyMetadataResponse:
+        """Get keys by context
+
+        Look up the keys for a key context. Each key-value pair in `key_context` is looked up on its own and returns the key Vault uses for that pair. The response maps the ID of each key found to its metadata, in the same shape as getting a single key. Pairs with no key are left out, so the response is an empty object when none of them has a key. This request only reads keys; it never creates one.
+
+        Args:
+            key_context: The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            VaultKeyMetadataResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            "key_context": key_context,
+        }
+        return await self._client.request(
+            method="put",
+            path=("vault", "v1", "keys", "metadata"),
+            body=body,
+            model=VaultKeyMetadataResponse,
+            request_options=request_options,
+        )
+
     async def create_rekey(
         self,
         *,
@@ -688,6 +967,105 @@ class AsyncVault:
             path=("vault", "v1", "keys", "rekey"),
             body=body,
             model=CreateDataKeyResponse,
+            request_options=request_options,
+        )
+
+    async def get_key(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> VaultKey:
+        """Get a key
+
+        Fetch the metadata of an encryption key.
+
+        Args:
+            id: Unique identifier of the key.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            VaultKey
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return await self._client.request(
+            method="get",
+            path=("vault", "v1", "keys", str(id)),
+            model=VaultKey,
+            request_options=request_options,
+        )
+
+    async def update_key(
+        self,
+        id: str,
+        *,
+        rotation_period: int,
+        request_options: RequestOptions | None = None,
+    ) -> UpdateVaultKeyResponse:
+        """Update a key's rotation period
+
+        Set how often a key is automatically rotated. Automatic rotation is enabled if it isn't already.
+
+        Args:
+            id: Unique identifier of the key.
+            rotation_period: Number of days between automatic rotations, from 90 to 2560.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            UpdateVaultKeyResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            NotFoundError: If the resource is not found (404).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        body: dict[str, Any] = {
+            "rotation_period": rotation_period,
+        }
+        return await self._client.request(
+            method="put",
+            path=("vault", "v1", "keys", str(id)),
+            body=body,
+            model=UpdateVaultKeyResponse,
+            request_options=request_options,
+        )
+
+    async def delete_key(
+        self,
+        id: str,
+        *,
+        request_options: RequestOptions | None = None,
+    ) -> DeleteVaultKeyResponse:
+        """Delete a key
+
+        Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
+
+        Args:
+            id: Unique identifier of the key.
+            request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteVaultKeyResponse
+
+        Raises:
+            BadRequestError: If the request is malformed (400).
+            NotFoundError: If the resource is not found (404).
+            UnprocessableEntityError: If the request data is unprocessable (422).
+            AuthenticationError: If the API key is invalid (401).
+            RateLimitExceededError: If rate limited (429).
+            ServerError: If the server returns a 5xx error.
+        """
+        return await self._client.request(
+            method="delete",
+            path=("vault", "v1", "keys", str(id)),
+            model=DeleteVaultKeyResponse,
             request_options=request_options,
         )
 
@@ -895,7 +1273,7 @@ class AsyncVault:
         *,
         version_check: str | None = None,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> DeleteObjectResponse:
         """Delete an object
 
         Delete an encrypted object.
@@ -904,6 +1282,9 @@ class AsyncVault:
             id: Unique identifier of the object.
             version_check: Expected current version for optimistic locking.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
+
+        Returns:
+            DeleteObjectResponse
 
         Raises:
             NotFoundError: If the resource is not found (404).
@@ -919,10 +1300,11 @@ class AsyncVault:
             }.items()
             if v is not None
         }
-        await self._client.request(
+        return await self._client.request(
             method="delete",
             path=("vault", "v1", "kv", str(id)),
             params=params,
+            model=DeleteObjectResponse,
             request_options=request_options,
         )
 

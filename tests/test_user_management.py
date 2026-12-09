@@ -17,6 +17,7 @@ from workos._errors import (
 )
 from workos._pagination import AsyncPage, SyncPage
 from workos.common.models import (
+    AuthkitOAuthResource,
     PaginationOrder,
     User,
     UserSessionsListItem,
@@ -24,7 +25,6 @@ from workos.common.models import (
 from workos.user_management._resource import PasswordPlaintext
 from workos.user_management.models import (
     AuthenticateResponse,
-    AuthkitOAuthResource,
     AuthorizedConnectApplicationListData,
     CORSOriginResponse,
     DeviceAuthorizationResponse,
@@ -34,6 +34,7 @@ from workos.user_management.models import (
     Invitation,
     JwksResponse,
     JWTTemplateResponse,
+    LogoutUri,
     MagicAuth,
     MagicAuthSendMagicAuthCodeAndReturnResponse,
     PasswordReset,
@@ -665,6 +666,57 @@ class TestUserManagement:
         body = json.loads(request.content)
         assert body["content"] == "test_content"
 
+    def test_list_logout_uris(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("list_logout_uri.json"),
+        )
+        page = workos.user_management.list_logout_uris()
+        assert isinstance(page, SyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], LogoutUri)
+
+    def test_list_logout_uris_empty_page(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = workos.user_management.list_logout_uris()
+        assert isinstance(page, SyncPage)
+        assert page.data == []
+
+    def test_list_logout_uris_encodes_query_params(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        workos.user_management.list_logout_uris(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            order=PaginationOrder("value_order"),
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["order"] == "value_order"
+
+    def test_create_logout_uris(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("logout_uri.json"),
+        )
+        result = workos.user_management.create_logout_uris(uri="test_uri")
+        assert isinstance(result, LogoutUri)
+        assert result.object == "logout_uri"
+        assert result.id == "logout_uri_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/user_management/logout_uris")
+        body = json.loads(request.content)
+        assert body["uri"] == "test_uri"
+
+    def test_delete_logout_uris(self, workos, httpx_mock):
+        httpx_mock.add_response(status_code=204)
+        result = workos.user_management.delete_logout_uris("test_id")
+        assert result is None
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/user_management/logout_uris/test_id")
+
     def test_create_magic_auth(self, workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture(
@@ -735,6 +787,30 @@ class TestUserManagement:
         assert request.url.path.endswith("/user_management/redirect_uris")
         body = json.loads(request.content)
         assert body["uri"] == "test_uri"
+
+    def test_get_redirect_uris(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("redirect_uri.json"),
+        )
+        result = workos.user_management.get_redirect_uris("test_id")
+        assert isinstance(result, RedirectUri)
+        assert result.object == "redirect_uri"
+        assert result.id == "redir_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/user_management/redirect_uris/test_id")
+
+    def test_update_redirect_uris(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("redirect_uri.json"),
+        )
+        result = workos.user_management.update_redirect_uris("test_id")
+        assert isinstance(result, RedirectUri)
+        assert result.object == "redirect_uri"
+        assert result.id == "redir_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PATCH"
+        assert request.url.path.endswith("/user_management/redirect_uris/test_id")
 
     def test_delete_redirect_uris(self, workos, httpx_mock):
         httpx_mock.add_response(status_code=204)
@@ -1745,6 +1821,58 @@ class TestAsyncUserManagement:
         assert request.url.path.endswith("/user_management/jwt_template")
 
     @pytest.mark.asyncio
+    async def test_list_logout_uris(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("list_logout_uri.json"))
+        page = await async_workos.user_management.list_logout_uris()
+        assert isinstance(page, AsyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], LogoutUri)
+
+    @pytest.mark.asyncio
+    async def test_list_logout_uris_empty_page(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = await async_workos.user_management.list_logout_uris()
+        assert isinstance(page, AsyncPage)
+        assert page.data == []
+
+    @pytest.mark.asyncio
+    async def test_list_logout_uris_encodes_query_params(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        await async_workos.user_management.list_logout_uris(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            order=PaginationOrder("value_order"),
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["order"] == "value_order"
+
+    @pytest.mark.asyncio
+    async def test_create_logout_uris(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("logout_uri.json"))
+        result = await async_workos.user_management.create_logout_uris(uri="test_uri")
+        assert isinstance(result, LogoutUri)
+        assert result.object == "logout_uri"
+        assert result.id == "logout_uri_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/user_management/logout_uris")
+
+    @pytest.mark.asyncio
+    async def test_delete_logout_uris(self, async_workos, httpx_mock):
+        httpx_mock.add_response(status_code=204)
+        result = await async_workos.user_management.delete_logout_uris("test_id")
+        assert result is None
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/user_management/logout_uris/test_id")
+
+    @pytest.mark.asyncio
     async def test_create_magic_auth(self, async_workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture(
@@ -1814,6 +1942,28 @@ class TestAsyncUserManagement:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/user_management/redirect_uris")
+
+    @pytest.mark.asyncio
+    async def test_get_redirect_uris(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("redirect_uri.json"))
+        result = await async_workos.user_management.get_redirect_uris("test_id")
+        assert isinstance(result, RedirectUri)
+        assert result.object == "redirect_uri"
+        assert result.id == "redir_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/user_management/redirect_uris/test_id")
+
+    @pytest.mark.asyncio
+    async def test_update_redirect_uris(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("redirect_uri.json"))
+        result = await async_workos.user_management.update_redirect_uris("test_id")
+        assert isinstance(result, RedirectUri)
+        assert result.object == "redirect_uri"
+        assert result.id == "redir_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PATCH"
+        assert request.url.path.endswith("/user_management/redirect_uris/test_id")
 
     @pytest.mark.asyncio
     async def test_delete_redirect_uris(self, async_workos, httpx_mock):

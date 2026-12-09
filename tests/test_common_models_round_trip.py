@@ -29,6 +29,10 @@ from workos.common.models import (
     AgentBlueprintUpdatedDataInvocableBy,
     AgentBlueprintUpdatedDataScopedPermission,
     AgentBlueprintUpdatedDataSessionSetting,
+    AgentIdentityDeleted,
+    AgentIdentityDeletedData,
+    AgentIdentityMerged,
+    AgentIdentityMergedData,
     AgentInstanceCreated,
     AgentInstanceCreatedData,
     AgentInstanceDeleted,
@@ -70,7 +74,18 @@ from workos.common.models import (
     ApiKeyUpdatedData,
     ApiKeyUpdatedDataOwner,
     ApiKeyUpdatedDataPreviousAttribute,
+    ApplicationClientAccessDenied,
+    ApplicationClientAccessDeniedData,
     ApplicationConsentRequiredErrorBody,
+    ApplicationGrantCreated,
+    ApplicationGrantCreatedData,
+    ApplicationGrantCreatedDataApplicationActor,
+    ApplicationGrantCreatedDataApplicationAuthorization,
+    ApplicationGrantCreatedDataAuthkitOAuthResource,
+    ApplicationGrantDownscoped,
+    ApplicationGrantDownscopedData,
+    ApplicationGrantRevoked,
+    ApplicationGrantRevokedData,
     ApplicationTokenExchangeFailed,
     ApplicationTokenExchangeFailedData,
     ApplicationTokenExchangeFailedDataError,
@@ -171,6 +186,7 @@ from workos.common.models import (
     DataIntegrationAccessTokenResponseWithError,
     DataIntegrationCredentialsResponseWithCredential,
     DataIntegrationCredentialsResponseWithError,
+    DefaultRedirectUriRequiredErrorBody,
     DirectorySyncRateLimitError,
     DomainProtections,
     DsyncActivated,
@@ -309,6 +325,7 @@ from workos.common.models import (
     GroupUpdated,
     IdpMetadataFetchFailedErrorBody,
     ImpossibleTravel,
+    InsufficientScopeErrorBodyWithRequiredScope,
     InvalidClientOAuthErrorBody,
     InvalidConnectionOAuthErrorBody,
     InvalidCredentialsErrorBody,
@@ -317,6 +334,7 @@ from workos.common.models import (
     InvalidIdpSSOUrlErrorBody,
     InvalidLinkAuthorizationCodeOAuthErrorBody,
     InvalidLocaleErrorBody,
+    InvalidLogoutUriErrorBody,
     InvalidMetadataErrorBody,
     InvalidOneTimeCodeErrorBody,
     InvalidOrganizationIdErrorBody,
@@ -330,6 +348,7 @@ from workos.common.models import (
     InvalidRequestParametersErrorBodyWithErrors,
     InvalidRoleErrorBody,
     InvalidUrlErrorBody,
+    InvalidWildcardLogoutUriErrorBody,
     InvitationAccepted,
     InvitationAcceptedData,
     InvitationCannotBeUsedForEmailOAuthErrorBody,
@@ -424,8 +443,11 @@ from workos.common.models import (
     PipesConnectedAccountConnectionFailedData,
     PipesConnectedAccountDisconnected,
     PipesConnectedAccountReauthorizationNeeded,
-    PkceNotSupportedOAuthErrorBody,
+    PKCENotSupportedOAuthErrorBody,
     PolicyDeniedErrorBody,
+    ProtectedResourceCreated,
+    ProtectedResourceDeleted,
+    ProtectedResourceUpdated,
     RadarChallengeCreated,
     RadarChallengeCreatedData,
     RadarChallengeErrorBody,
@@ -436,7 +458,7 @@ from workos.common.models import (
     RadarDetectionDomainSignUps,
     RadarDetectionEvidenceRestriction,
     RadarDetectionImpossibleTravelDetails,
-    RadarDetectionIpSignUps,
+    RadarDetectionIPSignUps,
     RadarDetectionPreviousAttempt,
     RadarDetectionPreviousAttemptLocation,
     RadarDetectionRepeatSignUpDetails,
@@ -534,6 +556,7 @@ from workos.common.models import (
     WaitlistUserApproved,
     WaitlistUserCreated,
     WaitlistUserDenied,
+    WildcardDefaultRedirectUriNotAllowedErrorBody,
 )
 
 
@@ -1334,6 +1357,35 @@ class TestModelRoundTrip:
         assert serialized["message"] == data["message"]
         assert serialized["email_completion_token"] == data["email_completion_token"]
 
+    def test_insufficient_scope_error_body_with_required_scope_round_trip(self):
+        data = load_fixture("insufficient_scope_error_body_with_required_scope.json")
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InsufficientScopeErrorBodyWithRequiredScope.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_insufficient_scope_error_body_with_required_scope_minimal_payload(self):
+        data = {
+            "code": "insufficient_scope",
+            "message": "Request could not be processed.",
+        }
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_insufficient_scope_error_body_with_required_scope_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "code": "insufficient_scope",
+            "message": "Request could not be processed.",
+        }
+        instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
+        serialized = instance.to_dict()
+        assert "required_scope" not in serialized
+
     def test_unauthorized_error_body_round_trip(self):
         data = load_fixture("unauthorized_error_body.json")
         instance = UnauthorizedErrorBody.from_dict(data)
@@ -1630,6 +1682,42 @@ class TestModelRoundTrip:
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]
 
+    def test_invalid_logout_uri_error_body_round_trip(self):
+        data = load_fixture("invalid_logout_uri_error_body.json")
+        instance = InvalidLogoutUriErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InvalidLogoutUriErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_invalid_logout_uri_error_body_minimal_payload(self):
+        data = {
+            "code": "invalid_logout_uri",
+            "message": "Request could not be processed.",
+        }
+        instance = InvalidLogoutUriErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_invalid_wildcard_logout_uri_error_body_round_trip(self):
+        data = load_fixture("invalid_wildcard_logout_uri_error_body.json")
+        instance = InvalidWildcardLogoutUriErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = InvalidWildcardLogoutUriErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_invalid_wildcard_logout_uri_error_body_minimal_payload(self):
+        data = {
+            "code": "invalid_wildcard_logout_uri",
+            "message": "Request could not be processed.",
+        }
+        instance = InvalidWildcardLogoutUriErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
     def test_connected_account_limit_reached_error_body_round_trip(self):
         data = load_fixture("connected_account_limit_reached_error_body.json")
         instance = ConnectedAccountLimitReachedErrorBody.from_dict(data)
@@ -1702,6 +1790,42 @@ class TestModelRoundTrip:
             "message": "Request could not be processed.",
         }
         instance = InvalidRefreshTokenErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_default_redirect_uri_required_error_body_round_trip(self):
+        data = load_fixture("default_redirect_uri_required_error_body.json")
+        instance = DefaultRedirectUriRequiredErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = DefaultRedirectUriRequiredErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_default_redirect_uri_required_error_body_minimal_payload(self):
+        data = {
+            "code": "default_redirect_uri_required",
+            "message": "Request could not be processed.",
+        }
+        instance = DefaultRedirectUriRequiredErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["code"] == data["code"]
+        assert serialized["message"] == data["message"]
+
+    def test_wildcard_default_redirect_uri_not_allowed_error_body_round_trip(self):
+        data = load_fixture("wildcard_default_redirect_uri_not_allowed_error_body.json")
+        instance = WildcardDefaultRedirectUriNotAllowedErrorBody.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = WildcardDefaultRedirectUriNotAllowedErrorBody.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_wildcard_default_redirect_uri_not_allowed_error_body_minimal_payload(self):
+        data = {
+            "code": "wildcard_default_redirect_uri_not_allowed",
+            "message": "Request could not be processed.",
+        }
+        instance = WildcardDefaultRedirectUriNotAllowedErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["code"] == data["code"]
         assert serialized["message"] == data["message"]
@@ -2355,10 +2479,10 @@ class TestModelRoundTrip:
 
     def test_pkce_not_supported_oauth_error_body_round_trip(self):
         data = load_fixture("pkce_not_supported_oauth_error_body.json")
-        instance = PkceNotSupportedOAuthErrorBody.from_dict(data)
+        instance = PKCENotSupportedOAuthErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized == data
-        restored = PkceNotSupportedOAuthErrorBody.from_dict(serialized)
+        restored = PKCENotSupportedOAuthErrorBody.from_dict(serialized)
         assert restored.to_dict() == serialized
 
     def test_pkce_not_supported_oauth_error_body_minimal_payload(self):
@@ -2366,7 +2490,7 @@ class TestModelRoundTrip:
             "error": "pkce_not_supported",
             "error_description": "The request failed due to: invitation_invalid.",
         }
-        instance = PkceNotSupportedOAuthErrorBody.from_dict(data)
+        instance = PKCENotSupportedOAuthErrorBody.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["error"] == data["error"]
         assert serialized["error_description"] == data["error_description"]
@@ -3668,6 +3792,8 @@ class TestModelRoundTrip:
                 "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "name": "Prospecting Agent",
                 "description": "Finds and qualifies sales prospects.",
+                "permissions_enforcement": "rbac",
+                "allowed_auth_methods": ["api_key", "mcp", "ema"],
                 "permissions": ["crm:read", "email:send"],
                 "scoped_permissions": [
                     {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -3706,6 +3832,8 @@ class TestModelRoundTrip:
                 "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "name": "Prospecting Agent",
                 "description": "Finds and qualifies sales prospects.",
+                "permissions_enforcement": "rbac",
+                "allowed_auth_methods": ["api_key", "mcp", "ema"],
                 "permissions": ["crm:read", "email:send"],
                 "scoped_permissions": [
                     {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -3795,6 +3923,8 @@ class TestModelRoundTrip:
         }
         instance = AgentBlueprintCreatedData.from_dict(data)
         serialized = instance.to_dict()
+        assert "permissions_enforcement" not in serialized
+        assert "allowed_auth_methods" not in serialized
         assert "scoped_permissions" not in serialized
 
     def test_agent_blueprint_created_data_preserves_nullable_fields(self):
@@ -3803,6 +3933,8 @@ class TestModelRoundTrip:
             "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "name": "Prospecting Agent",
             "description": None,
+            "permissions_enforcement": "rbac",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
             "permissions": ["crm:read", "email:send"],
             "scoped_permissions": [
                 {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -3824,6 +3956,35 @@ class TestModelRoundTrip:
         instance = AgentBlueprintCreatedData.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["description"] is None
+
+    def test_agent_blueprint_created_data_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "agent_blueprint",
+            "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "name": "Prospecting Agent",
+            "description": "Finds and qualifies sales prospects.",
+            "permissions_enforcement": "unexpected_agent_blueprint_created_data_permissions_enforcement",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
+            "permissions": ["crm:read", "email:send"],
+            "scoped_permissions": [
+                {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
+                {"slug": "email:send", "instance_types": ["delegated"]},
+            ],
+            "invocable_by": {
+                "role_slugs": ["manager"],
+                "organization_ids": ["org_01EHWNCE74X7JSDV0X3SZ3KJNY"],
+            },
+            "invocable_as": {"instance_types": ["delegated", "autonomous"]},
+            "session_settings": {
+                "max_age_seconds": 3600,
+                "access_token_ttl_seconds": 300,
+                "refresh_token_ttl_seconds": 3600,
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentBlueprintCreatedData.from_dict(data)
+        assert instance.to_dict() == data
 
     def test_agent_blueprint_created_data_scoped_permission_round_trip(self):
         data = load_fixture("agent_blueprint_created_data_scoped_permission.json")
@@ -3986,6 +4147,8 @@ class TestModelRoundTrip:
                 "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "name": "Prospecting Agent",
                 "description": "Finds and qualifies sales prospects.",
+                "permissions_enforcement": "rbac",
+                "allowed_auth_methods": ["api_key", "mcp", "ema"],
                 "permissions": ["crm:read", "email:send"],
                 "scoped_permissions": [
                     {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -4024,6 +4187,8 @@ class TestModelRoundTrip:
                 "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "name": "Prospecting Agent",
                 "description": "Finds and qualifies sales prospects.",
+                "permissions_enforcement": "rbac",
+                "allowed_auth_methods": ["api_key", "mcp", "ema"],
                 "permissions": ["crm:read", "email:send"],
                 "scoped_permissions": [
                     {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -4113,6 +4278,8 @@ class TestModelRoundTrip:
         }
         instance = AgentBlueprintUpdatedData.from_dict(data)
         serialized = instance.to_dict()
+        assert "permissions_enforcement" not in serialized
+        assert "allowed_auth_methods" not in serialized
         assert "scoped_permissions" not in serialized
 
     def test_agent_blueprint_updated_data_preserves_nullable_fields(self):
@@ -4121,6 +4288,8 @@ class TestModelRoundTrip:
             "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
             "name": "Prospecting Agent",
             "description": None,
+            "permissions_enforcement": "rbac",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
             "permissions": ["crm:read", "email:send"],
             "scoped_permissions": [
                 {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
@@ -4142,6 +4311,35 @@ class TestModelRoundTrip:
         instance = AgentBlueprintUpdatedData.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["description"] is None
+
+    def test_agent_blueprint_updated_data_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "agent_blueprint",
+            "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "name": "Prospecting Agent",
+            "description": "Finds and qualifies sales prospects.",
+            "permissions_enforcement": "unexpected_agent_blueprint_updated_data_permissions_enforcement",
+            "allowed_auth_methods": ["api_key", "mcp", "ema"],
+            "permissions": ["crm:read", "email:send"],
+            "scoped_permissions": [
+                {"slug": "crm:read", "instance_types": ["delegated", "autonomous"]},
+                {"slug": "email:send", "instance_types": ["delegated"]},
+            ],
+            "invocable_by": {
+                "role_slugs": ["manager"],
+                "organization_ids": ["org_01EHWNCE74X7JSDV0X3SZ3KJNY"],
+            },
+            "invocable_as": {"instance_types": ["delegated", "autonomous"]},
+            "session_settings": {
+                "max_age_seconds": 3600,
+                "access_token_ttl_seconds": 300,
+                "refresh_token_ttl_seconds": 3600,
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentBlueprintUpdatedData.from_dict(data)
+        assert instance.to_dict() == data
 
     def test_agent_blueprint_updated_data_scoped_permission_round_trip(self):
         data = load_fixture("agent_blueprint_updated_data_scoped_permission.json")
@@ -4213,6 +4411,150 @@ class TestModelRoundTrip:
         assert (
             serialized["refresh_token_ttl_seconds"] == data["refresh_token_ttl_seconds"]
         )
+
+    def test_agent_identity_deleted_round_trip(self):
+        data = load_fixture("agent_identity_deleted.json")
+        instance = AgentIdentityDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AgentIdentityDeleted.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_agent_identity_deleted_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "agent.identity.deleted",
+            "data": {
+                "object": "agent_identity",
+                "id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "deleted_at": "2024-01-15T10:32:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentIdentityDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_agent_identity_deleted_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "agent.identity.deleted",
+            "data": {
+                "object": "agent_identity",
+                "id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "deleted_at": "2024-01-15T10:32:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentIdentityDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_agent_identity_deleted_data_round_trip(self):
+        data = load_fixture("agent_identity_deleted_data.json")
+        instance = AgentIdentityDeletedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AgentIdentityDeletedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_agent_identity_deleted_data_minimal_payload(self):
+        data = {
+            "object": "agent_identity",
+            "id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "deleted_at": "2024-01-15T10:32:00.000Z",
+        }
+        instance = AgentIdentityDeletedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["environment_id"] == data["environment_id"]
+        assert serialized["deleted_at"] == data["deleted_at"]
+
+    def test_agent_identity_merged_round_trip(self):
+        data = load_fixture("agent_identity_merged.json")
+        instance = AgentIdentityMerged.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AgentIdentityMerged.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_agent_identity_merged_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "agent.identity.merged",
+            "data": {
+                "object": "agent_identity_merge",
+                "from_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNZ",
+                "to_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "merged_at": "2024-01-15T10:32:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentIdentityMerged.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_agent_identity_merged_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "agent.identity.merged",
+            "data": {
+                "object": "agent_identity_merge",
+                "from_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNZ",
+                "to_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "merged_at": "2024-01-15T10:32:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AgentIdentityMerged.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_agent_identity_merged_data_round_trip(self):
+        data = load_fixture("agent_identity_merged_data.json")
+        instance = AgentIdentityMergedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AgentIdentityMergedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_agent_identity_merged_data_minimal_payload(self):
+        data = {
+            "object": "agent_identity_merge",
+            "from_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNZ",
+            "to_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "merged_at": "2024-01-15T10:32:00.000Z",
+        }
+        instance = AgentIdentityMergedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["from_agent_identity_id"] == data["from_agent_identity_id"]
+        assert serialized["to_agent_identity_id"] == data["to_agent_identity_id"]
+        assert serialized["agent_registration_id"] == data["agent_registration_id"]
+        assert serialized["environment_id"] == data["environment_id"]
+        assert serialized["merged_at"] == data["merged_at"]
 
     def test_agent_instance_created_round_trip(self):
         data = load_fixture("agent_instance_created.json")
@@ -4760,6 +5102,8 @@ class TestModelRoundTrip:
                 "id": "agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_identity_merged": True,
                 "completed_by_attempt_id": "agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "claimed_by": {
                     "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
@@ -4791,6 +5135,8 @@ class TestModelRoundTrip:
                 "id": "agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "agent_identity_merged": True,
                 "completed_by_attempt_id": "agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY",
                 "claimed_by": {
                     "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
@@ -4858,6 +5204,8 @@ class TestModelRoundTrip:
         instance = AgentRegistrationClaimCompletedData.from_dict(data)
         serialized = instance.to_dict()
         assert "organization_id" not in serialized
+        assert "agent_identity_id" not in serialized
+        assert "agent_identity_merged" not in serialized
 
     def test_agent_registration_claim_completed_data_claimed_by_round_trip(self):
         data = load_fixture("agent_registration_claim_completed_data_claimed_by.json")
@@ -5893,6 +6241,827 @@ class TestModelRoundTrip:
         serialized = instance.to_dict()
         assert serialized["expires_at"] is None
 
+    def test_application_client_access_denied_round_trip(self):
+        data = load_fixture("application_client_access_denied.json")
+        instance = ApplicationClientAccessDenied.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationClientAccessDenied.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_client_access_denied_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.client_access_denied",
+            "data": {
+                "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+                "client_name": "Example Agent",
+                "client_kind": "dcr",
+                "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "point": "authorize",
+                "allowed_clients": "verified",
+                "reason": "no_document_url",
+                "known_client_family": "example-agent",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationClientAccessDenied.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_application_client_access_denied_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.client_access_denied",
+            "data": {
+                "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+                "client_name": "Example Agent",
+                "client_kind": "dcr",
+                "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "point": "authorize",
+                "allowed_clients": "verified",
+                "reason": "no_document_url",
+                "known_client_family": "example-agent",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationClientAccessDenied.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_application_client_access_denied_data_round_trip(self):
+        data = load_fixture("application_client_access_denied_data.json")
+        instance = ApplicationClientAccessDeniedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationClientAccessDeniedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_client_access_denied_data_minimal_payload(self):
+        data = {
+            "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+            "client_name": "Example Agent",
+            "client_kind": "dcr",
+            "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "point": "authorize",
+            "allowed_clients": "verified",
+            "reason": "no_document_url",
+            "known_client_family": None,
+        }
+        instance = ApplicationClientAccessDeniedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["client_id"] == data["client_id"]
+        assert serialized["client_name"] == data["client_name"]
+        assert serialized["client_kind"] == data["client_kind"]
+        assert serialized["protected_resource_id"] == data["protected_resource_id"]
+        assert serialized["point"] == data["point"]
+        assert serialized["allowed_clients"] == data["allowed_clients"]
+        assert serialized["reason"] == data["reason"]
+        assert serialized["known_client_family"] == data["known_client_family"]
+
+    def test_application_client_access_denied_data_preserves_nullable_fields(self):
+        data = {
+            "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+            "client_name": "Example Agent",
+            "client_kind": "dcr",
+            "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "point": "authorize",
+            "allowed_clients": "verified",
+            "reason": "no_document_url",
+            "known_client_family": None,
+        }
+        instance = ApplicationClientAccessDeniedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["known_client_family"] is None
+
+    def test_application_grant_created_round_trip(self):
+        data = load_fixture("application_grant_created.json")
+        instance = ApplicationGrantCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantCreated.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_created_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.created",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_actor": {
+                    "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "user",
+                    "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "organization_membership_id": None,
+                    "agent_instance_id": None,
+                },
+                "kind": "connect",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization": {
+                    "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "authorization_code",
+                    "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "device_authorization_id": None,
+                    "session_refresh_token_id": None,
+                    "connection_id": None,
+                    "issuer_trust_id": None,
+                    "application_credential_id": None,
+                    "parent_application_grant_id": None,
+                    "session_id": None,
+                    "workos_api_key_id": None,
+                    "agent_registration_id": None,
+                },
+                "authkit_oauth_resource": {
+                    "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "registered",
+                    "uri": "https://mcp.example.com",
+                },
+                "scopes": ["openid", "profile"],
+                "revoked_at": None,
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_application_grant_created_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.created",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_actor": {
+                    "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "user",
+                    "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "organization_membership_id": None,
+                    "agent_instance_id": None,
+                },
+                "kind": "connect",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization": {
+                    "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "authorization_code",
+                    "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "device_authorization_id": None,
+                    "session_refresh_token_id": None,
+                    "connection_id": None,
+                    "issuer_trust_id": None,
+                    "application_credential_id": None,
+                    "parent_application_grant_id": None,
+                    "session_id": None,
+                    "workos_api_key_id": None,
+                    "agent_registration_id": None,
+                },
+                "authkit_oauth_resource": {
+                    "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                    "kind": "registered",
+                    "uri": "https://mcp.example.com",
+                },
+                "scopes": ["openid", "profile"],
+                "revoked_at": None,
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_application_grant_created_data_round_trip(self):
+        data = load_fixture("application_grant_created_data.json")
+        instance = ApplicationGrantCreatedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantCreatedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_created_data_minimal_payload(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_actor": {
+                "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "user",
+                "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_membership_id": None,
+                "agent_instance_id": None,
+            },
+            "kind": "connect",
+            "organization_id": None,
+            "application_consent_id": None,
+            "application_authorization": {
+                "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "authorization_code",
+                "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "device_authorization_id": None,
+                "session_refresh_token_id": None,
+                "connection_id": None,
+                "issuer_trust_id": None,
+                "application_credential_id": None,
+                "parent_application_grant_id": None,
+                "session_id": None,
+                "workos_api_key_id": None,
+                "agent_registration_id": None,
+            },
+            "authkit_oauth_resource": {
+                "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "registered",
+                "uri": "https://mcp.example.com",
+            },
+            "scopes": ["openid", "profile"],
+            "revoked_at": None,
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantCreatedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["application_id"] == data["application_id"]
+        assert serialized["application_actor"] == data["application_actor"]
+        assert serialized["kind"] == data["kind"]
+        assert serialized["organization_id"] == data["organization_id"]
+        assert serialized["application_consent_id"] == data["application_consent_id"]
+        assert (
+            serialized["application_authorization"] == data["application_authorization"]
+        )
+        assert serialized["authkit_oauth_resource"] == data["authkit_oauth_resource"]
+        assert serialized["scopes"] == data["scopes"]
+        assert serialized["revoked_at"] == data["revoked_at"]
+        assert serialized["created_at"] == data["created_at"]
+        assert serialized["updated_at"] == data["updated_at"]
+
+    def test_application_grant_created_data_preserves_nullable_fields(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_actor": {
+                "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "user",
+                "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_membership_id": None,
+                "agent_instance_id": None,
+            },
+            "kind": "connect",
+            "organization_id": None,
+            "application_consent_id": None,
+            "application_authorization": {
+                "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "authorization_code",
+                "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "device_authorization_id": None,
+                "session_refresh_token_id": None,
+                "connection_id": None,
+                "issuer_trust_id": None,
+                "application_credential_id": None,
+                "parent_application_grant_id": None,
+                "session_id": None,
+                "workos_api_key_id": None,
+                "agent_registration_id": None,
+            },
+            "authkit_oauth_resource": {
+                "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "registered",
+                "uri": "https://mcp.example.com",
+            },
+            "scopes": ["openid", "profile"],
+            "revoked_at": None,
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantCreatedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["organization_id"] is None
+        assert serialized["application_consent_id"] is None
+        assert serialized["revoked_at"] is None
+
+    def test_application_grant_created_data_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_actor": {
+                "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "user",
+                "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_membership_id": None,
+                "agent_instance_id": None,
+            },
+            "kind": "unexpected_application_grant_created_data_kind",
+            "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization": {
+                "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "authorization_code",
+                "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "device_authorization_id": None,
+                "session_refresh_token_id": None,
+                "connection_id": None,
+                "issuer_trust_id": None,
+                "application_credential_id": None,
+                "parent_application_grant_id": None,
+                "session_id": None,
+                "workos_api_key_id": None,
+                "agent_registration_id": None,
+            },
+            "authkit_oauth_resource": {
+                "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "registered",
+                "uri": "https://mcp.example.com",
+            },
+            "scopes": ["openid", "profile"],
+            "revoked_at": None,
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantCreatedData.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_application_grant_created_data_application_actor_round_trip(self):
+        data = load_fixture("application_grant_created_data_application_actor.json")
+        instance = ApplicationGrantCreatedDataApplicationActor.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantCreatedDataApplicationActor.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_created_data_application_actor_minimal_payload(self):
+        data = {
+            "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "user",
+            "user_id": None,
+            "organization_membership_id": None,
+            "agent_instance_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationActor.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["id"] == data["id"]
+        assert serialized["kind"] == data["kind"]
+        assert serialized["user_id"] == data["user_id"]
+        assert (
+            serialized["organization_membership_id"]
+            == data["organization_membership_id"]
+        )
+        assert serialized["agent_instance_id"] == data["agent_instance_id"]
+
+    def test_application_grant_created_data_application_actor_preserves_nullable_fields(
+        self,
+    ):
+        data = {
+            "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "user",
+            "user_id": None,
+            "organization_membership_id": None,
+            "agent_instance_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationActor.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["user_id"] is None
+        assert serialized["organization_membership_id"] is None
+        assert serialized["agent_instance_id"] is None
+
+    def test_application_grant_created_data_application_actor_round_trips_unknown_enum_values(
+        self,
+    ):
+        data = {
+            "id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "unexpected_application_grant_created_data_application_actor_kind",
+            "user_id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_membership_id": None,
+            "agent_instance_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationActor.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_application_grant_created_data_application_authorization_round_trip(self):
+        data = load_fixture(
+            "application_grant_created_data_application_authorization.json"
+        )
+        instance = ApplicationGrantCreatedDataApplicationAuthorization.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantCreatedDataApplicationAuthorization.from_dict(
+            serialized
+        )
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_created_data_application_authorization_minimal_payload(
+        self,
+    ):
+        data = {
+            "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "authorization_code",
+            "authkit_authorization_code_id": None,
+            "device_authorization_id": None,
+            "session_refresh_token_id": None,
+            "connection_id": None,
+            "issuer_trust_id": None,
+            "application_credential_id": None,
+            "parent_application_grant_id": None,
+            "session_id": None,
+            "workos_api_key_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationAuthorization.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["id"] == data["id"]
+        assert serialized["kind"] == data["kind"]
+        assert (
+            serialized["authkit_authorization_code_id"]
+            == data["authkit_authorization_code_id"]
+        )
+        assert serialized["device_authorization_id"] == data["device_authorization_id"]
+        assert (
+            serialized["session_refresh_token_id"] == data["session_refresh_token_id"]
+        )
+        assert serialized["connection_id"] == data["connection_id"]
+        assert serialized["issuer_trust_id"] == data["issuer_trust_id"]
+        assert (
+            serialized["application_credential_id"] == data["application_credential_id"]
+        )
+        assert (
+            serialized["parent_application_grant_id"]
+            == data["parent_application_grant_id"]
+        )
+        assert serialized["session_id"] == data["session_id"]
+        assert serialized["workos_api_key_id"] == data["workos_api_key_id"]
+
+    def test_application_grant_created_data_application_authorization_preserves_nullable_fields(
+        self,
+    ):
+        data = {
+            "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "authorization_code",
+            "authkit_authorization_code_id": None,
+            "device_authorization_id": None,
+            "session_refresh_token_id": None,
+            "connection_id": None,
+            "issuer_trust_id": None,
+            "application_credential_id": None,
+            "parent_application_grant_id": None,
+            "session_id": None,
+            "workos_api_key_id": None,
+            "agent_registration_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationAuthorization.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["authkit_authorization_code_id"] is None
+        assert serialized["device_authorization_id"] is None
+        assert serialized["session_refresh_token_id"] is None
+        assert serialized["connection_id"] is None
+        assert serialized["issuer_trust_id"] is None
+        assert serialized["application_credential_id"] is None
+        assert serialized["parent_application_grant_id"] is None
+        assert serialized["session_id"] is None
+        assert serialized["workos_api_key_id"] is None
+        assert serialized["agent_registration_id"] is None
+
+    def test_application_grant_created_data_application_authorization_round_trips_unknown_enum_values(
+        self,
+    ):
+        data = {
+            "id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "unexpected_application_grant_created_data_application_authorization_kind",
+            "authkit_authorization_code_id": "01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "device_authorization_id": None,
+            "session_refresh_token_id": None,
+            "connection_id": None,
+            "issuer_trust_id": None,
+            "application_credential_id": None,
+            "parent_application_grant_id": None,
+            "session_id": None,
+            "workos_api_key_id": None,
+            "agent_registration_id": None,
+        }
+        instance = ApplicationGrantCreatedDataApplicationAuthorization.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_application_grant_created_data_authkit_oauth_resource_round_trip(self):
+        data = load_fixture(
+            "application_grant_created_data_authkit_oauth_resource.json"
+        )
+        instance = ApplicationGrantCreatedDataAuthkitOAuthResource.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantCreatedDataAuthkitOAuthResource.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_created_data_authkit_oauth_resource_minimal_payload(
+        self,
+    ):
+        data = {
+            "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "registered",
+            "uri": "https://mcp.example.com",
+        }
+        instance = ApplicationGrantCreatedDataAuthkitOAuthResource.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["id"] == data["id"]
+        assert serialized["kind"] == data["kind"]
+        assert serialized["uri"] == data["uri"]
+
+    def test_application_grant_created_data_authkit_oauth_resource_round_trips_unknown_enum_values(
+        self,
+    ):
+        data = {
+            "id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "unexpected_application_grant_created_data_authkit_oauth_resource_kind",
+            "uri": "https://mcp.example.com",
+        }
+        instance = ApplicationGrantCreatedDataAuthkitOAuthResource.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_application_grant_downscoped_round_trip(self):
+        data = load_fixture("application_grant_downscoped.json")
+        instance = ApplicationGrantDownscoped.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantDownscoped.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_downscoped_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.downscoped",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "connect",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "removed_scopes": ["crm:write"],
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantDownscoped.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_application_grant_downscoped_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.downscoped",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "connect",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "removed_scopes": ["crm:write"],
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantDownscoped.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_application_grant_downscoped_data_round_trip(self):
+        data = load_fixture("application_grant_downscoped_data.json")
+        instance = ApplicationGrantDownscopedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantDownscopedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_downscoped_data_minimal_payload(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "connect",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": None,
+            "application_consent_id": None,
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "removed_scopes": ["crm:write"],
+        }
+        instance = ApplicationGrantDownscopedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["kind"] == data["kind"]
+        assert serialized["application_id"] == data["application_id"]
+        assert serialized["organization_id"] == data["organization_id"]
+        assert serialized["application_consent_id"] == data["application_consent_id"]
+        assert serialized["application_actor_id"] == data["application_actor_id"]
+        assert (
+            serialized["application_authorization_id"]
+            == data["application_authorization_id"]
+        )
+        assert (
+            serialized["authkit_oauth_resource_id"] == data["authkit_oauth_resource_id"]
+        )
+        assert serialized["removed_scopes"] == data["removed_scopes"]
+
+    def test_application_grant_downscoped_data_preserves_nullable_fields(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "connect",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": None,
+            "application_consent_id": None,
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "removed_scopes": ["crm:write"],
+        }
+        instance = ApplicationGrantDownscopedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["organization_id"] is None
+        assert serialized["application_consent_id"] is None
+
+    def test_application_grant_downscoped_data_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "unexpected_application_grant_downscoped_data_kind",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "removed_scopes": ["crm:write"],
+        }
+        instance = ApplicationGrantDownscopedData.from_dict(data)
+        assert instance.to_dict() == data
+
+    def test_application_grant_revoked_round_trip(self):
+        data = load_fixture("application_grant_revoked.json")
+        instance = ApplicationGrantRevoked.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantRevoked.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_revoked_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.revoked",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "connect",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "revoked_at": None,
+                "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantRevoked.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_application_grant_revoked_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "application.grant.revoked",
+            "data": {
+                "object": "application_grant",
+                "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "kind": "connect",
+                "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "revoked_at": None,
+                "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+                "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ApplicationGrantRevoked.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_application_grant_revoked_data_round_trip(self):
+        data = load_fixture("application_grant_revoked_data.json")
+        instance = ApplicationGrantRevokedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ApplicationGrantRevokedData.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_application_grant_revoked_data_minimal_payload(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "connect",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": None,
+            "application_consent_id": None,
+            "revoked_at": None,
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+        }
+        instance = ApplicationGrantRevokedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["kind"] == data["kind"]
+        assert serialized["application_id"] == data["application_id"]
+        assert serialized["organization_id"] == data["organization_id"]
+        assert serialized["application_consent_id"] == data["application_consent_id"]
+        assert serialized["revoked_at"] == data["revoked_at"]
+        assert serialized["application_actor_id"] == data["application_actor_id"]
+        assert (
+            serialized["application_authorization_id"]
+            == data["application_authorization_id"]
+        )
+        assert (
+            serialized["authkit_oauth_resource_id"] == data["authkit_oauth_resource_id"]
+        )
+
+    def test_application_grant_revoked_data_preserves_nullable_fields(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "connect",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": None,
+            "application_consent_id": None,
+            "revoked_at": None,
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+        }
+        instance = ApplicationGrantRevokedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["organization_id"] is None
+        assert serialized["application_consent_id"] is None
+        assert serialized["revoked_at"] is None
+
+    def test_application_grant_revoked_data_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "application_grant",
+            "id": "app_grant_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "kind": "unexpected_application_grant_revoked_data_kind",
+            "application_id": "app_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "organization_id": "org_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_consent_id": "app_consent_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "revoked_at": None,
+            "application_actor_id": "app_actor_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "application_authorization_id": "app_authz_01EHWNCE74X7JSDV0X3SZ3KJNY",
+            "authkit_oauth_resource_id": "authkit_oauth_resource_01EHWNCE74X7JSDV0X3SZ3KJNY",
+        }
+        instance = ApplicationGrantRevokedData.from_dict(data)
+        assert instance.to_dict() == data
+
     def test_application_token_exchange_failed_round_trip(self):
         data = load_fixture("application_token_exchange_failed.json")
         instance = ApplicationTokenExchangeFailed.from_dict(data)
@@ -5910,6 +7079,9 @@ class TestModelRoundTrip:
                 "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
                 "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
                 "issuer": "https://example.okta.com",
+                "unverified_email": "user@example.com",
+                "unverified_email_domain": "example.com",
+                "signature_verified": False,
                 "error": {
                     "code": "invalid_grant",
                     "message": "The assertion issuer is not trusted in this environment.",
@@ -5936,6 +7108,9 @@ class TestModelRoundTrip:
                 "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
                 "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
                 "issuer": "https://example.okta.com",
+                "unverified_email": "user@example.com",
+                "unverified_email_domain": "example.com",
+                "signature_verified": False,
                 "error": {
                     "code": "invalid_grant",
                     "message": "The assertion issuer is not trusted in this environment.",
@@ -5972,11 +7147,32 @@ class TestModelRoundTrip:
         assert serialized["issuer"] == data["issuer"]
         assert serialized["error"] == data["error"]
 
+    def test_application_token_exchange_failed_data_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+            "issuer": "https://example.okta.com",
+            "unverified_email": "user@example.com",
+            "unverified_email_domain": "example.com",
+            "error": {
+                "code": "invalid_grant",
+                "message": "The assertion issuer is not trusted in this environment.",
+            },
+        }
+        instance = ApplicationTokenExchangeFailedData.from_dict(data)
+        serialized = instance.to_dict()
+        assert "signature_verified" not in serialized
+
     def test_application_token_exchange_failed_data_preserves_nullable_fields(self):
         data = {
             "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
             "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
             "issuer": None,
+            "unverified_email": None,
+            "unverified_email_domain": None,
+            "signature_verified": False,
             "error": {
                 "code": "invalid_grant",
                 "message": "The assertion issuer is not trusted in this environment.",
@@ -5985,6 +7181,8 @@ class TestModelRoundTrip:
         instance = ApplicationTokenExchangeFailedData.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["issuer"] is None
+        assert serialized["unverified_email"] is None
+        assert serialized["unverified_email_domain"] is None
 
     def test_application_token_exchange_failed_data_error_round_trip(self):
         data = load_fixture("application_token_exchange_failed_data_error.json")
@@ -17936,6 +19134,162 @@ class TestModelRoundTrip:
         serialized = instance.to_dict()
         assert "context" not in serialized
 
+    def test_protected_resource_created_round_trip(self):
+        data = load_fixture("protected_resource_created.json")
+        instance = ProtectedResourceCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ProtectedResourceCreated.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_protected_resource_created_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.created",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_protected_resource_created_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.created",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_protected_resource_deleted_round_trip(self):
+        data = load_fixture("protected_resource_deleted.json")
+        instance = ProtectedResourceDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ProtectedResourceDeleted.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_protected_resource_deleted_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.deleted",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_protected_resource_deleted_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.deleted",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_protected_resource_updated_round_trip(self):
+        data = load_fixture("protected_resource_updated.json")
+        instance = ProtectedResourceUpdated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ProtectedResourceUpdated.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_protected_resource_updated_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.updated",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceUpdated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_protected_resource_updated_omits_absent_optional_non_nullable_fields(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "protected_resource.updated",
+            "data": {
+                "object": "protected_resource",
+                "id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+                "kind": "mcp",
+                "name": "Acme MCP Server",
+                "slug": "acme-mcp-server",
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = ProtectedResourceUpdated.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
     def test_radar_challenge_created_round_trip(self):
         data = load_fixture("radar_challenge_created.json")
         instance = RadarChallengeCreated.from_dict(data)
@@ -20684,15 +22038,15 @@ class TestModelRoundTrip:
 
     def test_radar_detection_ip_sign_ups_round_trip(self):
         data = load_fixture("radar_detection_ip_sign_ups.json")
-        instance = RadarDetectionIpSignUps.from_dict(data)
+        instance = RadarDetectionIPSignUps.from_dict(data)
         serialized = instance.to_dict()
         assert serialized == data
-        restored = RadarDetectionIpSignUps.from_dict(serialized)
+        restored = RadarDetectionIPSignUps.from_dict(serialized)
         assert restored.to_dict() == serialized
 
     def test_radar_detection_ip_sign_ups_minimal_payload(self):
         data = {"count": 6, "window_minutes": 5}
-        instance = RadarDetectionIpSignUps.from_dict(data)
+        instance = RadarDetectionIPSignUps.from_dict(data)
         serialized = instance.to_dict()
         assert serialized["count"] == data["count"]
         assert serialized["window_minutes"] == data["window_minutes"]

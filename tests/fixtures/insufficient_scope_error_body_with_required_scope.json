@@ -1,0 +1,5 @@
+{
+  "code": "insufficient_scope",
+  "message": "Request could not be processed.",
+  "required_scope": "users:read"
+}

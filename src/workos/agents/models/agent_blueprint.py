@@ -4,9 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 from typing import Any, Literal, cast
 
 from workos._types import _format_datetime, _parse_datetime, _raise_deserialize_error
+from workos.common.models.agent_blueprint_allowed_auth_methods import (
+    AgentBlueprintAllowedAuthMethods,
+)
+from workos.common.models.agent_blueprint_permissions_enforcement import (
+    AgentBlueprintPermissionsEnforcement,
+)
 
 from .agent_blueprint_invocable_as import AgentBlueprintInvocableAs
 from .agent_blueprint_invocable_by import AgentBlueprintInvocableBy
@@ -26,6 +33,10 @@ class AgentBlueprint:
     """Human-readable name of the agent blueprint."""
     description: str | None
     """Human-readable description of the agent blueprint."""
+    permissions_enforcement: AgentBlueprintPermissionsEnforcement
+    """How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles."""
+    allowed_auth_methods: list[AgentBlueprintAllowedAuthMethods]
+    """Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and/or `agent_registration`."""
     scoped_permissions: list[AgentBlueprintScopedPermission]
     """Permissions forming the ceiling on what sessions minted from this blueprint may do, with the instance types that receive each one."""
     invocable_by: AgentBlueprintInvocableBy
@@ -52,6 +63,13 @@ class AgentBlueprint:
                 id=data["id"],
                 name=data["name"],
                 description=data["description"],
+                permissions_enforcement=AgentBlueprintPermissionsEnforcement(
+                    data["permissions_enforcement"]
+                ),
+                allowed_auth_methods=[
+                    AgentBlueprintAllowedAuthMethods(item)
+                    for item in cast(list[Any], data["allowed_auth_methods"])
+                ],
                 scoped_permissions=[
                     AgentBlueprintScopedPermission.from_dict(cast(dict[str, Any], item))
                     for item in cast(list[Any], data["scoped_permissions"])
@@ -82,6 +100,15 @@ class AgentBlueprint:
             result["description"] = self.description
         else:
             result["description"] = None
+        result["permissions_enforcement"] = (
+            self.permissions_enforcement.value
+            if isinstance(self.permissions_enforcement, Enum)
+            else self.permissions_enforcement
+        )
+        result["allowed_auth_methods"] = [
+            item.value if isinstance(item, Enum) else item
+            for item in self.allowed_auth_methods
+        ]
         result["scoped_permissions"] = [
             item.to_dict() for item in self.scoped_permissions
         ]

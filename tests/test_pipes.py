@@ -20,6 +20,11 @@ from workos.common.models import (
     ConnectedAccount,
     DataIntegrationsListResponse,
     PaginationOrder,
+    PipesOwnership,
+)
+from workos.organizations.models import (
+    DataIntegrationConfigurationListResponse,
+    DataIntegrationConfigurationResponse,
 )
 from workos.pipes.models import (
     DataIntegration,
@@ -27,7 +32,6 @@ from workos.pipes.models import (
     DataIntegrationAuthorizeUrlResponse,
     DataIntegrationCredentialsResponse,
     DataIntegrationFinishConnectionResponse,
-    PipesOwnership,
 )
 
 # A datetime in any timezone, a naive datetime (assumed UTC), and an already
@@ -42,264 +46,64 @@ DATETIME_PARAM_WIRE = "2026-10-01T18:01:14.870Z"
 
 
 class TestPipes:
-    def test_list_data_integrations(self, workos, httpx_mock):
+    def test_list_organization_data_integration_configurations(
+        self, workos, httpx_mock
+    ):
         httpx_mock.add_response(
-            json=load_fixture("list_data_integration.json"),
+            json=load_fixture("data_integration_configuration_list_response.json"),
         )
-        page = workos.pipes.list_data_integrations()
-        assert isinstance(page, SyncPage)
-        assert len(page.data) == 1
-        assert isinstance(page.data[0], DataIntegration)
+        result = workos.pipes.list_organization_data_integration_configurations(
+            "test_organizationId"
+        )
+        assert isinstance(result, DataIntegrationConfigurationListResponse)
+        assert result.object == "list"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith(
+            "/organizations/test_organizationId/data_integration_configurations"
+        )
 
-    def test_list_data_integrations_empty_page(self, workos, httpx_mock):
-        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
-        page = workos.pipes.list_data_integrations()
-        assert isinstance(page, SyncPage)
-        assert page.data == []
-
-    def test_list_data_integrations_encodes_query_params(self, workos, httpx_mock):
-        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
-        workos.pipes.list_data_integrations(
-            limit=10,
-            before="cursor before",
-            after="cursor/after",
-            order=PaginationOrder("value_order"),
-            ownership=PipesOwnership("user"),
+    def test_list_organization_data_integration_configurations_encodes_query_params(
+        self, workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_list_response.json")
+        )
+        workos.pipes.list_organization_data_integration_configurations(
+            "test_organizationId", ownership=PipesOwnership("user")
         )
         request = httpx_mock.get_request()
-        assert request.url.params["limit"] == "10"
-        assert request.url.params["before"] == "cursor before"
-        assert request.url.params["after"] == "cursor/after"
-        assert request.url.params["order"] == "value_order"
         assert request.url.params["ownership"] == "user"
 
-    def test_create_data_integration(self, workos, httpx_mock):
+    def test_update_organization_data_integration_configuration(
+        self, workos, httpx_mock
+    ):
         httpx_mock.add_response(
-            json=load_fixture("data_integration.json"),
+            json=load_fixture("data_integration_configuration_response.json"),
         )
-        result = workos.pipes.create_data_integration(provider="test_provider")
-        assert isinstance(result, DataIntegration)
-        assert result.object == "data_integration"
+        result = workos.pipes.update_organization_data_integration_configuration(
+            "test_organizationId", "test_slug"
+        )
+        assert isinstance(result, DataIntegrationConfigurationResponse)
+        assert result.object == "data_integration_configuration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations")
-        body = json.loads(request.content)
-        assert body["provider"] == "test_provider"
-
-    def test_finish_connection(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration_finish_connection_response.json"),
-        )
-        result = workos.pipes.finish_connection(
-            connect_code="test_connect_code", code_verifier="test_code_verifier"
-        )
-        assert isinstance(result, DataIntegrationFinishConnectionResponse)
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations/finish")
-        body = json.loads(request.content)
-        assert body["connect_code"] == "test_connect_code"
-        assert body["code_verifier"] == "test_code_verifier"
-
-    def test_get_data_integration(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration.json"),
-        )
-        result = workos.pipes.get_data_integration("test_slug")
-        assert isinstance(result, DataIntegration)
-        assert result.object == "data_integration"
-        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "GET"
-        assert request.url.path.endswith("/data-integrations/test_slug")
-
-    def test_update_data_integration(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration.json"),
-        )
-        result = workos.pipes.update_data_integration("test_slug")
-        assert isinstance(result, DataIntegration)
-        assert result.object == "data_integration"
-        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "PUT"
-        assert request.url.path.endswith("/data-integrations/test_slug")
-
-    def test_delete_data_integration(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
-        result = workos.pipes.delete_data_integration("test_slug")
-        assert result is None
-        request = httpx_mock.get_request()
-        assert request.method == "DELETE"
-        assert request.url.path.endswith("/data-integrations/test_slug")
-
-    def test_create_data_integration_api_key(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("connected_account.json"),
-        )
-        result = workos.pipes.create_data_integration_api_key(
-            "test_slug",
-            user_id="test_user_id",
-            secret="test_secret",
-            connection_intent="add",
-        )
-        assert isinstance(result, ConnectedAccount)
-        assert result.object == "connected_account"
-        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations/test_slug/api-key")
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-        assert body["secret"] == "test_secret"
-        assert body["connection_intent"] == "add"
-
-    def test_update_data_integration_api_key(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("connected_account.json"),
-        )
-        result = workos.pipes.update_data_integration_api_key(
-            "test_slug", user_id="test_user_id", secret="test_secret"
-        )
-        assert isinstance(result, ConnectedAccount)
-        assert result.object == "connected_account"
-        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "PUT"
-        assert request.url.path.endswith("/data-integrations/test_slug/api-key")
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-        assert body["secret"] == "test_secret"
-
-    def test_authorize_data_integration(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration_authorize_url_response.json"),
-        )
-        result = workos.pipes.authorize_data_integration(
-            "test_slug", user_id="test_user_id"
-        )
-        assert isinstance(result, DataIntegrationAuthorizeUrlResponse)
-        assert (
-            result.url
-            == "https://api.workos.com/data-integrations/q2czJKmVAraSBg8xFpT7M9uR/authorize-redirect"
-        )
-        assert result.state == "01K8ZQ6Y3J4N5P7R9T2V4W6X8Z"
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations/test_slug/authorize")
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-
-    def test_create_data_integration_client_credential(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("connected_account.json"),
-        )
-        result = workos.pipes.create_data_integration_client_credential(
-            "test_slug",
-            user_id="test_user_id",
-            client_id="test_client_id",
-            client_secret="test_client_secret",
-            connection_intent="add",
-        )
-        assert isinstance(result, ConnectedAccount)
-        assert result.object == "connected_account"
-        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith(
-            "/data-integrations/test_slug/client-credentials"
-        )
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-        assert body["client_id"] == "test_client_id"
-        assert body["client_secret"] == "test_client_secret"
-        assert body["connection_intent"] == "add"
-
-    def test_update_data_integration_client_credentials(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("connected_account.json"),
-        )
-        result = workos.pipes.update_data_integration_client_credentials(
-            "test_slug",
-            user_id="test_user_id",
-            client_id="test_client_id",
-            client_secret="test_client_secret",
-        )
-        assert isinstance(result, ConnectedAccount)
-        assert result.object == "connected_account"
-        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
         request = httpx_mock.get_request()
         assert request.method == "PUT"
         assert request.url.path.endswith(
-            "/data-integrations/test_slug/client-credentials"
+            "/organizations/test_organizationId/data_integration_configurations/test_slug"
         )
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-        assert body["client_id"] == "test_client_id"
-        assert body["client_secret"] == "test_client_secret"
 
-    def test_create_data_integration_credential(self, workos, httpx_mock):
+    def test_update_organization_data_integration_configuration_encodes_query_params(
+        self, workos, httpx_mock
+    ):
         httpx_mock.add_response(
-            json=load_fixture("data_integration_credentials_response.json"),
+            json=load_fixture("data_integration_configuration_response.json")
         )
-        result = workos.pipes.create_data_integration_credential(
-            "test_slug", user_id="test_user_id"
+        workos.pipes.update_organization_data_integration_configuration(
+            "test_organizationId", "test_slug", ownership=PipesOwnership("user")
         )
-        assert isinstance(result, DataIntegrationCredentialsResponse)
-        assert result.active is True
-        assert result.error == "not_installed"
         request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations/test_slug/credentials")
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
-
-    def test_list_data_integration_organization(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration.json"),
-        )
-        result = workos.pipes.list_data_integration_organization("test_slug")
-        assert isinstance(result, DataIntegration)
-        assert result.object == "data_integration"
-        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "GET"
-        assert request.url.path.endswith("/data-integrations/test_slug/organization")
-
-    def test_update_data_integration_organization(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration.json"),
-        )
-        result = workos.pipes.update_data_integration_organization("test_slug")
-        assert isinstance(result, DataIntegration)
-        assert result.object == "data_integration"
-        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
-        request = httpx_mock.get_request()
-        assert request.method == "PUT"
-        assert request.url.path.endswith("/data-integrations/test_slug/organization")
-
-    def test_delete_data_integration_organization(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
-        result = workos.pipes.delete_data_integration_organization("test_slug")
-        assert result is None
-        request = httpx_mock.get_request()
-        assert request.method == "DELETE"
-        assert request.url.path.endswith("/data-integrations/test_slug/organization")
-
-    def test_get_access_token(self, workos, httpx_mock):
-        httpx_mock.add_response(
-            json=load_fixture("data_integration_access_token_response.json"),
-        )
-        result = workos.pipes.get_access_token("test_provider", user_id="test_user_id")
-        assert isinstance(result, DataIntegrationAccessTokenResponse)
-        assert result.active is True
-        assert result.error == "not_installed"
-        request = httpx_mock.get_request()
-        assert request.method == "POST"
-        assert request.url.path.endswith("/data-integrations/test_provider/token")
-        body = json.loads(request.content)
-        assert body["user_id"] == "test_user_id"
+        assert request.url.params["ownership"] == "user"
 
     def test_get_organization_connected_account(self, workos, httpx_mock):
         httpx_mock.add_response(
@@ -643,104 +447,24 @@ class TestPipes:
         assert request.url.params["organization_id"] == "value organization_id/test"
         assert request.url.params["supports_multiple_connections"] == "true"
 
-    def test_list_data_integrations_with_request_options(self, workos, httpx_mock):
-        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
-        workos.pipes.list_data_integrations(
-            request_options={"extra_headers": {"X-Custom": "value"}}
-        )
-        request = httpx_mock.get_request()
-        assert request.headers["X-Custom"] == "value"
-
-    def test_list_data_integrations_unauthorized(self, workos, httpx_mock):
+    def test_list_data_integrations(self, workos, httpx_mock):
         httpx_mock.add_response(
-            status_code=401,
-            json={"message": "Unauthorized"},
+            json=load_fixture("list_data_integration.json"),
         )
-        with pytest.raises(AuthenticationError):
-            workos.pipes.list_data_integrations()
-
-    def test_list_data_integrations_not_found(self, httpx_mock):
-        workos = WorkOSClient(
-            api_key="sk_test_123", client_id="client_test", max_retries=0
-        )
-        try:
-            httpx_mock.add_response(status_code=404, json={"message": "Not found"})
-            with pytest.raises(NotFoundError):
-                workos.pipes.list_data_integrations()
-        finally:
-            workos.close()
-
-    def test_list_data_integrations_rate_limited(self, httpx_mock):
-        workos = WorkOSClient(
-            api_key="sk_test_123", client_id="client_test", max_retries=0
-        )
-        try:
-            httpx_mock.add_response(
-                status_code=429,
-                headers={"Retry-After": "0"},
-                json={"message": "Slow down"},
-            )
-            with pytest.raises(RateLimitExceededError):
-                workos.pipes.list_data_integrations()
-        finally:
-            workos.close()
-
-    def test_list_data_integrations_server_error(self, httpx_mock):
-        workos = WorkOSClient(
-            api_key="sk_test_123", client_id="client_test", max_retries=0
-        )
-        try:
-            httpx_mock.add_response(status_code=500, json={"message": "Server error"})
-            with pytest.raises(ServerError):
-                workos.pipes.list_data_integrations()
-        finally:
-            workos.close()
-
-    def test_list_data_integrations_bad_request(self, httpx_mock):
-        workos = WorkOSClient(
-            api_key="sk_test_123", client_id="client_test", max_retries=0
-        )
-        try:
-            httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
-            with pytest.raises(BadRequestError):
-                workos.pipes.list_data_integrations()
-        finally:
-            workos.close()
-
-    def test_list_data_integrations_unprocessable(self, httpx_mock):
-        workos = WorkOSClient(
-            api_key="sk_test_123", client_id="client_test", max_retries=0
-        )
-        try:
-            httpx_mock.add_response(status_code=422, json={"message": "Unprocessable"})
-            with pytest.raises(UnprocessableEntityError):
-                workos.pipes.list_data_integrations()
-        finally:
-            workos.close()
-
-
-class TestAsyncPipes:
-    @pytest.mark.asyncio
-    async def test_list_data_integrations(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("list_data_integration.json"))
-        page = await async_workos.pipes.list_data_integrations()
-        assert isinstance(page, AsyncPage)
+        page = workos.pipes.list_data_integrations()
+        assert isinstance(page, SyncPage)
         assert len(page.data) == 1
         assert isinstance(page.data[0], DataIntegration)
 
-    @pytest.mark.asyncio
-    async def test_list_data_integrations_empty_page(self, async_workos, httpx_mock):
+    def test_list_data_integrations_empty_page(self, workos, httpx_mock):
         httpx_mock.add_response(json={"data": [], "list_metadata": {}})
-        page = await async_workos.pipes.list_data_integrations()
-        assert isinstance(page, AsyncPage)
+        page = workos.pipes.list_data_integrations()
+        assert isinstance(page, SyncPage)
         assert page.data == []
 
-    @pytest.mark.asyncio
-    async def test_list_data_integrations_encodes_query_params(
-        self, async_workos, httpx_mock
-    ):
+    def test_list_data_integrations_encodes_query_params(self, workos, httpx_mock):
         httpx_mock.add_response(json={"data": [], "list_metadata": {}})
-        await async_workos.pipes.list_data_integrations(
+        workos.pipes.list_data_integrations(
             limit=10,
             before="cursor before",
             after="cursor/after",
@@ -754,36 +478,40 @@ class TestAsyncPipes:
         assert request.url.params["order"] == "value_order"
         assert request.url.params["ownership"] == "user"
 
-    @pytest.mark.asyncio
-    async def test_create_data_integration(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("data_integration.json"))
-        result = await async_workos.pipes.create_data_integration(
-            provider="test_provider"
+    def test_create_data_integration(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration.json"),
         )
+        result = workos.pipes.create_data_integration(provider="test_provider")
         assert isinstance(result, DataIntegration)
         assert result.object == "data_integration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations")
+        body = json.loads(request.content)
+        assert body["provider"] == "test_provider"
 
-    @pytest.mark.asyncio
-    async def test_finish_connection(self, async_workos, httpx_mock):
+    def test_finish_connection(self, workos, httpx_mock):
         httpx_mock.add_response(
-            json=load_fixture("data_integration_finish_connection_response.json")
+            json=load_fixture("data_integration_finish_connection_response.json"),
         )
-        result = await async_workos.pipes.finish_connection(
+        result = workos.pipes.finish_connection(
             connect_code="test_connect_code", code_verifier="test_code_verifier"
         )
         assert isinstance(result, DataIntegrationFinishConnectionResponse)
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations/finish")
+        body = json.loads(request.content)
+        assert body["connect_code"] == "test_connect_code"
+        assert body["code_verifier"] == "test_code_verifier"
 
-    @pytest.mark.asyncio
-    async def test_get_data_integration(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("data_integration.json"))
-        result = await async_workos.pipes.get_data_integration("test_slug")
+    def test_get_data_integration(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration.json"),
+        )
+        result = workos.pipes.get_data_integration("test_slug")
         assert isinstance(result, DataIntegration)
         assert result.object == "data_integration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
@@ -791,10 +519,11 @@ class TestAsyncPipes:
         assert request.method == "GET"
         assert request.url.path.endswith("/data-integrations/test_slug")
 
-    @pytest.mark.asyncio
-    async def test_update_data_integration(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("data_integration.json"))
-        result = await async_workos.pipes.update_data_integration("test_slug")
+    def test_update_data_integration(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration.json"),
+        )
+        result = workos.pipes.update_data_integration("test_slug")
         assert isinstance(result, DataIntegration)
         assert result.object == "data_integration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
@@ -802,19 +531,19 @@ class TestAsyncPipes:
         assert request.method == "PUT"
         assert request.url.path.endswith("/data-integrations/test_slug")
 
-    @pytest.mark.asyncio
-    async def test_delete_data_integration(self, async_workos, httpx_mock):
+    def test_delete_data_integration(self, workos, httpx_mock):
         httpx_mock.add_response(status_code=204)
-        result = await async_workos.pipes.delete_data_integration("test_slug")
+        result = workos.pipes.delete_data_integration("test_slug")
         assert result is None
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/data-integrations/test_slug")
 
-    @pytest.mark.asyncio
-    async def test_create_data_integration_api_key(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("connected_account.json"))
-        result = await async_workos.pipes.create_data_integration_api_key(
+    def test_create_data_integration_api_key(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("connected_account.json"),
+        )
+        result = workos.pipes.create_data_integration_api_key(
             "test_slug",
             user_id="test_user_id",
             secret="test_secret",
@@ -826,11 +555,16 @@ class TestAsyncPipes:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations/test_slug/api-key")
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
+        assert body["secret"] == "test_secret"
+        assert body["connection_intent"] == "add"
 
-    @pytest.mark.asyncio
-    async def test_update_data_integration_api_key(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("connected_account.json"))
-        result = await async_workos.pipes.update_data_integration_api_key(
+    def test_update_data_integration_api_key(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("connected_account.json"),
+        )
+        result = workos.pipes.update_data_integration_api_key(
             "test_slug", user_id="test_user_id", secret="test_secret"
         )
         assert isinstance(result, ConnectedAccount)
@@ -839,13 +573,15 @@ class TestAsyncPipes:
         request = httpx_mock.get_request()
         assert request.method == "PUT"
         assert request.url.path.endswith("/data-integrations/test_slug/api-key")
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
+        assert body["secret"] == "test_secret"
 
-    @pytest.mark.asyncio
-    async def test_authorize_data_integration(self, async_workos, httpx_mock):
+    def test_authorize_data_integration(self, workos, httpx_mock):
         httpx_mock.add_response(
-            json=load_fixture("data_integration_authorize_url_response.json")
+            json=load_fixture("data_integration_authorize_url_response.json"),
         )
-        result = await async_workos.pipes.authorize_data_integration(
+        result = workos.pipes.authorize_data_integration(
             "test_slug", user_id="test_user_id"
         )
         assert isinstance(result, DataIntegrationAuthorizeUrlResponse)
@@ -857,13 +593,14 @@ class TestAsyncPipes:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations/test_slug/authorize")
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
 
-    @pytest.mark.asyncio
-    async def test_create_data_integration_client_credential(
-        self, async_workos, httpx_mock
-    ):
-        httpx_mock.add_response(json=load_fixture("connected_account.json"))
-        result = await async_workos.pipes.create_data_integration_client_credential(
+    def test_create_data_integration_client_credential(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("connected_account.json"),
+        )
+        result = workos.pipes.create_data_integration_client_credential(
             "test_slug",
             user_id="test_user_id",
             client_id="test_client_id",
@@ -878,13 +615,17 @@ class TestAsyncPipes:
         assert request.url.path.endswith(
             "/data-integrations/test_slug/client-credentials"
         )
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
+        assert body["client_id"] == "test_client_id"
+        assert body["client_secret"] == "test_client_secret"
+        assert body["connection_intent"] == "add"
 
-    @pytest.mark.asyncio
-    async def test_update_data_integration_client_credentials(
-        self, async_workos, httpx_mock
-    ):
-        httpx_mock.add_response(json=load_fixture("connected_account.json"))
-        result = await async_workos.pipes.update_data_integration_client_credentials(
+    def test_update_data_integration_client_credentials(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("connected_account.json"),
+        )
+        result = workos.pipes.update_data_integration_client_credentials(
             "test_slug",
             user_id="test_user_id",
             client_id="test_client_id",
@@ -898,13 +639,16 @@ class TestAsyncPipes:
         assert request.url.path.endswith(
             "/data-integrations/test_slug/client-credentials"
         )
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
+        assert body["client_id"] == "test_client_id"
+        assert body["client_secret"] == "test_client_secret"
 
-    @pytest.mark.asyncio
-    async def test_create_data_integration_credential(self, async_workos, httpx_mock):
+    def test_create_data_integration_credential(self, workos, httpx_mock):
         httpx_mock.add_response(
-            json=load_fixture("data_integration_credentials_response.json")
+            json=load_fixture("data_integration_credentials_response.json"),
         )
-        result = await async_workos.pipes.create_data_integration_credential(
+        result = workos.pipes.create_data_integration_credential(
             "test_slug", user_id="test_user_id"
         )
         assert isinstance(result, DataIntegrationCredentialsResponse)
@@ -913,13 +657,14 @@ class TestAsyncPipes:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations/test_slug/credentials")
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
 
-    @pytest.mark.asyncio
-    async def test_list_data_integration_organization(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("data_integration.json"))
-        result = await async_workos.pipes.list_data_integration_organization(
-            "test_slug"
+    def test_list_data_integration_organization(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration.json"),
         )
+        result = workos.pipes.list_data_integration_organization("test_slug")
         assert isinstance(result, DataIntegration)
         assert result.object == "data_integration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
@@ -927,12 +672,11 @@ class TestAsyncPipes:
         assert request.method == "GET"
         assert request.url.path.endswith("/data-integrations/test_slug/organization")
 
-    @pytest.mark.asyncio
-    async def test_update_data_integration_organization(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("data_integration.json"))
-        result = await async_workos.pipes.update_data_integration_organization(
-            "test_slug"
+    def test_update_data_integration_organization(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration.json"),
         )
+        result = workos.pipes.update_data_integration_organization("test_slug")
         assert isinstance(result, DataIntegration)
         assert result.object == "data_integration"
         assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
@@ -940,31 +684,200 @@ class TestAsyncPipes:
         assert request.method == "PUT"
         assert request.url.path.endswith("/data-integrations/test_slug/organization")
 
-    @pytest.mark.asyncio
-    async def test_delete_data_integration_organization(self, async_workos, httpx_mock):
+    def test_delete_data_integration_organization(self, workos, httpx_mock):
         httpx_mock.add_response(status_code=204)
-        result = await async_workos.pipes.delete_data_integration_organization(
-            "test_slug"
-        )
+        result = workos.pipes.delete_data_integration_organization("test_slug")
         assert result is None
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/data-integrations/test_slug/organization")
 
-    @pytest.mark.asyncio
-    async def test_get_access_token(self, async_workos, httpx_mock):
+    def test_get_access_token(self, workos, httpx_mock):
         httpx_mock.add_response(
-            json=load_fixture("data_integration_access_token_response.json")
+            json=load_fixture("data_integration_access_token_response.json"),
         )
-        result = await async_workos.pipes.get_access_token(
-            "test_provider", user_id="test_user_id"
-        )
+        result = workos.pipes.get_access_token("test_provider", user_id="test_user_id")
         assert isinstance(result, DataIntegrationAccessTokenResponse)
         assert result.active is True
         assert result.error == "not_installed"
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/data-integrations/test_provider/token")
+        body = json.loads(request.content)
+        assert body["user_id"] == "test_user_id"
+
+    def test_list_organization_data_integration_configurations_with_request_options(
+        self, workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_list_response.json")
+        )
+        workos.pipes.list_organization_data_integration_configurations(
+            "test_organizationId",
+            request_options={"extra_headers": {"X-Custom": "value"}},
+        )
+        request = httpx_mock.get_request()
+        assert request.headers["X-Custom"] == "value"
+
+    def test_list_organization_data_integration_configurations_unauthorized(
+        self, workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            status_code=401,
+            json={"message": "Unauthorized"},
+        )
+        with pytest.raises(AuthenticationError):
+            workos.pipes.list_organization_data_integration_configurations(
+                "test_organizationId"
+            )
+
+    def test_list_organization_data_integration_configurations_not_found(
+        self, httpx_mock
+    ):
+        workos = WorkOSClient(
+            api_key="sk_test_123", client_id="client_test", max_retries=0
+        )
+        try:
+            httpx_mock.add_response(status_code=404, json={"message": "Not found"})
+            with pytest.raises(NotFoundError):
+                workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
+        finally:
+            workos.close()
+
+    def test_list_organization_data_integration_configurations_rate_limited(
+        self, httpx_mock
+    ):
+        workos = WorkOSClient(
+            api_key="sk_test_123", client_id="client_test", max_retries=0
+        )
+        try:
+            httpx_mock.add_response(
+                status_code=429,
+                headers={"Retry-After": "0"},
+                json={"message": "Slow down"},
+            )
+            with pytest.raises(RateLimitExceededError):
+                workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
+        finally:
+            workos.close()
+
+    def test_list_organization_data_integration_configurations_server_error(
+        self, httpx_mock
+    ):
+        workos = WorkOSClient(
+            api_key="sk_test_123", client_id="client_test", max_retries=0
+        )
+        try:
+            httpx_mock.add_response(status_code=500, json={"message": "Server error"})
+            with pytest.raises(ServerError):
+                workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
+        finally:
+            workos.close()
+
+    def test_list_organization_data_integration_configurations_bad_request(
+        self, httpx_mock
+    ):
+        workos = WorkOSClient(
+            api_key="sk_test_123", client_id="client_test", max_retries=0
+        )
+        try:
+            httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
+            with pytest.raises(BadRequestError):
+                workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
+        finally:
+            workos.close()
+
+    def test_list_organization_data_integration_configurations_unprocessable(
+        self, httpx_mock
+    ):
+        workos = WorkOSClient(
+            api_key="sk_test_123", client_id="client_test", max_retries=0
+        )
+        try:
+            httpx_mock.add_response(status_code=422, json={"message": "Unprocessable"})
+            with pytest.raises(UnprocessableEntityError):
+                workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
+        finally:
+            workos.close()
+
+
+class TestAsyncPipes:
+    @pytest.mark.asyncio
+    async def test_list_organization_data_integration_configurations(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_list_response.json")
+        )
+        result = (
+            await async_workos.pipes.list_organization_data_integration_configurations(
+                "test_organizationId"
+            )
+        )
+        assert isinstance(result, DataIntegrationConfigurationListResponse)
+        assert result.object == "list"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith(
+            "/organizations/test_organizationId/data_integration_configurations"
+        )
+
+    @pytest.mark.asyncio
+    async def test_list_organization_data_integration_configurations_encodes_query_params(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_list_response.json")
+        )
+        await async_workos.pipes.list_organization_data_integration_configurations(
+            "test_organizationId", ownership=PipesOwnership("user")
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["ownership"] == "user"
+
+    @pytest.mark.asyncio
+    async def test_update_organization_data_integration_configuration(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_response.json")
+        )
+        result = (
+            await async_workos.pipes.update_organization_data_integration_configuration(
+                "test_organizationId", "test_slug"
+            )
+        )
+        assert isinstance(result, DataIntegrationConfigurationResponse)
+        assert result.object == "data_integration_configuration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith(
+            "/organizations/test_organizationId/data_integration_configurations/test_slug"
+        )
+
+    @pytest.mark.asyncio
+    async def test_update_organization_data_integration_configuration_encodes_query_params(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_response.json")
+        )
+        await async_workos.pipes.update_organization_data_integration_configuration(
+            "test_organizationId", "test_slug", ownership=PipesOwnership("user")
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["ownership"] == "user"
 
     @pytest.mark.asyncio
     async def test_get_organization_connected_account(self, async_workos, httpx_mock):
@@ -1336,36 +1249,295 @@ class TestAsyncPipes:
         assert request.url.params["supports_multiple_connections"] == "true"
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_with_request_options(
+    async def test_list_data_integrations(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("list_data_integration.json"))
+        page = await async_workos.pipes.list_data_integrations()
+        assert isinstance(page, AsyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], DataIntegration)
+
+    @pytest.mark.asyncio
+    async def test_list_data_integrations_empty_page(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = await async_workos.pipes.list_data_integrations()
+        assert isinstance(page, AsyncPage)
+        assert page.data == []
+
+    @pytest.mark.asyncio
+    async def test_list_data_integrations_encodes_query_params(
         self, async_workos, httpx_mock
     ):
         httpx_mock.add_response(json={"data": [], "list_metadata": {}})
         await async_workos.pipes.list_data_integrations(
-            request_options={"extra_headers": {"X-Custom": "value"}}
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            order=PaginationOrder("value_order"),
+            ownership=PipesOwnership("user"),
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["order"] == "value_order"
+        assert request.url.params["ownership"] == "user"
+
+    @pytest.mark.asyncio
+    async def test_create_data_integration(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("data_integration.json"))
+        result = await async_workos.pipes.create_data_integration(
+            provider="test_provider"
+        )
+        assert isinstance(result, DataIntegration)
+        assert result.object == "data_integration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations")
+
+    @pytest.mark.asyncio
+    async def test_finish_connection(self, async_workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_finish_connection_response.json")
+        )
+        result = await async_workos.pipes.finish_connection(
+            connect_code="test_connect_code", code_verifier="test_code_verifier"
+        )
+        assert isinstance(result, DataIntegrationFinishConnectionResponse)
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations/finish")
+
+    @pytest.mark.asyncio
+    async def test_get_data_integration(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("data_integration.json"))
+        result = await async_workos.pipes.get_data_integration("test_slug")
+        assert isinstance(result, DataIntegration)
+        assert result.object == "data_integration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/data-integrations/test_slug")
+
+    @pytest.mark.asyncio
+    async def test_update_data_integration(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("data_integration.json"))
+        result = await async_workos.pipes.update_data_integration("test_slug")
+        assert isinstance(result, DataIntegration)
+        assert result.object == "data_integration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/data-integrations/test_slug")
+
+    @pytest.mark.asyncio
+    async def test_delete_data_integration(self, async_workos, httpx_mock):
+        httpx_mock.add_response(status_code=204)
+        result = await async_workos.pipes.delete_data_integration("test_slug")
+        assert result is None
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/data-integrations/test_slug")
+
+    @pytest.mark.asyncio
+    async def test_create_data_integration_api_key(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("connected_account.json"))
+        result = await async_workos.pipes.create_data_integration_api_key(
+            "test_slug",
+            user_id="test_user_id",
+            secret="test_secret",
+            connection_intent="add",
+        )
+        assert isinstance(result, ConnectedAccount)
+        assert result.object == "connected_account"
+        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations/test_slug/api-key")
+
+    @pytest.mark.asyncio
+    async def test_update_data_integration_api_key(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("connected_account.json"))
+        result = await async_workos.pipes.update_data_integration_api_key(
+            "test_slug", user_id="test_user_id", secret="test_secret"
+        )
+        assert isinstance(result, ConnectedAccount)
+        assert result.object == "connected_account"
+        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/data-integrations/test_slug/api-key")
+
+    @pytest.mark.asyncio
+    async def test_authorize_data_integration(self, async_workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_authorize_url_response.json")
+        )
+        result = await async_workos.pipes.authorize_data_integration(
+            "test_slug", user_id="test_user_id"
+        )
+        assert isinstance(result, DataIntegrationAuthorizeUrlResponse)
+        assert (
+            result.url
+            == "https://api.workos.com/data-integrations/q2czJKmVAraSBg8xFpT7M9uR/authorize-redirect"
+        )
+        assert result.state == "01K8ZQ6Y3J4N5P7R9T2V4W6X8Z"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations/test_slug/authorize")
+
+    @pytest.mark.asyncio
+    async def test_create_data_integration_client_credential(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(json=load_fixture("connected_account.json"))
+        result = await async_workos.pipes.create_data_integration_client_credential(
+            "test_slug",
+            user_id="test_user_id",
+            client_id="test_client_id",
+            client_secret="test_client_secret",
+            connection_intent="add",
+        )
+        assert isinstance(result, ConnectedAccount)
+        assert result.object == "connected_account"
+        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith(
+            "/data-integrations/test_slug/client-credentials"
+        )
+
+    @pytest.mark.asyncio
+    async def test_update_data_integration_client_credentials(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(json=load_fixture("connected_account.json"))
+        result = await async_workos.pipes.update_data_integration_client_credentials(
+            "test_slug",
+            user_id="test_user_id",
+            client_id="test_client_id",
+            client_secret="test_client_secret",
+        )
+        assert isinstance(result, ConnectedAccount)
+        assert result.object == "connected_account"
+        assert result.id == "data_installation_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith(
+            "/data-integrations/test_slug/client-credentials"
+        )
+
+    @pytest.mark.asyncio
+    async def test_create_data_integration_credential(self, async_workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_credentials_response.json")
+        )
+        result = await async_workos.pipes.create_data_integration_credential(
+            "test_slug", user_id="test_user_id"
+        )
+        assert isinstance(result, DataIntegrationCredentialsResponse)
+        assert result.active is True
+        assert result.error == "not_installed"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations/test_slug/credentials")
+
+    @pytest.mark.asyncio
+    async def test_list_data_integration_organization(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("data_integration.json"))
+        result = await async_workos.pipes.list_data_integration_organization(
+            "test_slug"
+        )
+        assert isinstance(result, DataIntegration)
+        assert result.object == "data_integration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/data-integrations/test_slug/organization")
+
+    @pytest.mark.asyncio
+    async def test_update_data_integration_organization(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("data_integration.json"))
+        result = await async_workos.pipes.update_data_integration_organization(
+            "test_slug"
+        )
+        assert isinstance(result, DataIntegration)
+        assert result.object == "data_integration"
+        assert result.id == "data_integration_01EHZNVPK3SFK441A1RGBFSHRT"
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/data-integrations/test_slug/organization")
+
+    @pytest.mark.asyncio
+    async def test_delete_data_integration_organization(self, async_workos, httpx_mock):
+        httpx_mock.add_response(status_code=204)
+        result = await async_workos.pipes.delete_data_integration_organization(
+            "test_slug"
+        )
+        assert result is None
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/data-integrations/test_slug/organization")
+
+    @pytest.mark.asyncio
+    async def test_get_access_token(self, async_workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_access_token_response.json")
+        )
+        result = await async_workos.pipes.get_access_token(
+            "test_provider", user_id="test_user_id"
+        )
+        assert isinstance(result, DataIntegrationAccessTokenResponse)
+        assert result.active is True
+        assert result.error == "not_installed"
+        request = httpx_mock.get_request()
+        assert request.method == "POST"
+        assert request.url.path.endswith("/data-integrations/test_provider/token")
+
+    @pytest.mark.asyncio
+    async def test_list_organization_data_integration_configurations_with_request_options(
+        self, async_workos, httpx_mock
+    ):
+        httpx_mock.add_response(
+            json=load_fixture("data_integration_configuration_list_response.json")
+        )
+        await async_workos.pipes.list_organization_data_integration_configurations(
+            "test_organizationId",
+            request_options={"extra_headers": {"X-Custom": "value"}},
         )
         request = httpx_mock.get_request()
         assert request.headers["X-Custom"] == "value"
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_unauthorized(self, async_workos, httpx_mock):
+    async def test_list_organization_data_integration_configurations_unauthorized(
+        self, async_workos, httpx_mock
+    ):
         httpx_mock.add_response(status_code=401, json={"message": "Unauthorized"})
         with pytest.raises(AuthenticationError):
-            await async_workos.pipes.list_data_integrations()
+            await async_workos.pipes.list_organization_data_integration_configurations(
+                "test_organizationId"
+            )
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_not_found(self, httpx_mock):
+    async def test_list_organization_data_integration_configurations_not_found(
+        self, httpx_mock
+    ):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=404, json={"message": "Not found"})
             with pytest.raises(NotFoundError):
-                await workos.pipes.list_data_integrations()
+                await workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_rate_limited(self, httpx_mock):
+    async def test_list_organization_data_integration_configurations_rate_limited(
+        self, httpx_mock
+    ):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
@@ -1376,42 +1548,56 @@ class TestAsyncPipes:
                 json={"message": "Slow down"},
             )
             with pytest.raises(RateLimitExceededError):
-                await workos.pipes.list_data_integrations()
+                await workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_server_error(self, httpx_mock):
+    async def test_list_organization_data_integration_configurations_server_error(
+        self, httpx_mock
+    ):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=500, json={"message": "Server error"})
             with pytest.raises(ServerError):
-                await workos.pipes.list_data_integrations()
+                await workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_bad_request(self, httpx_mock):
+    async def test_list_organization_data_integration_configurations_bad_request(
+        self, httpx_mock
+    ):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
             with pytest.raises(BadRequestError):
-                await workos.pipes.list_data_integrations()
+                await workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_list_data_integrations_unprocessable(self, httpx_mock):
+    async def test_list_organization_data_integration_configurations_unprocessable(
+        self, httpx_mock
+    ):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=422, json={"message": "Unprocessable"})
             with pytest.raises(UnprocessableEntityError):
-                await workos.pipes.list_data_integrations()
+                await workos.pipes.list_organization_data_integration_configurations(
+                    "test_organizationId"
+                )
         finally:
             await workos.close()

@@ -34,6 +34,10 @@ class AgentRegistrationClaimCompletedData:
     """The timestamp when the claim was last updated."""
     organization_id: str | None = None
     """The ID of the organization the registration belongs to."""
+    agent_identity_id: str | None = None
+    """The ID of the agent identity the registration belongs to after the claim."""
+    agent_identity_merged: bool | None = None
+    """Whether this claim merged the registration's agent identity into an existing identity that already owned the claim email. When `true`, an `agent.identity.merged` event is also emitted."""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AgentRegistrationClaimCompletedData:
@@ -51,6 +55,8 @@ class AgentRegistrationClaimCompletedData:
                 created_at=data["created_at"],
                 updated_at=data["updated_at"],
                 organization_id=data.get("organization_id"),
+                agent_identity_id=data.get("agent_identity_id"),
+                agent_identity_merged=data.get("agent_identity_merged"),
             )
         except (KeyError, ValueError) as e:
             _raise_deserialize_error("AgentRegistrationClaimCompletedData", e)
@@ -68,4 +74,8 @@ class AgentRegistrationClaimCompletedData:
         result["updated_at"] = self.updated_at
         if self.organization_id is not None:
             result["organization_id"] = self.organization_id
+        if self.agent_identity_id is not None:
+            result["agent_identity_id"] = self.agent_identity_id
+        if self.agent_identity_merged is not None:
+            result["agent_identity_merged"] = self.agent_identity_merged
         return result

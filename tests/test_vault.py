@@ -19,9 +19,15 @@ from workos._pagination import AsyncPage, SyncPage
 from workos.vault.models import (
     CreateDataKeyResponse,
     DecryptResponse,
+    DeleteObjectResponse,
+    DeleteVaultKeyResponse,
     ObjectMetadata,
     ObjectSummary,
     ObjectWithoutValue,
+    UpdateVaultKeyResponse,
+    VaultKey,
+    VaultKeyMetadataResponse,
+    VaultKeySummary,
     VaultObject,
     VaultOrder,
     VersionListResponse,
@@ -39,6 +45,35 @@ DATETIME_PARAM_WIRE = "2026-10-01T18:01:14.870Z"
 
 
 class TestVault:
+    def test_list_keys(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("list_vault_key_summary.json"),
+        )
+        page = workos.vault.list_keys()
+        assert isinstance(page, SyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], VaultKeySummary)
+
+    def test_list_keys_empty_page(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = workos.vault.list_keys()
+        assert isinstance(page, SyncPage)
+        assert page.data == []
+
+    def test_list_keys_encodes_query_params(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        workos.vault.list_keys(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            search="value search/test",
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["search"] == "value search/test"
+
     def test_create_data_key(self, workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture("create_data_key_response.json"),
@@ -70,6 +105,18 @@ class TestVault:
         body = json.loads(request.content)
         assert body["keys"] == "test_keys"
 
+    def test_update_metadata(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("vault_key_metadata_response.json"),
+        )
+        result = workos.vault.update_metadata(key_context={})
+        assert isinstance(result, VaultKeyMetadataResponse)
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/vault/v1/keys/metadata")
+        body = json.loads(request.content)
+        assert "key_context" in body
+
     def test_create_rekey(self, workos, httpx_mock):
         httpx_mock.add_response(
             json=load_fixture("create_data_key_response.json"),
@@ -89,6 +136,42 @@ class TestVault:
         body = json.loads(request.content)
         assert "context" in body
         assert body["encrypted_keys"] == "test_encrypted_keys"
+
+    def test_get_key(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("vault_key.json"),
+        )
+        result = workos.vault.get_key("test_id")
+        assert isinstance(result, VaultKey)
+        assert result.id == "bf65e326-43a0-4b20-88c4-07ff3de5434c"
+        assert result.provider == "wos_vault"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
+
+    def test_update_key(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("update_vault_key_response.json"),
+        )
+        result = workos.vault.update_key("test_id", rotation_period=1)
+        assert isinstance(result, UpdateVaultKeyResponse)
+        assert result.success is True
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
+        body = json.loads(request.content)
+        assert body["rotation_period"] == 1
+
+    def test_delete_key(self, workos, httpx_mock):
+        httpx_mock.add_response(
+            json=load_fixture("delete_vault_key_response.json"),
+        )
+        result = workos.vault.delete_key("test_id")
+        assert isinstance(result, DeleteVaultKeyResponse)
+        assert result.success is True
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
 
     def test_list_kv(self, workos, httpx_mock):
         httpx_mock.add_response(
@@ -187,15 +270,19 @@ class TestVault:
         assert body["value"] == "test_value"
 
     def test_delete_kv(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(
+            json=load_fixture("delete_object_response.json"),
+        )
         result = workos.vault.delete_kv("test_id")
-        assert result is None
+        assert isinstance(result, DeleteObjectResponse)
+        assert result.name == "my-secret"
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/kv/test_id")
 
     def test_delete_kv_encodes_query_params(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         workos.vault.delete_kv("test_id", version_check="value version_check/test")
         request = httpx_mock.get_request()
         assert request.url.params["version_check"] == "value version_check/test"
@@ -222,34 +309,32 @@ class TestVault:
         assert request.method == "GET"
         assert request.url.path.endswith("/vault/v1/kv/test_id/versions")
 
-    def test_create_data_key_with_request_options(self, workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("create_data_key_response.json"))
-        workos.vault.create_data_key(
-            context={}, request_options={"extra_headers": {"X-Custom": "value"}}
-        )
+    def test_list_keys_with_request_options(self, workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        workos.vault.list_keys(request_options={"extra_headers": {"X-Custom": "value"}})
         request = httpx_mock.get_request()
         assert request.headers["X-Custom"] == "value"
 
-    def test_create_data_key_unauthorized(self, workos, httpx_mock):
+    def test_list_keys_unauthorized(self, workos, httpx_mock):
         httpx_mock.add_response(
             status_code=401,
             json={"message": "Unauthorized"},
         )
         with pytest.raises(AuthenticationError):
-            workos.vault.create_data_key(context={})
+            workos.vault.list_keys()
 
-    def test_create_data_key_not_found(self, httpx_mock):
+    def test_list_keys_not_found(self, httpx_mock):
         workos = WorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=404, json={"message": "Not found"})
             with pytest.raises(NotFoundError):
-                workos.vault.create_data_key(context={})
+                workos.vault.list_keys()
         finally:
             workos.close()
 
-    def test_create_data_key_rate_limited(self, httpx_mock):
+    def test_list_keys_rate_limited(self, httpx_mock):
         workos = WorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
@@ -260,40 +345,40 @@ class TestVault:
                 json={"message": "Slow down"},
             )
             with pytest.raises(RateLimitExceededError):
-                workos.vault.create_data_key(context={})
+                workos.vault.list_keys()
         finally:
             workos.close()
 
-    def test_create_data_key_server_error(self, httpx_mock):
+    def test_list_keys_server_error(self, httpx_mock):
         workos = WorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=500, json={"message": "Server error"})
             with pytest.raises(ServerError):
-                workos.vault.create_data_key(context={})
+                workos.vault.list_keys()
         finally:
             workos.close()
 
-    def test_create_data_key_bad_request(self, httpx_mock):
+    def test_list_keys_bad_request(self, httpx_mock):
         workos = WorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
             with pytest.raises(BadRequestError):
-                workos.vault.create_data_key(context={})
+                workos.vault.list_keys()
         finally:
             workos.close()
 
-    def test_create_data_key_unprocessable(self, httpx_mock):
+    def test_list_keys_unprocessable(self, httpx_mock):
         workos = WorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=422, json={"message": "Unprocessable"})
             with pytest.raises(UnprocessableEntityError):
-                workos.vault.create_data_key(context={})
+                workos.vault.list_keys()
         finally:
             workos.close()
 
@@ -331,6 +416,36 @@ class TestVault:
 
 class TestAsyncVault:
     @pytest.mark.asyncio
+    async def test_list_keys(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("list_vault_key_summary.json"))
+        page = await async_workos.vault.list_keys()
+        assert isinstance(page, AsyncPage)
+        assert len(page.data) == 1
+        assert isinstance(page.data[0], VaultKeySummary)
+
+    @pytest.mark.asyncio
+    async def test_list_keys_empty_page(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        page = await async_workos.vault.list_keys()
+        assert isinstance(page, AsyncPage)
+        assert page.data == []
+
+    @pytest.mark.asyncio
+    async def test_list_keys_encodes_query_params(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        await async_workos.vault.list_keys(
+            limit=10,
+            before="cursor before",
+            after="cursor/after",
+            search="value search/test",
+        )
+        request = httpx_mock.get_request()
+        assert request.url.params["limit"] == "10"
+        assert request.url.params["before"] == "cursor before"
+        assert request.url.params["after"] == "cursor/after"
+        assert request.url.params["search"] == "value search/test"
+
+    @pytest.mark.asyncio
     async def test_create_data_key(self, async_workos, httpx_mock):
         httpx_mock.add_response(json=load_fixture("create_data_key_response.json"))
         result = await async_workos.vault.create_data_key(context={})
@@ -356,6 +471,15 @@ class TestAsyncVault:
         assert request.url.path.endswith("/vault/v1/keys/decrypt")
 
     @pytest.mark.asyncio
+    async def test_update_metadata(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("vault_key_metadata_response.json"))
+        result = await async_workos.vault.update_metadata(key_context={})
+        assert isinstance(result, VaultKeyMetadataResponse)
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/vault/v1/keys/metadata")
+
+    @pytest.mark.asyncio
     async def test_create_rekey(self, async_workos, httpx_mock):
         httpx_mock.add_response(json=load_fixture("create_data_key_response.json"))
         result = await async_workos.vault.create_rekey(
@@ -370,6 +494,37 @@ class TestAsyncVault:
         request = httpx_mock.get_request()
         assert request.method == "POST"
         assert request.url.path.endswith("/vault/v1/keys/rekey")
+
+    @pytest.mark.asyncio
+    async def test_get_key(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("vault_key.json"))
+        result = await async_workos.vault.get_key("test_id")
+        assert isinstance(result, VaultKey)
+        assert result.id == "bf65e326-43a0-4b20-88c4-07ff3de5434c"
+        assert result.provider == "wos_vault"
+        request = httpx_mock.get_request()
+        assert request.method == "GET"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
+
+    @pytest.mark.asyncio
+    async def test_update_key(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("update_vault_key_response.json"))
+        result = await async_workos.vault.update_key("test_id", rotation_period=1)
+        assert isinstance(result, UpdateVaultKeyResponse)
+        assert result.success is True
+        request = httpx_mock.get_request()
+        assert request.method == "PUT"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
+
+    @pytest.mark.asyncio
+    async def test_delete_key(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json=load_fixture("delete_vault_key_response.json"))
+        result = await async_workos.vault.delete_key("test_id")
+        assert isinstance(result, DeleteVaultKeyResponse)
+        assert result.success is True
+        request = httpx_mock.get_request()
+        assert request.method == "DELETE"
+        assert request.url.path.endswith("/vault/v1/keys/test_id")
 
     @pytest.mark.asyncio
     async def test_list_kv(self, async_workos, httpx_mock):
@@ -463,16 +618,18 @@ class TestAsyncVault:
 
     @pytest.mark.asyncio
     async def test_delete_kv(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         result = await async_workos.vault.delete_kv("test_id")
-        assert result is None
+        assert isinstance(result, DeleteObjectResponse)
+        assert result.name == "my-secret"
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/kv/test_id")
 
     @pytest.mark.asyncio
     async def test_delete_kv_encodes_query_params(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         await async_workos.vault.delete_kv(
             "test_id", version_check="value version_check/test"
         )
@@ -500,34 +657,34 @@ class TestAsyncVault:
         assert request.url.path.endswith("/vault/v1/kv/test_id/versions")
 
     @pytest.mark.asyncio
-    async def test_create_data_key_with_request_options(self, async_workos, httpx_mock):
-        httpx_mock.add_response(json=load_fixture("create_data_key_response.json"))
-        await async_workos.vault.create_data_key(
-            context={}, request_options={"extra_headers": {"X-Custom": "value"}}
+    async def test_list_keys_with_request_options(self, async_workos, httpx_mock):
+        httpx_mock.add_response(json={"data": [], "list_metadata": {}})
+        await async_workos.vault.list_keys(
+            request_options={"extra_headers": {"X-Custom": "value"}}
         )
         request = httpx_mock.get_request()
         assert request.headers["X-Custom"] == "value"
 
     @pytest.mark.asyncio
-    async def test_create_data_key_unauthorized(self, async_workos, httpx_mock):
+    async def test_list_keys_unauthorized(self, async_workos, httpx_mock):
         httpx_mock.add_response(status_code=401, json={"message": "Unauthorized"})
         with pytest.raises(AuthenticationError):
-            await async_workos.vault.create_data_key(context={})
+            await async_workos.vault.list_keys()
 
     @pytest.mark.asyncio
-    async def test_create_data_key_not_found(self, httpx_mock):
+    async def test_list_keys_not_found(self, httpx_mock):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=404, json={"message": "Not found"})
             with pytest.raises(NotFoundError):
-                await workos.vault.create_data_key(context={})
+                await workos.vault.list_keys()
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_create_data_key_rate_limited(self, httpx_mock):
+    async def test_list_keys_rate_limited(self, httpx_mock):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
@@ -538,43 +695,43 @@ class TestAsyncVault:
                 json={"message": "Slow down"},
             )
             with pytest.raises(RateLimitExceededError):
-                await workos.vault.create_data_key(context={})
+                await workos.vault.list_keys()
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_create_data_key_server_error(self, httpx_mock):
+    async def test_list_keys_server_error(self, httpx_mock):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=500, json={"message": "Server error"})
             with pytest.raises(ServerError):
-                await workos.vault.create_data_key(context={})
+                await workos.vault.list_keys()
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_create_data_key_bad_request(self, httpx_mock):
+    async def test_list_keys_bad_request(self, httpx_mock):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
             with pytest.raises(BadRequestError):
-                await workos.vault.create_data_key(context={})
+                await workos.vault.list_keys()
         finally:
             await workos.close()
 
     @pytest.mark.asyncio
-    async def test_create_data_key_unprocessable(self, httpx_mock):
+    async def test_list_keys_unprocessable(self, httpx_mock):
         workos = AsyncWorkOSClient(
             api_key="sk_test_123", client_id="client_test", max_retries=0
         )
         try:
             httpx_mock.add_response(status_code=422, json={"message": "Unprocessable"})
             with pytest.raises(UnprocessableEntityError):
-                await workos.vault.create_data_key(context={})
+                await workos.vault.list_keys()
         finally:
             await workos.close()
 

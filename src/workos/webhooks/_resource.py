@@ -105,6 +105,7 @@ class Webhooks:
             WebhookEndpoint
 
         Raises:
+            AuthorizationError: If the request is forbidden (403).
             ConflictError: If a conflict occurs (409).
             UnprocessableEntityError: If the request data is unprocessable (422).
             AuthenticationError: If the API key is invalid (401).
@@ -177,6 +178,7 @@ class Webhooks:
             WebhookEndpoint
 
         Raises:
+            AuthorizationError: If the request is forbidden (403).
             NotFoundError: If the resource is not found (404).
             ConflictError: If a conflict occurs (409).
             UnprocessableEntityError: If the request data is unprocessable (422).
@@ -392,6 +394,7 @@ class AsyncWebhooks:
             WebhookEndpoint
 
         Raises:
+            AuthorizationError: If the request is forbidden (403).
             ConflictError: If a conflict occurs (409).
             UnprocessableEntityError: If the request data is unprocessable (422).
             AuthenticationError: If the API key is invalid (401).
@@ -464,6 +467,7 @@ class AsyncWebhooks:
             WebhookEndpoint
 
         Raises:
+            AuthorizationError: If the request is forbidden (403).
             NotFoundError: If the resource is not found (404).
             ConflictError: If a conflict occurs (409).
             UnprocessableEntityError: If the request data is unprocessable (422).

@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any, cast
 
 from workos._types import _raise_deserialize_error
+from workos.common.models.agent_blueprints_create_request_allowed_auth_methods import (
+    AgentBlueprintsCreateRequestAllowedAuthMethods,
+)
+from workos.common.models.agent_blueprints_create_request_permissions_enforcement import (
+    AgentBlueprintsCreateRequestPermissionsEnforcement,
+)
 
 from .agent_blueprints_create_request_invocable_as import (
     AgentBlueprintsCreateRequestInvocableAs,
@@ -29,6 +36,14 @@ class AgentBlueprintsCreateRequest:
     """Human-readable name of the agent blueprint."""
     description: str | None = None
     """Human-readable description of the agent blueprint."""
+    permissions_enforcement: (
+        AgentBlueprintsCreateRequestPermissionsEnforcement | None
+    ) = None
+    """How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta."""
+    allowed_auth_methods: (
+        list[AgentBlueprintsCreateRequestAllowedAuthMethods] | None
+    ) = None
+    """Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none."""
     permissions: list[AgentBlueprintsCreateRequestPermission | str] | None = None
     """Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once."""
     invocable_by: AgentBlueprintsCreateRequestInvocableBy | None = None
@@ -45,6 +60,19 @@ class AgentBlueprintsCreateRequest:
             return cls(
                 name=data["name"],
                 description=data.get("description"),
+                permissions_enforcement=AgentBlueprintsCreateRequestPermissionsEnforcement(
+                    _v_permissions_enforcement
+                )
+                if (_v_permissions_enforcement := data.get("permissions_enforcement"))
+                is not None
+                else None,
+                allowed_auth_methods=[
+                    AgentBlueprintsCreateRequestAllowedAuthMethods(item)
+                    for item in cast(list[Any], _v_allowed_auth_methods)
+                ]
+                if (_v_allowed_auth_methods := data.get("allowed_auth_methods"))
+                is not None
+                else None,
                 permissions=data.get("permissions"),
                 invocable_by=AgentBlueprintsCreateRequestInvocableBy.from_dict(
                     cast(dict[str, Any], _v_invocable_by)
@@ -71,6 +99,17 @@ class AgentBlueprintsCreateRequest:
         result["name"] = self.name
         if self.description is not None:
             result["description"] = self.description
+        if self.permissions_enforcement is not None:
+            result["permissions_enforcement"] = (
+                self.permissions_enforcement.value
+                if isinstance(self.permissions_enforcement, Enum)
+                else self.permissions_enforcement
+            )
+        if self.allowed_auth_methods is not None:
+            result["allowed_auth_methods"] = [
+                item.value if isinstance(item, Enum) else item
+                for item in self.allowed_auth_methods
+            ]
         if self.permissions is not None:
             result["permissions"] = self.permissions
         if self.invocable_by is not None:

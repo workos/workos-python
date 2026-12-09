@@ -515,11 +515,15 @@ class TestAuthorization:
         assert "permissions" in body
 
     def test_remove_organization_role_permission(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(
+            json=load_fixture("role.json"),
+        )
         result = workos.authorization.remove_organization_role_permission(
             "test_organizationId", "test_slug", "test_permissionSlug"
         )
-        assert result is None
+        assert isinstance(result, Role)
+        assert result.slug == "admin"
+        assert result.object == "role"
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith(
@@ -1605,11 +1609,13 @@ class TestAsyncAuthorization:
 
     @pytest.mark.asyncio
     async def test_remove_organization_role_permission(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("role.json"))
         result = await async_workos.authorization.remove_organization_role_permission(
             "test_organizationId", "test_slug", "test_permissionSlug"
         )
-        assert result is None
+        assert isinstance(result, Role)
+        assert result.slug == "admin"
+        assert result.object == "role"
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith(

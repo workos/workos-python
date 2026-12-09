@@ -53,6 +53,7 @@ class ErrorBodyCode(str, Enum):
     CONNECTION_TYPE_OR_OPTIONS_REQUIRED = "connection_type_or_options_required"
     DAILY_QUOTA_EXCEEDED = "daily_quota_exceeded"
     DEFAULT_REDIRECT_URI_REQUIRED = "default_redirect_uri_required"
+    DEPRECATED_EVENTS = "deprecated_events"
     DIRECTORY_SYNC_DISABLED = "directory_sync_disabled"
     DIRECTORY_SYNC_IN_PROGRESS = "directory_sync_in_progress"
     DIRECTORY_SYNC_RATE_LIMITED = "directory_sync_rate_limited"
@@ -275,6 +276,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "connection_type_or_options_required",
     "daily_quota_exceeded",
     "default_redirect_uri_required",
+    "deprecated_events",
     "directory_sync_disabled",
     "directory_sync_in_progress",
     "directory_sync_rate_limited",

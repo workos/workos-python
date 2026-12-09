@@ -1197,7 +1197,7 @@ class Authorization:
         permission_slug: str,
         *,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> Role:
         """Remove a permission from a custom role
 
         Remove a single permission from a custom role by its slug.
@@ -1208,6 +1208,9 @@ class Authorization:
             permission_slug: The slug of the permission to remove.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
+        Returns:
+            Role
+
         Raises:
             AuthorizationError: If the request is forbidden (403).
             NotFoundError: If the resource is not found (404).
@@ -1215,7 +1218,7 @@ class Authorization:
             RateLimitExceededError: If rate limited (429).
             ServerError: If the server returns a 5xx error.
         """
-        self._client.request(
+        return self._client.request(
             method="delete",
             path=(
                 "authorization",
@@ -1226,6 +1229,7 @@ class Authorization:
                 "permissions",
                 str(permission_slug),
             ),
+            model=Role,
             request_options=request_options,
         )
 
@@ -3462,7 +3466,7 @@ class AsyncAuthorization:
         permission_slug: str,
         *,
         request_options: RequestOptions | None = None,
-    ) -> None:
+    ) -> Role:
         """Remove a permission from a custom role
 
         Remove a single permission from a custom role by its slug.
@@ -3473,6 +3477,9 @@ class AsyncAuthorization:
             permission_slug: The slug of the permission to remove.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
+        Returns:
+            Role
+
         Raises:
             AuthorizationError: If the request is forbidden (403).
             NotFoundError: If the resource is not found (404).
@@ -3480,7 +3487,7 @@ class AsyncAuthorization:
             RateLimitExceededError: If rate limited (429).
             ServerError: If the server returns a 5xx error.
         """
-        await self._client.request(
+        return await self._client.request(
             method="delete",
             path=(
                 "authorization",
@@ -3491,6 +3498,7 @@ class AsyncAuthorization:
                 "permissions",
                 str(permission_slug),
             ),
+            model=Role,
             request_options=request_options,
         )
 

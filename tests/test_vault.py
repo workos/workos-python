@@ -19,6 +19,8 @@ from workos._pagination import AsyncPage, SyncPage
 from workos.vault.models import (
     CreateDataKeyResponse,
     DecryptResponse,
+    DeleteObjectResponse,
+    DeleteVaultKeyResponse,
     ObjectMetadata,
     ObjectSummary,
     ObjectWithoutValue,
@@ -161,9 +163,12 @@ class TestVault:
         assert body["rotation_period"] == 1
 
     def test_delete_key(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(
+            json=load_fixture("delete_vault_key_response.json"),
+        )
         result = workos.vault.delete_key("test_id")
-        assert result is None
+        assert isinstance(result, DeleteVaultKeyResponse)
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/keys/test_id")
@@ -265,15 +270,19 @@ class TestVault:
         assert body["value"] == "test_value"
 
     def test_delete_kv(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(
+            json=load_fixture("delete_object_response.json"),
+        )
         result = workos.vault.delete_kv("test_id")
-        assert result is None
+        assert isinstance(result, DeleteObjectResponse)
+        assert result.name == "my-secret"
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/kv/test_id")
 
     def test_delete_kv_encodes_query_params(self, workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         workos.vault.delete_kv("test_id", version_check="value version_check/test")
         request = httpx_mock.get_request()
         assert request.url.params["version_check"] == "value version_check/test"
@@ -509,9 +518,10 @@ class TestAsyncVault:
 
     @pytest.mark.asyncio
     async def test_delete_key(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_vault_key_response.json"))
         result = await async_workos.vault.delete_key("test_id")
-        assert result is None
+        assert isinstance(result, DeleteVaultKeyResponse)
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/keys/test_id")
@@ -608,16 +618,18 @@ class TestAsyncVault:
 
     @pytest.mark.asyncio
     async def test_delete_kv(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         result = await async_workos.vault.delete_kv("test_id")
-        assert result is None
+        assert isinstance(result, DeleteObjectResponse)
+        assert result.name == "my-secret"
+        assert result.success is True
         request = httpx_mock.get_request()
         assert request.method == "DELETE"
         assert request.url.path.endswith("/vault/v1/kv/test_id")
 
     @pytest.mark.asyncio
     async def test_delete_kv_encodes_query_params(self, async_workos, httpx_mock):
-        httpx_mock.add_response(status_code=204)
+        httpx_mock.add_response(json=load_fixture("delete_object_response.json"))
         await async_workos.vault.delete_kv(
             "test_id", version_check="value version_check/test"
         )

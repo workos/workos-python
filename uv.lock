@@ -1628,7 +1628,7 @@ dev = [
 
 [[package]]
 name = "workos-workload-identity-github-actions"
-version = "0.0.0"
+version = "0.1.0"
 source = { editable = "packages/workos-workload-identity-github-actions" }
 
 [package.dev-dependencies]

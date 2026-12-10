@@ -1,6 +1,6 @@
 [project]
 name = "workos-workload-identity-gcp"
-version = "0.0.0"
+version = "0.1.0"
 description = "GCP identity token provider for WorkOS workload identity federation"
 readme = "README.md"
 license = "MIT"

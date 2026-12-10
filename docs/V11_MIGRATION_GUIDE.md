@@ -33,6 +33,7 @@ The JSON that the SDK sends and reads does not change. JSON property names and t
 | `PkceNotSupportedOAuthErrorBody`, `AuthkitOAuthResource` | 3 |
 | `AuditLogEvent(` | 4 |
 | `.secret`, `.user_code`, `.occurred_at`, `.permissions` | 5 |
+| `AgentBlueprint(`, `AgentBlueprint.from_dict(` | 6 |
 
 The second table shows the messages that Python gives for code of 10.9.0.
 
@@ -45,6 +46,7 @@ The second table shows the messages that Python gives for code of 10.9.0.
 | `ImportError: cannot import name 'PkceNotSupportedOAuthErrorBody' from 'workos.common'` | 3 |
 | `ImportError: cannot import name 'AuthkitOAuthResource' from 'workos.user_management'` | 3 |
 | `AttributeError: 'datetime.datetime' object has no attribute 'to_dict'` | 4 |
+| `TypeError: AgentBlueprint.__init__() missing 3 required positional arguments` | 6 |
 
 ## 1. Pipes Provider
 
@@ -246,16 +248,50 @@ length = len(endpoint.secret) if endpoint.secret is not None else 0
 
 ## 6. Constructors of Other Models
 
-The fields of four more models have a different sequence or new required fields. This has an effect only if your code makes one of these objects with arguments by position, for example in a test.
+The changes of this section have an effect only if your code makes one of these objects, for example in a test. Code that only reads objects from the SDK needs no change.
+
+### New required fields of `AgentBlueprint`
+
+`AgentBlueprint` has three new required fields: `permissions_enforcement`, `allowed_auth_methods` and `scoped_permissions`. Add them to each call of `AgentBlueprint(...)` and to each dictionary that you give to `AgentBlueprint.from_dict()`. Keyword arguments do not prevent this change.
+
+- A call of `AgentBlueprint(...)` without the three fields gives `TypeError: AgentBlueprint.__init__() missing 3 required positional arguments`.
+- A call of `AgentBlueprint.from_dict()` without the three keys gives `WorkOSError: Unexpected API response while parsing AgentBlueprint: 'permissions_enforcement'`.
+
+Before:
+
+```python
+from workos.agents import AgentBlueprint
+
+blueprint = AgentBlueprint.from_dict(fixture)
+```
+
+After:
+
+```python
+from workos.agents import AgentBlueprint
+
+blueprint = AgentBlueprint.from_dict(
+    {
+        **fixture,
+        "permissions_enforcement": "rbac",
+        "allowed_auth_methods": ["api_key"],
+        "scoped_permissions": [{"slug": "crm:read", "instance_types": ["delegated"]}],
+    }
+)
+```
+
+### Field sequence
+
+The fields of four models have a different sequence. This has an effect only if your code gives the arguments by position.
 
 | Class | Change |
 | --- | --- |
-| `AgentBlueprint` | Three new required fields: `permissions_enforcement`, `allowed_auth_methods` and `scoped_permissions`. `permissions` is now the last field. |
+| `AgentBlueprint` | The three new fields come after `description`. `permissions` is now the last field. |
 | `AgentBlueprintCreatedData` | `permissions` is now the last field. |
 | `AgentBlueprintsCreateRequest` | Two new optional fields come before `permissions`. |
 | `AgentBlueprintsUpdateRequest` | Three new optional fields come before `permissions`. |
 
-Use keyword arguments or the `from_dict()` method for these classes. Then a new field position has no effect on your code.
+Use keyword arguments for these classes. Then a new field position has no effect on your code.
 
 ## 7. Dependencies
 

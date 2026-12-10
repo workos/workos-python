@@ -1,5 +1,64 @@
 # Changelog
 
+## [11.0.0](https://github.com/workos/workos-python/compare/v10.9.0...v11.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* The [v11 migration guide](https://github.com/workos/workos-python/blob/main/docs/V11_MIGRATION_GUIDE.md) shows how to update your code for each breaking change in 11.0.0. `client.pipes_provider` is now `client.pipes`, and four Directory Sync methods have new names. Five classes and one enum have a new import path, and `PkceNotSupportedOAuthErrorBody` is now `PKCENotSupportedOAuthErrorBody`. A type checker reports most of the changes. Python gives no error for a call of `AuditLogEvent` with arguments by position until the SDK sends the event. ([#798](https://github.com/workos/workos-python/issues/798))
+* **pipes:** Change Pipes API surface ([#791](https://github.com/workos/workos-python/issues/791))
+* **session:** The session verifier now accepts each public key algorithm that the JWKS key of the token can verify, and not only `RS256`. Some conditions that raised an error from `authenticate()` now give the `INVALID_JWT` reason. No public name, parameter or return type changes. Refer to section 8 of the [v11 migration guide](https://github.com/workos/workos-python/blob/main/docs/V11_MIGRATION_GUIDE.md). ([#790](https://github.com/workos/workos-python/issues/790))
+
+### Features
+
+* **agents:** Add endpoint `GET /agents/registrations` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **agents:** Change agents API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **agents:** Update agents API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **connect:** Add Connect API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **connect:** Add Connect API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **directory_sync:** Change directory sync API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **events:** Add events API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **organizations:** Add `deprecated_events` to `ErrorBodyCode` ([#797](https://github.com/workos/workos-python/issues/797)) ([5c8efe0](https://github.com/workos/workos-python/commit/5c8efe05e5d54d9112236cfd2f3ffa22c4a85eed))
+* **organizations:** Add `insufficient_scope` to `ErrorBodyCode` ([#792](https://github.com/workos/workos-python/issues/792)) ([c8870bb](https://github.com/workos/workos-python/commit/c8870bb0ef16be4ef4d19d217a56ded75cfc1486))
+* **organizations:** Add organization API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **organizations:** Add organization API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **pipes:** Add `none` to `DataIntegrationCustomProviderAuthenticateVia` ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **pipes:** Change Pipes API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **protected_resources:** Add protected resources API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **session:** accept each JWT algorithm that the JWKS key can verify ([#790](https://github.com/workos/workos-python/issues/790)) ([7a0c60d](https://github.com/workos/workos-python/commit/7a0c60d5de72d5b7e71b64122fd983be968dd4d3))
+* **sso:** Add SSO API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **user_management:** Add user management API surface ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **user_management:** Add user management operations and models ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **vault:** Add vault operations and models ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **webhooks:** Add model `DeprecatedEventsErrorBody` ([#797](https://github.com/workos/workos-python/issues/797)) ([5c8efe0](https://github.com/workos/workos-python/commit/5c8efe05e5d54d9112236cfd2f3ffa22c4a85eed))
+* **webhooks:** Add webhook API surface ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **webhooks:** Add webhook API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **webhooks:** Update webhook API surface ([#792](https://github.com/workos/workos-python/issues/792)) ([c8870bb](https://github.com/workos/workos-python/commit/c8870bb0ef16be4ef4d19d217a56ded75cfc1486))
+* **workload-identity:** Add workload identity federation ([#782](https://github.com/workos/workos-python/issues/782)) ([b2a4236](https://github.com/workos/workos-python/commit/b2a4236a3cc848363f46c81812271ad8d4fe462c))
+
+
+### Bug Fixes
+
+* **agents:** Change the type of `ClaimViewResponse.user_code` ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **events:** Updated model `EventSchema` ([#783](https://github.com/workos/workos-python/issues/783)) ([e12f4cb](https://github.com/workos/workos-python/commit/e12f4cb10783c03815150e241a344c27adb39242))
+* **events:** Updated model `EventSchema` ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **feature-flags:** preserve async readiness errors with a zero timeout ([#787](https://github.com/workos/workos-python/issues/787)) ([ff2006e](https://github.com/workos/workos-python/commit/ff2006e4e73ef453868ccc0035fd0200a3dd0b95))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#788](https://github.com/workos/workos-python/issues/788)) ([9452810](https://github.com/workos/workos-python/commit/945281063d9a60c806eda76122a8295255131116))
+* **session:** offload JWKS lookup from event loop in AsyncSession ([#781](https://github.com/workos/workos-python/issues/781)) ([8cfb1ca](https://github.com/workos/workos-python/commit/8cfb1ca9f9489aefa6acc84daf5c81b36bcfe9e8))
+* **session:** Raise the JWKS request error from authenticate ([a2f2885](https://github.com/workos/workos-python/commit/a2f28853bc126fb999d5b2de6b85dfa9073c2ce3))
+* **session:** reject an access token that has no exp claim ([#789](https://github.com/workos/workos-python/issues/789)) ([5c0c027](https://github.com/workos/workos-python/commit/5c0c027d51bda58774cf2590aba5595e846a9ff4))
+* **session:** return INVALID_JWT when JWKS lookup fails in authenticate ([#785](https://github.com/workos/workos-python/issues/785)) ([d5462e7](https://github.com/workos/workos-python/commit/d5462e7304dc46e4542fe6f0dda29aa45af4cc79))
+* **sso:** Update SSO API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#786](https://github.com/workos/workos-python/issues/786)) ([ba797b2](https://github.com/workos/workos-python/commit/ba797b2346d4d440edf6f8bbf90d0151876a74aa))
+* **user_management:** Update user management API surface ([#791](https://github.com/workos/workos-python/issues/791)) ([7ab6209](https://github.com/workos/workos-python/commit/7ab6209d55df58bcf0dd7eac1a7fe671e3507afb))
+* **webhooks:** Update webhook API surface ([#797](https://github.com/workos/workos-python/issues/797)) ([5c8efe0](https://github.com/workos/workos-python/commit/5c8efe05e5d54d9112236cfd2f3ffa22c4a85eed))
+
+
+### Documentation
+
+* Add the v11 migration guide and correct the 11.0.0 release notes ([#798](https://github.com/workos/workos-python/issues/798)) ([80f05f5](https://github.com/workos/workos-python/commit/80f05f5a7a5e73c781e1e0a2e5dcb6e60fc4ea30))
+
 ## [10.9.0](https://github.com/workos/workos-python/compare/v10.8.0...v10.9.0) (2026-11-13)
 
 ### Features

@@ -20,6 +20,11 @@ jobs:
   # release boundary, so it never regenerates the changelog from the start
   # of history or proposes a spurious major bump. This job is kept minimal
   # so nothing downstream (changelog enrichment, release notes) can fail it.
+  #
+  # Do not add a CHANGELOG.md file to a new provider distribution. release-please
+  # creates the file in the first release PR. If a file with only the line
+  # `# Changelog` is there, release-please moves that line to the end of the
+  # file as `## Changelog`.
   release-please:
     runs-on: ubuntu-latest
     permissions:

@@ -1,8 +1,10 @@
+import asyncio
 import base64
 import datetime
 import hashlib
 import hmac
 import json
+import threading
 import time
 from unittest.mock import AsyncMock, MagicMock
 
@@ -362,6 +364,30 @@ class _PlainJWKSClient(_FixedJWKSResponse):
     Code that replaces ``session.jwks`` can give such a client. It reads the
     document as one unit and selects a key by its kid only.
     """
+
+
+class _WaitingJWKSClient(_StaticJWKSClient):
+    """The JWKS client of the SDK, with an HTTP request that waits for the
+    event loop.
+
+    The request gives the event loop a callback and waits until the callback
+    runs. ``loop_ran`` is true if the callback ran before the request
+    completed. A request on the thread of the event loop stops the loop.
+    Then the callback cannot run, and the request continues after
+    ``timeout`` seconds.
+    """
+
+    def __init__(self, keys, loop, timeout=5.0):
+        super().__init__(keys)
+        self.loop = loop
+        self.timeout = timeout
+        self.loop_ran = None
+
+    def fetch_data(self):
+        callback_ran = threading.Event()
+        self.loop.call_soon_threadsafe(callback_ran.set)
+        self.loop_ran = callback_ran.wait(self.timeout)
+        return super().fetch_data()
 
 
 class _Clock:
@@ -3089,6 +3115,28 @@ class TestAsyncSessionSigningKeys:
             _KEYS.es256_token(),
         )
         assert "session_id=session_01" in await session.get_logout_url()
+
+    async def test_async_session_refresh_does_not_block_event_loop_on_jwks(
+        self, async_workos
+    ):
+        jwks = _WaitingJWKSClient(
+            [_KEYS.rsa_jwk, _KEYS.ec_jwk], asyncio.get_running_loop()
+        )
+        _, _, result = await self._refresh(async_workos, jwks, _KEYS.es256_token())
+        assert jwks.loop_ran
+        assert isinstance(result, RefreshWithSessionCookieSuccessResponse)
+        assert result.session_id == "session_01"
+
+    async def test_async_session_get_logout_url_does_not_block_event_loop_on_jwks(
+        self, async_workos
+    ):
+        jwks = _WaitingJWKSClient(
+            [_KEYS.rsa_jwk, _KEYS.ec_jwk], asyncio.get_running_loop()
+        )
+        session = self._session(async_workos, jwks, _KEYS.es256_token())
+        logout_url = await session.get_logout_url()
+        assert jwks.loop_ran
+        assert "session_id=session_01" in logout_url
 
     @pytest.mark.parametrize("case", _UNUSABLE_JWKS_DOCUMENTS)
     async def test_async_session_authenticate_rejects_token_when_jwks_has_no_usable_key(

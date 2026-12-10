@@ -1480,7 +1480,7 @@ wheels = [
 
 [[package]]
 name = "workos"
-version = "10.9.0"
+version = "11.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -1580,7 +1580,7 @@ type-check = [
 
 [[package]]
 name = "workos-workload-identity-aws"
-version = "0.0.0"
+version = "0.1.0"
 source = { editable = "packages/workos-workload-identity-aws" }
 dependencies = [
     { name = "boto3" },

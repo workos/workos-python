@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import platform
@@ -967,7 +968,11 @@ class AsyncSession:
             impersonator = auth_response.get("impersonator")
 
             try:
-                signing_key = _get_signing_key(self.jwks, access_token)
+                # The JWKS client can make a synchronous HTTP request. Do the
+                # lookup in a worker thread, so that the event loop continues.
+                signing_key = await asyncio.to_thread(
+                    _get_signing_key, self.jwks, access_token
+                )
                 decoded = _decode(
                     access_token,
                     signing_key,
@@ -1022,7 +1027,9 @@ class AsyncSession:
 
     async def get_logout_url(self, return_to: Optional[str] = None) -> str:
         """Get the logout URL for the current session."""
-        auth_response = self.authenticate()
+        # ``authenticate`` can make a synchronous JWKS request. Call it in a
+        # worker thread, so that the event loop continues.
+        auth_response = await asyncio.to_thread(self.authenticate)
 
         if isinstance(auth_response, AuthenticateWithSessionCookieErrorResponse):
             raise ValueError(

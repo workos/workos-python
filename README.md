@@ -228,7 +228,6 @@ The client exposes the WorkOS API through typed namespace properties:
 | `client.widgets` | Widget session tokens |
 | `client.multi_factor_auth` | MFA enrollment and verification (also available as `client.mfa`) |
 | `client.pipes` | Data Integrations |
-| `client.pipes_provider` | Organization data integration configuration |
 | `client.radar` | Radar risk scoring |
 | `client.passwordless` | Passwordless authentication sessions |
 | `client.vault` | Encrypted data vault |
@@ -507,6 +506,11 @@ This SDK ships with full type annotations (`py.typed` / PEP 561) and works with 
 ## SDK Versioning
 
 WorkOS follows [Semantic Versioning](https://semver.org/). Breaking changes are only released in major versions. We strongly recommend reading changelogs before making major version upgrades.
+
+A migration guide shows how to update your code for a major version:
+
+- [Version 11](docs/V11_MIGRATION_GUIDE.md)
+- [Version 6](docs/V6_MIGRATION_GUIDE.md)
 
 ## Beta Releases
 

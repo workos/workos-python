@@ -95,6 +95,7 @@ class TestModelRoundTrip:
             "object": "authentication_factor",
             "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
             "type": "totp",
+            "last_verified_at": None,
             "created_at": "2026-01-15T12:00:00.000Z",
             "updated_at": "2026-01-15T12:00:00.000Z",
         }
@@ -103,6 +104,7 @@ class TestModelRoundTrip:
         assert serialized["object"] == data["object"]
         assert serialized["id"] == data["id"]
         assert serialized["type"] == data["type"]
+        assert serialized["last_verified_at"] == data["last_verified_at"]
         assert serialized["created_at"] == data["created_at"]
         assert serialized["updated_at"] == data["updated_at"]
 
@@ -113,6 +115,7 @@ class TestModelRoundTrip:
             "object": "authentication_factor",
             "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
             "type": "totp",
+            "last_verified_at": None,
             "created_at": "2026-01-15T12:00:00.000Z",
             "updated_at": "2026-01-15T12:00:00.000Z",
         }
@@ -122,6 +125,28 @@ class TestModelRoundTrip:
         assert "sms" not in serialized
         assert "totp" not in serialized
 
+    def test_authentication_factor_enrolled_preserves_nullable_fields(self):
+        data = {
+            "object": "authentication_factor",
+            "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+            "type": "totp",
+            "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+            "sms": {"phone_number": "+15005550006"},
+            "last_verified_at": None,
+            "totp": {
+                "issuer": "WorkOS",
+                "user": "user@example.com",
+                "secret": "JBSWY3DPEHPK3PXP",
+                "qr_code": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+                "uri": "otpauth://totp/WorkOS:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=WorkOS",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorEnrolled.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["last_verified_at"] is None
+
     def test_authentication_factor_enrolled_round_trips_unknown_enum_values(self):
         data = {
             "object": "authentication_factor",
@@ -129,6 +154,7 @@ class TestModelRoundTrip:
             "type": "unexpected_authentication_factor_enrolled_type",
             "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
             "sms": {"phone_number": "+15005550006"},
+            "last_verified_at": None,
             "totp": {
                 "issuer": "WorkOS",
                 "user": "user@example.com",
@@ -155,6 +181,7 @@ class TestModelRoundTrip:
             "object": "authentication_factor",
             "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
             "type": "totp",
+            "last_verified_at": None,
             "created_at": "2026-01-15T12:00:00.000Z",
             "updated_at": "2026-01-15T12:00:00.000Z",
         }
@@ -163,6 +190,7 @@ class TestModelRoundTrip:
         assert serialized["object"] == data["object"]
         assert serialized["id"] == data["id"]
         assert serialized["type"] == data["type"]
+        assert serialized["last_verified_at"] == data["last_verified_at"]
         assert serialized["created_at"] == data["created_at"]
         assert serialized["updated_at"] == data["updated_at"]
 
@@ -171,6 +199,7 @@ class TestModelRoundTrip:
             "object": "authentication_factor",
             "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
             "type": "totp",
+            "last_verified_at": "2025-06-25T19:07:33.000Z",
             "created_at": "2026-01-15T12:00:00.000Z",
             "updated_at": "2026-01-15T12:00:00.000Z",
         }
@@ -180,6 +209,22 @@ class TestModelRoundTrip:
         assert "sms" not in serialized
         assert "totp" not in serialized
 
+    def test_authentication_factor_preserves_nullable_fields(self):
+        data = {
+            "object": "authentication_factor",
+            "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+            "type": "totp",
+            "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+            "sms": {"phone_number": "+15005550006"},
+            "last_verified_at": None,
+            "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactor.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["last_verified_at"] is None
+
     def test_authentication_factor_round_trips_unknown_enum_values(self):
         data = {
             "object": "authentication_factor",
@@ -187,6 +232,7 @@ class TestModelRoundTrip:
             "type": "unexpected_authentication_factor_type",
             "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
             "sms": {"phone_number": "+15005550006"},
+            "last_verified_at": "2025-06-25T19:07:33.000Z",
             "totp": {"issuer": "WorkOS", "user": "user@example.com"},
             "created_at": "2026-01-15T12:00:00.000Z",
             "updated_at": "2026-01-15T12:00:00.000Z",
@@ -210,6 +256,7 @@ class TestModelRoundTrip:
                 "type": "totp",
                 "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
                 "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": None,
                 "totp": {
                     "issuer": "WorkOS",
                     "user": "user@example.com",

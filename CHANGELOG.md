@@ -1,5 +1,31 @@
 # Changelog
 
+## [11.1.0](https://github.com/workos/workos-python/compare/v11.0.0...v11.1.0) (2026-12-19)
+
+
+### Features
+
+* **directory_sync:** Add directory sync API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **events:** Add enum `IssuerTrustType` ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **multi_factor_auth:** Add MFA API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **multi_factor_auth:** Change MFA API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **organizations:** Add organization API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **organizations:** Change organization API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **pipes:** Add Pipes API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **sso:** Add SSO API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **user_management:** Change user management API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **user_management:** Update user management API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **webhooks:** Add webhook API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+
+
+### Bug Fixes
+
+* **events:** Update events API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **organizations:** Update organization API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **pipes:** Update Pipes API surface ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **user_management:** Update user management documentation ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+* **vault:** Update vault documentation ([#801](https://github.com/workos/workos-python/issues/801)) ([9f92fc3](https://github.com/workos/workos-python/commit/9f92fc379efff12ea9f1129d76728d77cf13d574))
+
 ## [11.0.0](https://github.com/workos/workos-python/compare/v10.9.0...v11.0.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES

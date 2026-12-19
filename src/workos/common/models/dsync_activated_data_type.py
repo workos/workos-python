@@ -11,6 +11,7 @@ from typing import Literal, TypeAlias
 class DsyncActivatedDataType(str, Enum):
     """Known values for DsyncActivatedDataType."""
 
+    AUTHENTIK_SCIM_V_2_0 = "authentik scim v2.0"
     AZURE_SCIM_V_2_0 = "azure scim v2.0"
     BAMBOOHR = "bamboohr"
     BREATHE_HR = "breathe hr"
@@ -46,6 +47,7 @@ class DsyncActivatedDataType(str, Enum):
 
 
 DsyncActivatedDataTypeLiteral: TypeAlias = Literal[
+    "authentik scim v2.0",
     "azure scim v2.0",
     "bamboohr",
     "breathe hr",

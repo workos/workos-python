@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal
+from enum import Enum
+from typing import Any
 
 from workos._types import _raise_deserialize_error
+from workos.common.models.issuer_trusts_create_request_type import (
+    IssuerTrustsCreateRequestType,
+)
 
 
 @dataclass(slots=True)
 class IssuerTrustsCreateRequest:
     """Issuer Trusts Create Request model."""
 
-    type: Literal["claude"]
-    """The type of issuer, which identifies who operates it."""
+    type: IssuerTrustsCreateRequestType
+    """The type of issuer, which identifies who operates it. `openai` is accepted only when OpenAI-issued auth is enabled for your team."""
     issuer: str
     """The issuer URL. WorkOS fetches the issuer's OpenID configuration to confirm it before creating the trust."""
 
@@ -22,7 +26,7 @@ class IssuerTrustsCreateRequest:
         """Deserialize from a dictionary."""
         try:
             return cls(
-                type=data.get("type", "claude"),
+                type=IssuerTrustsCreateRequestType(data["type"]),
                 issuer=data["issuer"],
             )
         except (KeyError, ValueError) as e:
@@ -31,6 +35,6 @@ class IssuerTrustsCreateRequest:
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dictionary."""
         result: dict[str, Any] = {}
-        result["type"] = self.type
+        result["type"] = self.type.value if isinstance(self.type, Enum) else self.type
         result["issuer"] = self.issuer
         return result

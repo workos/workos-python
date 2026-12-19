@@ -23,6 +23,8 @@ class AuthorizedConnectApplicationListData:
     granted_scopes: list[str]
     """The scopes granted by the user to the application."""
     application: ConnectApplicationVariant
+    organization_id: str | None
+    """The ID of the organization the user selected when authorizing the application, or `null` if the application was authorized without an organization."""
     oauth_resource: str | None = None
     """The OAuth resource associated with the authorized connect application, if one was requested."""
 
@@ -34,6 +36,7 @@ class AuthorizedConnectApplicationListData:
                 object=data.get("object", "authorized_connect_application"),
                 id=data["id"],
                 granted_scopes=data["granted_scopes"],
+                organization_id=data["organization_id"],
                 application=ConnectApplication.from_dict(
                     cast(dict[str, Any], data["application"])
                 ),
@@ -48,6 +51,10 @@ class AuthorizedConnectApplicationListData:
         result["object"] = self.object
         result["id"] = self.id
         result["granted_scopes"] = self.granted_scopes
+        if self.organization_id is not None:
+            result["organization_id"] = self.organization_id
+        else:
+            result["organization_id"] = None
         result["application"] = self.application.to_dict()
         if self.oauth_resource is not None:
             result["oauth_resource"] = self.oauth_resource

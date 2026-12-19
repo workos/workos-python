@@ -2509,6 +2509,7 @@ class UserManagement:
         before: str | None = None,
         after: str | None = None,
         order: PaginationOrder | str | None = "desc",
+        organization_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> SyncPage[AuthorizedConnectApplicationListData]:
         """List authorized applications
@@ -2521,6 +2522,7 @@ class UserManagement:
             before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.
             after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.
             order: Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `desc`.
+            organization_id: The ID of the organization to filter authorized applications by. When provided, only applications the user authorized for that organization are returned.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:
@@ -2540,6 +2542,7 @@ class UserManagement:
                 "before": before,
                 "after": after,
                 "order": enum_value(order) if order is not None else None,
+                "organization_id": organization_id,
             }.items()
             if v is not None
         }
@@ -2560,10 +2563,10 @@ class UserManagement:
     ) -> None:
         """Delete an authorized application
 
-        Delete an existing Authorized Connect Application.
+        Revoke an authorized Connect application for a user. Passing an authorized application ID (`authorized_connect_app_...`) revokes that authorization (along with any sibling authorizations sharing consent through the same OAuth resource template); passing an application ID or client ID revokes all authorizations for the user and application.
 
         Args:
-            application_id: The ID or client ID of the application.
+            application_id: The ID of the authorized application, or the ID or client ID of the application.
             user_id: The ID of the user.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
@@ -5524,6 +5527,7 @@ class AsyncUserManagement:
         before: str | None = None,
         after: str | None = None,
         order: PaginationOrder | str | None = "desc",
+        organization_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> AsyncPage[AuthorizedConnectApplicationListData]:
         """List authorized applications
@@ -5536,6 +5540,7 @@ class AsyncUserManagement:
             before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.
             after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.
             order: Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `desc`.
+            organization_id: The ID of the organization to filter authorized applications by. When provided, only applications the user authorized for that organization are returned.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
         Returns:
@@ -5555,6 +5560,7 @@ class AsyncUserManagement:
                 "before": before,
                 "after": after,
                 "order": enum_value(order) if order is not None else None,
+                "organization_id": organization_id,
             }.items()
             if v is not None
         }
@@ -5575,10 +5581,10 @@ class AsyncUserManagement:
     ) -> None:
         """Delete an authorized application
 
-        Delete an existing Authorized Connect Application.
+        Revoke an authorized Connect application for a user. Passing an authorized application ID (`authorized_connect_app_...`) revokes that authorization (along with any sibling authorizations sharing consent through the same OAuth resource template); passing an application ID or client ID revokes all authorizations for the user and application.
 
         Args:
-            application_id: The ID or client ID of the application.
+            application_id: The ID of the authorized application, or the ID or client ID of the application.
             user_id: The ID of the user.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 

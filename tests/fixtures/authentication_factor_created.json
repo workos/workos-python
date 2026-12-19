@@ -1,0 +1,42 @@
+{
+  "object": "event",
+  "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+  "event": "authentication_factor.created",
+  "data": {
+    "object": "authentication_factor",
+    "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+    "type": "totp",
+    "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+    "sms": {
+      "phone_number": "+15005550006"
+    },
+    "last_verified_at": "2025-06-25T19:07:33.000Z",
+    "totp": {
+      "issuer": "WorkOS",
+      "user": "user@example.com"
+    },
+    "created_at": "2026-01-15T12:00:00.000Z",
+    "updated_at": "2026-01-15T12:00:00.000Z"
+  },
+  "created_at": "2026-01-15T12:00:00.000Z",
+  "context": {
+    "google_analytics_client_id": "GA1.2.1234567890.1234567890",
+    "google_analytics_sessions": [
+      {
+        "containerId": "GTM-ABCDEF",
+        "sessionId": "1234567890",
+        "sessionNumber": "1"
+      }
+    ],
+    "ajs_anonymous_id": "ajs_anon_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "client_id": "client_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "actor": {
+      "id": "user_01EHWNCE74X7JSDV0X3SZ3KJNY",
+      "source": "api",
+      "name": "Jane Doe"
+    },
+    "previous_attributes": {
+      "key": {}
+    }
+  }
+}

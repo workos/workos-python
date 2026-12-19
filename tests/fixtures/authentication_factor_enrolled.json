@@ -6,6 +6,7 @@
   "sms": {
     "phone_number": "+15005550006"
   },
+  "last_verified_at": null,
   "totp": {
     "issuer": "WorkOS",
     "user": "user@example.com",

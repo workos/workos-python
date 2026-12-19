@@ -54,6 +54,9 @@ class CreateWebhookEndpointEvents(str, Enum):
     AUTHENTICATION_REAUTHENTICATION_SUCCEEDED = (
         "authentication.reauthentication_succeeded"
     )
+    AUTHENTICATION_FACTOR_CREATED = "authentication_factor.created"
+    AUTHENTICATION_FACTOR_DELETED = "authentication_factor.deleted"
+    AUTHENTICATION_FACTOR_VERIFIED = "authentication_factor.verified"
     API_KEY_CREATED = "api_key.created"
     API_KEY_REVOKED = "api_key.revoked"
     API_KEY_UPDATED = "api_key.updated"
@@ -200,6 +203,9 @@ CreateWebhookEndpointEventsLiteral: TypeAlias = Literal[
     "radar.challenge_created",
     "authentication.radar_risk_detected",
     "authentication.reauthentication_succeeded",
+    "authentication_factor.created",
+    "authentication_factor.deleted",
+    "authentication_factor.verified",
     "api_key.created",
     "api_key.revoked",
     "api_key.updated",

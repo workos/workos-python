@@ -11,6 +11,7 @@ from typing import Literal, TypeAlias
 class DirectoryType(str, Enum):
     """Known values for DirectoryType."""
 
+    AUTHENTIK_SCIM_V_2_0 = "authentik scim v2.0"
     AZURE_SCIM_V_2_0 = "azure scim v2.0"
     BAMBOOHR = "bamboohr"
     BREATHE_HR = "breathe hr"
@@ -44,6 +45,7 @@ class DirectoryType(str, Enum):
 
 
 DirectoryTypeLiteral: TypeAlias = Literal[
+    "authentik scim v2.0",
     "azure scim v2.0",
     "bamboohr",
     "breathe hr",

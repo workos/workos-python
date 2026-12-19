@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 from typing import Any, Literal
 
 from workos._types import _format_datetime, _parse_datetime, _raise_deserialize_error
+
+from .issuer_trust_type import IssuerTrustType
 
 
 @dataclass(slots=True)
@@ -19,7 +22,7 @@ class IssuerTrust:
     """The unique ID of the Issuer Trust."""
     organization_id: str
     """The ID of the Organization that trusts the issuer."""
-    type: Literal["claude"]
+    type: IssuerTrustType
     """The type of issuer, which identifies who operates it."""
     issuer: str
     """The issuer URL. ID-JAGs whose `iss` claim equals this URL are exchanged for access tokens scoped to the Organization."""
@@ -38,7 +41,7 @@ class IssuerTrust:
                 object=data.get("object", "issuer_trust"),
                 id=data["id"],
                 organization_id=data["organization_id"],
-                type=data.get("type", "claude"),
+                type=IssuerTrustType(data["type"]),
                 issuer=data["issuer"],
                 enabled=data["enabled"],
                 created_at=_parse_datetime(data["created_at"]),
@@ -53,7 +56,7 @@ class IssuerTrust:
         result["object"] = self.object
         result["id"] = self.id
         result["organization_id"] = self.organization_id
-        result["type"] = self.type
+        result["type"] = self.type.value if isinstance(self.type, Enum) else self.type
         result["issuer"] = self.issuer
         result["enabled"] = self.enabled
         result["created_at"] = _format_datetime(self.created_at)

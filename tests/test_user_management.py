@@ -845,12 +845,14 @@ class TestUserManagement:
             before="cursor before",
             after="cursor/after",
             order=PaginationOrder("value_order"),
+            organization_id="value organization_id/test",
         )
         request = httpx_mock.get_request()
         assert request.url.params["limit"] == "10"
         assert request.url.params["before"] == "cursor before"
         assert request.url.params["after"] == "cursor/after"
         assert request.url.params["order"] == "value_order"
+        assert request.url.params["organization_id"] == "value organization_id/test"
 
     def test_delete_user_authorized_application(self, workos, httpx_mock):
         httpx_mock.add_response(status_code=204)
@@ -2008,12 +2010,14 @@ class TestAsyncUserManagement:
             before="cursor before",
             after="cursor/after",
             order=PaginationOrder("value_order"),
+            organization_id="value organization_id/test",
         )
         request = httpx_mock.get_request()
         assert request.url.params["limit"] == "10"
         assert request.url.params["before"] == "cursor before"
         assert request.url.params["after"] == "cursor/after"
         assert request.url.params["order"] == "value_order"
+        assert request.url.params["organization_id"] == "value organization_id/test"
 
     @pytest.mark.asyncio
     async def test_delete_user_authorized_application(self, async_workos, httpx_mock):

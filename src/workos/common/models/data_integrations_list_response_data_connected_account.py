@@ -17,6 +17,9 @@ from .data_integrations_list_response_data_connected_account_connection_role imp
 from .data_integrations_list_response_data_connected_account_state import (
     DataIntegrationsListResponseDataConnectedAccountState,
 )
+from .data_integrations_list_response_data_connected_account_state_reason import (
+    DataIntegrationsListResponseDataConnectedAccountStateReason,
+)
 from .data_integrations_list_response_data_connected_account_warning import (
     DataIntegrationsListResponseDataConnectedAccountWarning,
 )
@@ -65,9 +68,12 @@ class DataIntegrationsListResponseDataConnectedAccount:
     """The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed."""
     established_by_user_id: str | None = None
     """The [User](https://workos.com/docs/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`."""
-    state_reason: Literal["establishing_member_membership_ended"] | None = None
+    state_reason: DataIntegrationsListResponseDataConnectedAccountStateReason | None = (
+        None
+    )
     """Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason:
 - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials.
+- `client_rejected`: The authorization server of an MCP server refused the connection's OAuth client while refreshing it, for example because the client was deleted. The user must reconnect.
 
 Additional values may be added; treat an unrecognized value as an unknown reason."""
     warnings: list[DataIntegrationsListResponseDataConnectedAccountWarning] | None = (
@@ -111,7 +117,11 @@ Additional values may be added; treat an unrecognized value as an unknown reason
                 client_secret_last_4=data.get("client_secret_last_4"),
                 config=data.get("config"),
                 established_by_user_id=data.get("established_by_user_id"),
-                state_reason=data.get("state_reason"),
+                state_reason=DataIntegrationsListResponseDataConnectedAccountStateReason(
+                    _v_state_reason
+                )
+                if (_v_state_reason := data.get("state_reason")) is not None
+                else None,
                 warnings=[
                     DataIntegrationsListResponseDataConnectedAccountWarning.from_dict(
                         cast(dict[str, Any], item)
@@ -184,7 +194,11 @@ Additional values may be added; treat an unrecognized value as an unknown reason
         else:
             result["established_by_user_id"] = None
         if self.state_reason is not None:
-            result["state_reason"] = self.state_reason
+            result["state_reason"] = (
+                self.state_reason.value
+                if isinstance(self.state_reason, Enum)
+                else self.state_reason
+            )
         else:
             result["state_reason"] = None
         if self.warnings is not None:

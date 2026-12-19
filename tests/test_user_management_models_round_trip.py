@@ -1104,6 +1104,7 @@ class TestModelRoundTrip:
             "object": "authorized_connect_application",
             "id": "authorized_connect_app_01HXYZ123456789ABCDEFGHIJ",
             "granted_scopes": ["openid", "profile", "email"],
+            "organization_id": None,
             "application": {
                 "object": "connect_application",
                 "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",
@@ -1129,6 +1130,7 @@ class TestModelRoundTrip:
         assert serialized["object"] == data["object"]
         assert serialized["id"] == data["id"]
         assert serialized["granted_scopes"] == data["granted_scopes"]
+        assert serialized["organization_id"] == data["organization_id"]
         assert serialized["application"] == data["application"]
 
     def test_authorized_connect_application_list_data_omits_absent_optional_non_nullable_fields(
@@ -1138,6 +1140,7 @@ class TestModelRoundTrip:
             "object": "authorized_connect_application",
             "id": "authorized_connect_app_01HXYZ123456789ABCDEFGHIJ",
             "granted_scopes": ["openid", "profile", "email"],
+            "organization_id": "org_01EHZNVPK3SFK441A1RGBFSHRT",
             "application": {
                 "object": "connect_application",
                 "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",
@@ -1161,6 +1164,37 @@ class TestModelRoundTrip:
         instance = AuthorizedConnectApplicationListData.from_dict(data)
         serialized = instance.to_dict()
         assert "oauth_resource" not in serialized
+
+    def test_authorized_connect_application_list_data_preserves_nullable_fields(self):
+        data = {
+            "object": "authorized_connect_application",
+            "id": "authorized_connect_app_01HXYZ123456789ABCDEFGHIJ",
+            "granted_scopes": ["openid", "profile", "email"],
+            "oauth_resource": "https://api.example.com/resource",
+            "organization_id": None,
+            "application": {
+                "object": "connect_application",
+                "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",
+                "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
+                "description": "An application for managing user access",
+                "name": "My Application",
+                "scopes": ["openid", "profile", "email"],
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+                "application_type": "oauth",
+                "redirect_uris": [
+                    {"uri": "https://example.com/callback", "default": True}
+                ],
+                "cors_origins": ["https://app.example.com"],
+                "uses_pkce": True,
+                "is_first_party": True,
+                "was_dynamically_registered": True,
+                "organization_id": "org_01EHZNVPK3SFK441A1RGBFSHRT",
+            },
+        }
+        instance = AuthorizedConnectApplicationListData.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["organization_id"] is None
 
     def test_invitation_round_trip(self):
         data = load_fixture("invitation.json")

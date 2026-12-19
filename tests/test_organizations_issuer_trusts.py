@@ -14,7 +14,7 @@ from workos._errors import (
     ServerError,
     UnprocessableEntityError,
 )
-from workos.common.models import IssuerTrust
+from workos.common.models import IssuerTrust, IssuerTrustsCreateRequestType
 from workos.organizations_issuer_trusts.models import IssuerTrustList
 
 
@@ -39,7 +39,9 @@ class TestOrganizationsIssuerTrusts:
             json=load_fixture("issuer_trust.json"),
         )
         result = workos.organizations_issuer_trusts.create_organization_issuer_trust(
-            "test_organization_id", type="claude", issuer="test_issuer"
+            "test_organization_id",
+            type=IssuerTrustsCreateRequestType("claude"),
+            issuer="test_issuer",
         )
         assert isinstance(result, IssuerTrust)
         assert result.object == "issuer_trust"
@@ -50,7 +52,7 @@ class TestOrganizationsIssuerTrusts:
             "/organizations/test_organization_id/issuer_trusts"
         )
         body = json.loads(request.content)
-        assert body["type"] == "claude"
+        assert body["type"] == IssuerTrustsCreateRequestType("claude")
         assert body["issuer"] == "test_issuer"
 
     def test_get_organization_issuer_trust(self, workos, httpx_mock):
@@ -207,7 +209,9 @@ class TestAsyncOrganizationsIssuerTrusts:
     async def test_create_organization_issuer_trust(self, async_workos, httpx_mock):
         httpx_mock.add_response(json=load_fixture("issuer_trust.json"))
         result = await async_workos.organizations_issuer_trusts.create_organization_issuer_trust(
-            "test_organization_id", type="claude", issuer="test_issuer"
+            "test_organization_id",
+            type=IssuerTrustsCreateRequestType("claude"),
+            issuer="test_issuer",
         )
         assert isinstance(result, IssuerTrust)
         assert result.object == "issuer_trust"

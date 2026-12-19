@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .._client import AsyncWorkOSClient, WorkOSClient
 
 from workos.common.models.issuer_trust import IssuerTrust
+from workos.common.models.issuer_trusts_create_request_type import (
+    IssuerTrustsCreateRequestType,
+)
 
-from .._types import RequestOptions
+from .._types import RequestOptions, enum_value
 from .models import (
     IssuerTrustList,
 )
@@ -55,7 +58,7 @@ class OrganizationsIssuerTrusts:
         self,
         organization_id: str,
         *,
-        type: Literal["claude"],
+        type: IssuerTrustsCreateRequestType | str,
         issuer: str,
         request_options: RequestOptions | None = None,
     ) -> IssuerTrust:
@@ -65,7 +68,7 @@ class OrganizationsIssuerTrusts:
 
         Args:
             organization_id: The ID of the organization.
-            type: The type of issuer, which identifies who operates it.
+            type: The type of issuer, which identifies who operates it. `openai` is accepted only when OpenAI-issued auth is enabled for your team.
             issuer: The issuer URL. WorkOS fetches the issuer's OpenID configuration to confirm it before creating the trust.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
@@ -82,7 +85,7 @@ class OrganizationsIssuerTrusts:
             ServerError: If the server returns a 5xx error.
         """
         body: dict[str, Any] = {
-            "type": type,
+            "type": enum_value(type),
             "issuer": issuer,
         }
         return self._client.request(
@@ -240,7 +243,7 @@ class AsyncOrganizationsIssuerTrusts:
         self,
         organization_id: str,
         *,
-        type: Literal["claude"],
+        type: IssuerTrustsCreateRequestType | str,
         issuer: str,
         request_options: RequestOptions | None = None,
     ) -> IssuerTrust:
@@ -250,7 +253,7 @@ class AsyncOrganizationsIssuerTrusts:
 
         Args:
             organization_id: The ID of the organization.
-            type: The type of issuer, which identifies who operates it.
+            type: The type of issuer, which identifies who operates it. `openai` is accepted only when OpenAI-issued auth is enabled for your team.
             issuer: The issuer URL. WorkOS fetches the issuer's OpenID configuration to confirm it before creating the trust.
             request_options: Per-request options. Supports extra_headers, timeout, max_retries, and base_url override.
 
@@ -267,7 +270,7 @@ class AsyncOrganizationsIssuerTrusts:
             ServerError: If the server returns a 5xx error.
         """
         body: dict[str, Any] = {
-            "type": type,
+            "type": enum_value(type),
             "issuer": issuer,
         }
         return await self._client.request(

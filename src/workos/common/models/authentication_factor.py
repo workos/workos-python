@@ -28,6 +28,8 @@ class AuthenticationFactor:
     """An ISO 8601 timestamp."""
     updated_at: datetime
     """An ISO 8601 timestamp."""
+    last_verified_at: datetime | None
+    """The timestamp when the authentication factor was last verified, or `null` if it has never been verified."""
     user_id: str | None = None
     """The ID of the [user](https://workos.com/docs/reference/authkit/user)."""
     sms: AuthenticationFactorSms | None = None
@@ -43,6 +45,9 @@ class AuthenticationFactor:
                 object=data.get("object", "authentication_factor"),
                 id=data["id"],
                 type=AuthenticationFactorType(data["type"]),
+                last_verified_at=_parse_datetime(_v_last_verified_at)
+                if (_v_last_verified_at := data["last_verified_at"]) is not None
+                else None,
                 created_at=_parse_datetime(data["created_at"]),
                 updated_at=_parse_datetime(data["updated_at"]),
                 user_id=data.get("user_id"),
@@ -62,6 +67,10 @@ class AuthenticationFactor:
         result["object"] = self.object
         result["id"] = self.id
         result["type"] = self.type.value if isinstance(self.type, Enum) else self.type
+        if self.last_verified_at is not None:
+            result["last_verified_at"] = _format_datetime(self.last_verified_at)
+        else:
+            result["last_verified_at"] = None
         result["created_at"] = _format_datetime(self.created_at)
         result["updated_at"] = _format_datetime(self.updated_at)
         if self.user_id is not None:

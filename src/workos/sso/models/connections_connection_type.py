@@ -29,10 +29,13 @@ class ConnectionsConnectionType(str, Enum):
     GITHUB_OAUTH = "GithubOAuth"
     GIT_LAB_OAUTH = "GitLabOAuth"
     GOOGLE_OAUTH = "GoogleOAuth"
+    AUTHENTIK_OIDC = "AuthentikOIDC"
     GOOGLE_OIDC = "GoogleOIDC"
     GOOGLE_SAML = "GoogleSAML"
     INTUIT_OAUTH = "IntuitOAuth"
     JUMP_CLOUD_SAML = "JumpCloudSAML"
+    AUTHENTIK_SAML = "AuthentikSAML"
+    KEYCLOAK_OIDC = "KeycloakOIDC"
     KEYCLOAK_SAML = "KeycloakSAML"
     LAST_PASS_SAML = "LastPassSAML"
     LINKED_IN_OAUTH = "LinkedInOAuth"
@@ -88,10 +91,13 @@ ConnectionsConnectionTypeLiteral: TypeAlias = Literal[
     "GithubOAuth",
     "GitLabOAuth",
     "GoogleOAuth",
+    "AuthentikOIDC",
     "GoogleOIDC",
     "GoogleSAML",
     "IntuitOAuth",
     "JumpCloudSAML",
+    "AuthentikSAML",
+    "KeycloakOIDC",
     "KeycloakSAML",
     "LastPassSAML",
     "LinkedInOAuth",

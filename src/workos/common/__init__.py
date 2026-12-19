@@ -69,43 +69,22 @@ from .models import (
     AgentBlueprintInvocableAsInstanceTypes as AgentBlueprintInvocableAsInstanceTypes,
 )
 from .models import (
-    AgentBlueprintInvocableAsInstanceTypesLiteral as AgentBlueprintInvocableAsInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintPermissionsEnforcement as AgentBlueprintPermissionsEnforcement,
-)
-from .models import (
-    AgentBlueprintPermissionsEnforcementLiteral as AgentBlueprintPermissionsEnforcementLiteral,
 )
 from .models import (
     AgentBlueprintScopedPermissionInstanceTypes as AgentBlueprintScopedPermissionInstanceTypes,
 )
 from .models import (
-    AgentBlueprintScopedPermissionInstanceTypesLiteral as AgentBlueprintScopedPermissionInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintsCreateRequestAllowedAuthMethods as AgentBlueprintsCreateRequestAllowedAuthMethods,
-)
-from .models import (
-    AgentBlueprintsCreateRequestAllowedAuthMethodsLiteral as AgentBlueprintsCreateRequestAllowedAuthMethodsLiteral,
 )
 from .models import (
     AgentBlueprintsCreateRequestInvocableAsInstanceTypes as AgentBlueprintsCreateRequestInvocableAsInstanceTypes,
 )
 from .models import (
-    AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintsCreateRequestPermissionInstanceTypes as AgentBlueprintsCreateRequestPermissionInstanceTypes,
 )
 from .models import (
-    AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral as AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintsCreateRequestPermissionsEnforcement as AgentBlueprintsCreateRequestPermissionsEnforcement,
-)
-from .models import (
-    AgentBlueprintsCreateRequestPermissionsEnforcementLiteral as AgentBlueprintsCreateRequestPermissionsEnforcementLiteral,
 )
 from .models import (
     AgentBlueprintsTokenMintTokenRequestType as AgentBlueprintsTokenMintTokenRequestType,
@@ -117,25 +96,13 @@ from .models import (
     AgentBlueprintsUpdateRequestAllowedAuthMethods as AgentBlueprintsUpdateRequestAllowedAuthMethods,
 )
 from .models import (
-    AgentBlueprintsUpdateRequestAllowedAuthMethodsLiteral as AgentBlueprintsUpdateRequestAllowedAuthMethodsLiteral,
-)
-from .models import (
     AgentBlueprintsUpdateRequestInvocableAsInstanceTypes as AgentBlueprintsUpdateRequestInvocableAsInstanceTypes,
-)
-from .models import (
-    AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral,
 )
 from .models import (
     AgentBlueprintsUpdateRequestPermissionInstanceTypes as AgentBlueprintsUpdateRequestPermissionInstanceTypes,
 )
 from .models import (
-    AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral as AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral,
-)
-from .models import (
     AgentBlueprintsUpdateRequestPermissionsEnforcement as AgentBlueprintsUpdateRequestPermissionsEnforcement,
-)
-from .models import (
-    AgentBlueprintsUpdateRequestPermissionsEnforcementLiteral as AgentBlueprintsUpdateRequestPermissionsEnforcementLiteral,
 )
 from .models import AgentBlueprintUpdated as AgentBlueprintUpdated
 from .models import AgentBlueprintUpdatedData as AgentBlueprintUpdatedData
@@ -200,7 +167,6 @@ from .models import (
     AgentInstanceSessionStatusLiteral as AgentInstanceSessionStatusLiteral,
 )
 from .models import AgentInstanceType as AgentInstanceType
-from .models import AgentInstanceTypeLiteral as AgentInstanceTypeLiteral
 from .models import (
     AgentRegistrationClaimAttemptCreated as AgentRegistrationClaimAttemptCreated,
 )
@@ -249,7 +215,6 @@ from .models import AgentRegistrationDeletedData as AgentRegistrationDeletedData
 from .models import AgentRegistrationExpired as AgentRegistrationExpired
 from .models import AgentRegistrationExpiredData as AgentRegistrationExpiredData
 from .models import AgentRegistrationKind as AgentRegistrationKind
-from .models import AgentRegistrationKindLiteral as AgentRegistrationKindLiteral
 from .models import (
     AgentRegistrationOrganizationSwitched as AgentRegistrationOrganizationSwitched,
 )
@@ -261,7 +226,6 @@ from .models import AgentRegistrationRefreshedData as AgentRegistrationRefreshed
 from .models import AgentRegistrationRevoked as AgentRegistrationRevoked
 from .models import AgentRegistrationRevokedData as AgentRegistrationRevokedData
 from .models import AgentRegistrationStatus as AgentRegistrationStatus
-from .models import AgentRegistrationStatusLiteral as AgentRegistrationStatusLiteral
 from .models import AlreadyClaimedErrorBody as AlreadyClaimedErrorBody
 from .models import ApiKeyCreated as ApiKeyCreated
 from .models import ApiKeyCreatedData as ApiKeyCreatedData
@@ -387,6 +351,8 @@ from .models import (
     AuthenticationEmailVerificationSucceededData as AuthenticationEmailVerificationSucceededData,
 )
 from .models import AuthenticationFactor as AuthenticationFactor
+from .models import AuthenticationFactorCreated as AuthenticationFactorCreated
+from .models import AuthenticationFactorDeleted as AuthenticationFactorDeleted
 from .models import AuthenticationFactorEnrolled as AuthenticationFactorEnrolled
 from .models import AuthenticationFactorEnrolledSms as AuthenticationFactorEnrolledSms
 from .models import AuthenticationFactorEnrolledTotp as AuthenticationFactorEnrolledTotp
@@ -404,6 +370,7 @@ from .models import AuthenticationFactorSms as AuthenticationFactorSms
 from .models import AuthenticationFactorTotp as AuthenticationFactorTotp
 from .models import AuthenticationFactorType as AuthenticationFactorType
 from .models import AuthenticationFactorTypeLiteral as AuthenticationFactorTypeLiteral
+from .models import AuthenticationFactorVerified as AuthenticationFactorVerified
 from .models import AuthenticationMagicAuthFailed as AuthenticationMagicAuthFailed
 from .models import (
     AuthenticationMagicAuthFailedData as AuthenticationMagicAuthFailedData,
@@ -514,11 +481,7 @@ from .models import BruteForceAttack as BruteForceAttack
 from .models import (
     ClaimViewResponseAgentProfilePermissionsEnforcement as ClaimViewResponseAgentProfilePermissionsEnforcement,
 )
-from .models import (
-    ClaimViewResponseAgentProfilePermissionsEnforcementLiteral as ClaimViewResponseAgentProfilePermissionsEnforcementLiteral,
-)
 from .models import ClaimViewResponseStatus as ClaimViewResponseStatus
-from .models import ClaimViewResponseStatusLiteral as ClaimViewResponseStatusLiteral
 from .models import (
     ClientCredentialsDataIntegrationVendedCredential as ClientCredentialsDataIntegrationVendedCredential,
 )
@@ -549,6 +512,10 @@ from .models import (
 )
 from .models import ConnectedAccountState as ConnectedAccountState
 from .models import ConnectedAccountStateLiteral as ConnectedAccountStateLiteral
+from .models import ConnectedAccountStateReason as ConnectedAccountStateReason
+from .models import (
+    ConnectedAccountStateReasonLiteral as ConnectedAccountStateReasonLiteral,
+)
 from .models import ConnectedAccountWarning as ConnectedAccountWarning
 from .models import ConnectionActivated as ConnectionActivated
 from .models import ConnectionActivatedData as ConnectionActivatedData
@@ -879,6 +846,12 @@ from .models import (
 )
 from .models import (
     DataIntegrationsListResponseDataConnectedAccountStateLiteral as DataIntegrationsListResponseDataConnectedAccountStateLiteral,
+)
+from .models import (
+    DataIntegrationsListResponseDataConnectedAccountStateReason as DataIntegrationsListResponseDataConnectedAccountStateReason,
+)
+from .models import (
+    DataIntegrationsListResponseDataConnectedAccountStateReasonLiteral as DataIntegrationsListResponseDataConnectedAccountStateReasonLiteral,
 )
 from .models import (
     DataIntegrationsListResponseDataConnectedAccountWarning as DataIntegrationsListResponseDataConnectedAccountWarning,
@@ -1339,6 +1312,12 @@ from .models import InviteItContactIntentsLiteral as InviteItContactIntentsLiter
 from .models import IssuerTrust as IssuerTrust
 from .models import IssuerTrustCreated as IssuerTrustCreated
 from .models import IssuerTrustDeleted as IssuerTrustDeleted
+from .models import IssuerTrustsCreateRequestType as IssuerTrustsCreateRequestType
+from .models import (
+    IssuerTrustsCreateRequestTypeLiteral as IssuerTrustsCreateRequestTypeLiteral,
+)
+from .models import IssuerTrustType as IssuerTrustType
+from .models import IssuerTrustTypeLiteral as IssuerTrustTypeLiteral
 from .models import IssuerTrustUpdated as IssuerTrustUpdated
 from .models import ListMetadata as ListMetadata
 from .models import MagicAuthCreated as MagicAuthCreated
@@ -1530,9 +1509,6 @@ from .models import (
     OrganizationMembershipNotFoundOAuthErrorBody as OrganizationMembershipNotFoundOAuthErrorBody,
 )
 from .models import OrganizationMembershipStatus as OrganizationMembershipStatus
-from .models import (
-    OrganizationMembershipStatusLiteral as OrganizationMembershipStatusLiteral,
-)
 from .models import OrganizationMembershipUpdated as OrganizationMembershipUpdated
 from .models import (
     OrganizationMembershipUpdatedData as OrganizationMembershipUpdatedData,
@@ -1629,6 +1605,10 @@ from .models import (
 )
 from .models import PipeConnectedAccountState as PipeConnectedAccountState
 from .models import PipeConnectedAccountStateLiteral as PipeConnectedAccountStateLiteral
+from .models import PipeConnectedAccountStateReason as PipeConnectedAccountStateReason
+from .models import (
+    PipeConnectedAccountStateReasonLiteral as PipeConnectedAccountStateReasonLiteral,
+)
 from .models import PipesAccountConnectionAddFailed as PipesAccountConnectionAddFailed
 from .models import (
     PipesAccountConnectionAddFailedData as PipesAccountConnectionAddFailedData,
@@ -1672,38 +1652,22 @@ from .models import ProtectedResourceKind as ProtectedResourceKind
 from .models import ProtectedResourceKindLiteral as ProtectedResourceKindLiteral
 from .models import ProtectedResourcePermissionKind as ProtectedResourcePermissionKind
 from .models import (
-    ProtectedResourcePermissionKindLiteral as ProtectedResourcePermissionKindLiteral,
-)
-from .models import (
     ProtectedResourcesCreateRequestKind as ProtectedResourcesCreateRequestKind,
-)
-from .models import (
-    ProtectedResourcesCreateRequestKindLiteral as ProtectedResourcesCreateRequestKindLiteral,
 )
 from .models import (
     ProtectedResourcesCreateRequestPermissionKind as ProtectedResourcesCreateRequestPermissionKind,
 )
 from .models import (
-    ProtectedResourcesCreateRequestPermissionKindLiteral as ProtectedResourcesCreateRequestPermissionKindLiteral,
-)
-from .models import (
     ProtectedResourcesLinkPermissionRequestKind as ProtectedResourcesLinkPermissionRequestKind,
 )
 from .models import (
-    ProtectedResourcesLinkPermissionRequestKindLiteral as ProtectedResourcesLinkPermissionRequestKindLiteral,
-)
-from .models import (
     ProtectedResourcesLinkPermissionsRequestPermissionKind as ProtectedResourcesLinkPermissionsRequestPermissionKind,
-)
-from .models import (
-    ProtectedResourcesLinkPermissionsRequestPermissionKindLiteral as ProtectedResourcesLinkPermissionsRequestPermissionKindLiteral,
 )
 from .models import ProtectedResourceUpdated as ProtectedResourceUpdated
 from .models import RadarChallengeCreated as RadarChallengeCreated
 from .models import RadarChallengeCreatedData as RadarChallengeCreatedData
 from .models import RadarChallengeErrorBody as RadarChallengeErrorBody
 from .models import RadarDetectionAction as RadarDetectionAction
-from .models import RadarDetectionActionLiteral as RadarDetectionActionLiteral
 from .models import RadarDetectionAllowedBy as RadarDetectionAllowedBy
 from .models import RadarDetectionAuthMethod as RadarDetectionAuthMethod
 from .models import RadarDetectionAuthMethodLiteral as RadarDetectionAuthMethodLiteral
@@ -1743,9 +1707,6 @@ from .models import (
 )
 from .models import (
     RadarDetectionBotDetectionSignalSignal as RadarDetectionBotDetectionSignalSignal,
-)
-from .models import (
-    RadarDetectionBotDetectionSignalSignalLiteral as RadarDetectionBotDetectionSignalSignalLiteral,
 )
 from .models import (
     RadarDetectionBruteForceAttackDetails as RadarDetectionBruteForceAttackDetails,
@@ -1812,7 +1773,6 @@ from .models import (
     RadarDetectionUnrecognizedDeviceDetails as RadarDetectionUnrecognizedDeviceDetails,
 )
 from .models import RadarDetectionVerdict as RadarDetectionVerdict
-from .models import RadarDetectionVerdictLiteral as RadarDetectionVerdictLiteral
 from .models import RadarEmailChallengeErrorBody as RadarEmailChallengeErrorBody
 from .models import (
     RadarListEntryAlreadyPresentResponse as RadarListEntryAlreadyPresentResponse,
@@ -1834,9 +1794,6 @@ from .models import (
 )
 from .models import (
     RadarStandaloneResponseBlocklistType as RadarStandaloneResponseBlocklistType,
-)
-from .models import (
-    RadarStandaloneResponseBlocklistTypeLiteral as RadarStandaloneResponseBlocklistTypeLiteral,
 )
 from .models import RadarStandaloneResponseControl as RadarStandaloneResponseControl
 from .models import (
@@ -1967,9 +1924,6 @@ from .models import (
     UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod,
 )
 from .models import (
-    UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral,
-)
-from .models import (
     UpdateCustomProviderDefinitionAuthenticateVia as UpdateCustomProviderDefinitionAuthenticateVia,
 )
 from .models import (
@@ -2031,13 +1985,7 @@ from .models import (
 from .models import (
     UserOrganizationMembershipBaseListDataStatus as UserOrganizationMembershipBaseListDataStatus,
 )
-from .models import (
-    UserOrganizationMembershipBaseListDataStatusLiteral as UserOrganizationMembershipBaseListDataStatusLiteral,
-)
 from .models import UserOrganizationMembershipStatus as UserOrganizationMembershipStatus
-from .models import (
-    UserOrganizationMembershipStatusLiteral as UserOrganizationMembershipStatusLiteral,
-)
 from .models import UserRoleAssignmentSourceType as UserRoleAssignmentSourceType
 from .models import (
     UserRoleAssignmentSourceTypeLiteral as UserRoleAssignmentSourceTypeLiteral,

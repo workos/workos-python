@@ -6,6 +6,7 @@ from .dsync_activated_data_type import DsyncActivatedDataType
 
 DsyncDeletedDataType: TypeAlias = DsyncActivatedDataType
 DsyncDeletedDataTypeLiteral: TypeAlias = Literal[
+    "authentik scim v2.0",
     "azure scim v2.0",
     "bamboohr",
     "breathe hr",

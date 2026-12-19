@@ -521,6 +521,7 @@ class TestModelRoundTrip:
             "object": "authorized_connect_application",
             "id": "authorized_connect_app_01HXYZ123456789ABCDEFGHIJ",
             "granted_scopes": ["openid", "profile", "email"],
+            "organization_id": "org_01EHZNVPK3SFK441A1RGBFSHRT",
             "application": {
                 "object": "connect_application",
                 "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",
@@ -547,6 +548,7 @@ class TestModelRoundTrip:
         assert serialized["object"] == data["object"]
         assert serialized["id"] == data["id"]
         assert serialized["granted_scopes"] == data["granted_scopes"]
+        assert serialized["organization_id"] == data["organization_id"]
         assert serialized["application"] == data["application"]
         assert serialized["user_id"] == data["user_id"]
 
@@ -557,6 +559,7 @@ class TestModelRoundTrip:
             "object": "authorized_connect_application",
             "id": "authorized_connect_app_01HXYZ123456789ABCDEFGHIJ",
             "granted_scopes": ["openid", "profile", "email"],
+            "organization_id": "org_01EHZNVPK3SFK441A1RGBFSHRT",
             "application": {
                 "object": "connect_application",
                 "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",

@@ -4,12 +4,8 @@ from __future__ import annotations
 
 import functools
 
-from ._base_client import (
-    AsyncWorkOSClient as _AsyncBase,
-)
-from ._base_client import (
-    WorkOSClient as _SyncBase,
-)
+from ._base_client import AsyncWorkOSClient as _AsyncBase
+from ._base_client import WorkOSClient as _SyncBase
 from .actions import Actions, AsyncActions
 from .admin_portal._resource import AdminPortal, AsyncAdminPortal
 from .agents._resource import Agents, AsyncAgents

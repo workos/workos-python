@@ -61,6 +61,15 @@ from workos.common.models.authentication_email_verification_failed import (
 from workos.common.models.authentication_email_verification_succeeded import (
     AuthenticationEmailVerificationSucceeded,
 )
+from workos.common.models.authentication_factor_created import (
+    AuthenticationFactorCreated,
+)
+from workos.common.models.authentication_factor_deleted import (
+    AuthenticationFactorDeleted,
+)
+from workos.common.models.authentication_factor_verified import (
+    AuthenticationFactorVerified,
+)
 from workos.common.models.authentication_magic_auth_failed import (
     AuthenticationMagicAuthFailed,
 )
@@ -294,6 +303,9 @@ EventSchemaVariant = Union[
     ApplicationTokenExchangeSucceeded,
     AuthenticationEmailVerificationFailed,
     AuthenticationEmailVerificationSucceeded,
+    AuthenticationFactorCreated,
+    AuthenticationFactorDeleted,
+    AuthenticationFactorVerified,
     AuthenticationMagicAuthFailed,
     AuthenticationMagicAuthSucceeded,
     AuthenticationMFAFailed,
@@ -451,6 +463,9 @@ class EventSchema:
         "application.grant.revoked": ApplicationGrantRevoked,
         "application.token_exchange_failed": ApplicationTokenExchangeFailed,
         "application.token_exchange_succeeded": ApplicationTokenExchangeSucceeded,
+        "authentication_factor.created": AuthenticationFactorCreated,
+        "authentication_factor.deleted": AuthenticationFactorDeleted,
+        "authentication_factor.verified": AuthenticationFactorVerified,
         "authentication.email_verification_failed": AuthenticationEmailVerificationFailed,
         "authentication.email_verification_succeeded": AuthenticationEmailVerificationSucceeded,
         "authentication.magic_auth_failed": AuthenticationMagicAuthFailed,

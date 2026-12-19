@@ -41,6 +41,20 @@ class TestModelRoundTrip:
         assert serialized["created_at"] == data["created_at"]
         assert serialized["updated_at"] == data["updated_at"]
 
+    def test_issuer_trust_round_trips_unknown_enum_values(self):
+        data = {
+            "object": "issuer_trust",
+            "id": "issuer_trust_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "organization_id": "org_01EHZNVPK3SFK441A1RGBFSHRT",
+            "type": "unexpected_issuer_trust_type",
+            "issuer": "https://claude.ai/v1/ema/t/01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "enabled": True,
+            "created_at": "2026-01-15T12:00:00.000Z",
+            "updated_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = IssuerTrust.from_dict(data)
+        assert instance.to_dict() == data
+
     def test_issuer_trust_list_round_trip(self):
         data = load_fixture("issuer_trust_list.json")
         instance = IssuerTrustList.from_dict(data)

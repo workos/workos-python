@@ -151,6 +151,7 @@ class ErrorBodyCode(str, Enum):
     NAME_ALREADY_IN_USE = "name_already_in_use"
     NO_PENDING_EMAIL_CHANGE = "no_pending_email_change"
     NOT_CLAUDE_ISSUER = "not_claude_issuer"
+    NOT_OPENAI_ISSUER = "not_openai_issuer"
     OIDC_OPTIONS_REQUIRED = "oidc_options_required"
     ONE_TIME_CODE_EXPIRED = "one_time_code_expired"
     ONE_TIME_CODE_PREVIOUSLY_USED = "one_time_code_previously_used"
@@ -370,6 +371,7 @@ ErrorBodyCodeLiteral: TypeAlias = Literal[
     "name_already_in_use",
     "no_pending_email_change",
     "not_claude_issuer",
+    "not_openai_issuer",
     "oidc_options_required",
     "one_time_code_expired",
     "one_time_code_previously_used",

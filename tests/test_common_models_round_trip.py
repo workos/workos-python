@@ -96,6 +96,9 @@ from workos.common.models import (
     AuthenticationEmailVerificationFailedDataError,
     AuthenticationEmailVerificationSucceeded,
     AuthenticationEmailVerificationSucceededData,
+    AuthenticationFactorCreated,
+    AuthenticationFactorDeleted,
+    AuthenticationFactorVerified,
     AuthenticationMagicAuthFailed,
     AuthenticationMagicAuthFailedData,
     AuthenticationMagicAuthFailedDataError,
@@ -773,55 +776,6 @@ class TestModelRoundTrip:
         assert serialized["code"] == data["code"]
         assert serialized["field"] == data["field"]
 
-    def test_error_body_with_code_instance_path_errors_round_trip(self):
-        data = load_fixture("error_body_with_code_instance_path_errors.json")
-        instance = ErrorBodyWithCodeInstancePathErrors.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized == data
-        restored = ErrorBodyWithCodeInstancePathErrors.from_dict(serialized)
-        assert restored.to_dict() == serialized
-
-    def test_error_body_with_code_instance_path_errors_minimal_payload(self):
-        data = {
-            "errors": [{"instancePath": "/targets"}],
-            "message": "Invalid Audit Log event.",
-            "code": "invalid_audit_log_event",
-        }
-        instance = ErrorBodyWithCodeInstancePathErrors.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized["errors"] == data["errors"]
-        assert serialized["message"] == data["message"]
-        assert serialized["code"] == data["code"]
-
-    def test_error_body_with_code_instance_path_error_round_trip(self):
-        data = load_fixture("error_body_with_code_instance_path_error.json")
-        instance = ErrorBodyWithCodeInstancePathError.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized == data
-        restored = ErrorBodyWithCodeInstancePathError.from_dict(serialized)
-        assert restored.to_dict() == serialized
-
-    def test_error_body_with_code_instance_path_error_minimal_payload(self):
-        data = {"instancePath": "/targets"}
-        instance = ErrorBodyWithCodeInstancePathError.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized["instancePath"] == data["instancePath"]
-
-    def test_error_body_with_error_message_list_round_trip(self):
-        data = load_fixture("error_body_with_error_message_list.json")
-        instance = ErrorBodyWithErrorMessageList.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized == data
-        restored = ErrorBodyWithErrorMessageList.from_dict(serialized)
-        assert restored.to_dict() == serialized
-
-    def test_error_body_with_error_message_list_minimal_payload(self):
-        data = {"message": ["Invalid date range"], "error": "Bad Request"}
-        instance = ErrorBodyWithErrorMessageList.from_dict(data)
-        serialized = instance.to_dict()
-        assert serialized["message"] == data["message"]
-        assert serialized["error"] == data["error"]
-
     def test_too_many_failed_verification_attempts_error_body_with_retry_after_round_trip(
         self,
     ):
@@ -1386,6 +1340,55 @@ class TestModelRoundTrip:
         instance = InsufficientScopeErrorBodyWithRequiredScope.from_dict(data)
         serialized = instance.to_dict()
         assert "required_scope" not in serialized
+
+    def test_error_body_with_error_message_list_round_trip(self):
+        data = load_fixture("error_body_with_error_message_list.json")
+        instance = ErrorBodyWithErrorMessageList.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ErrorBodyWithErrorMessageList.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_error_body_with_error_message_list_minimal_payload(self):
+        data = {"message": ["Invalid date range"], "error": "Bad Request"}
+        instance = ErrorBodyWithErrorMessageList.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["message"] == data["message"]
+        assert serialized["error"] == data["error"]
+
+    def test_error_body_with_code_instance_path_errors_round_trip(self):
+        data = load_fixture("error_body_with_code_instance_path_errors.json")
+        instance = ErrorBodyWithCodeInstancePathErrors.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ErrorBodyWithCodeInstancePathErrors.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_error_body_with_code_instance_path_errors_minimal_payload(self):
+        data = {
+            "errors": [{"instancePath": "/targets"}],
+            "message": "Invalid Audit Log event.",
+            "code": "invalid_audit_log_event",
+        }
+        instance = ErrorBodyWithCodeInstancePathErrors.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["errors"] == data["errors"]
+        assert serialized["message"] == data["message"]
+        assert serialized["code"] == data["code"]
+
+    def test_error_body_with_code_instance_path_error_round_trip(self):
+        data = load_fixture("error_body_with_code_instance_path_error.json")
+        instance = ErrorBodyWithCodeInstancePathError.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = ErrorBodyWithCodeInstancePathError.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_error_body_with_code_instance_path_error_minimal_payload(self):
+        data = {"instancePath": "/targets"}
+        instance = ErrorBodyWithCodeInstancePathError.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["instancePath"] == data["instancePath"]
 
     def test_unauthorized_error_body_round_trip(self):
         data = load_fixture("unauthorized_error_body.json")
@@ -6329,7 +6332,7 @@ class TestModelRoundTrip:
             "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
             "client_name": "Example Agent",
             "client_kind": "dcr",
-            "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "protected_resource_id": None,
             "point": "authorize",
             "allowed_clients": "verified",
             "reason": "no_document_url",
@@ -6351,7 +6354,7 @@ class TestModelRoundTrip:
             "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
             "client_name": "Example Agent",
             "client_kind": "dcr",
-            "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+            "protected_resource_id": None,
             "point": "authorize",
             "allowed_clients": "verified",
             "reason": "no_document_url",
@@ -6359,6 +6362,7 @@ class TestModelRoundTrip:
         }
         instance = ApplicationClientAccessDeniedData.from_dict(data)
         serialized = instance.to_dict()
+        assert serialized["protected_resource_id"] is None
         assert serialized["known_client_family"] is None
 
     def test_application_grant_created_round_trip(self):
@@ -7562,6 +7566,180 @@ class TestModelRoundTrip:
         serialized = instance.to_dict()
         assert serialized["ip_address"] is None
         assert serialized["user_agent"] is None
+
+    def test_authentication_factor_created_round_trip(self):
+        data = load_fixture("authentication_factor_created.json")
+        instance = AuthenticationFactorCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AuthenticationFactorCreated.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_authentication_factor_created_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.created",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_authentication_factor_created_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.created",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorCreated.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_authentication_factor_deleted_round_trip(self):
+        data = load_fixture("authentication_factor_deleted.json")
+        instance = AuthenticationFactorDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AuthenticationFactorDeleted.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_authentication_factor_deleted_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.deleted",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_authentication_factor_deleted_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.deleted",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorDeleted.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
+
+    def test_authentication_factor_verified_round_trip(self):
+        data = load_fixture("authentication_factor_verified.json")
+        instance = AuthenticationFactorVerified.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized == data
+        restored = AuthenticationFactorVerified.from_dict(serialized)
+        assert restored.to_dict() == serialized
+
+    def test_authentication_factor_verified_minimal_payload(self):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.verified",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorVerified.from_dict(data)
+        serialized = instance.to_dict()
+        assert serialized["object"] == data["object"]
+        assert serialized["id"] == data["id"]
+        assert serialized["event"] == data["event"]
+        assert serialized["data"] == data["data"]
+        assert serialized["created_at"] == data["created_at"]
+
+    def test_authentication_factor_verified_omits_absent_optional_non_nullable_fields(
+        self,
+    ):
+        data = {
+            "object": "event",
+            "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+            "event": "authentication_factor.verified",
+            "data": {
+                "object": "authentication_factor",
+                "id": "auth_factor_01FVYZ5QM8N98T9ME5BCB2BBMJ",
+                "type": "totp",
+                "user_id": "user_01E4ZCR3C56J083X43JQXF3JK5",
+                "sms": {"phone_number": "+15005550006"},
+                "last_verified_at": "2025-06-25T19:07:33.000Z",
+                "totp": {"issuer": "WorkOS", "user": "user@example.com"},
+                "created_at": "2026-01-15T12:00:00.000Z",
+                "updated_at": "2026-01-15T12:00:00.000Z",
+            },
+            "created_at": "2026-01-15T12:00:00.000Z",
+        }
+        instance = AuthenticationFactorVerified.from_dict(data)
+        serialized = instance.to_dict()
+        assert "context" not in serialized
 
     def test_authentication_magic_auth_failed_round_trip(self):
         data = load_fixture("authentication_magic_auth_failed.json")

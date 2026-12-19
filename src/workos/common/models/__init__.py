@@ -86,20 +86,11 @@ from .agent_blueprint_deleted_data import (
 from .agent_blueprint_invocable_as_instance_types import (
     AgentBlueprintInvocableAsInstanceTypes as AgentBlueprintInvocableAsInstanceTypes,
 )
-from .agent_blueprint_invocable_as_instance_types import (
-    AgentBlueprintInvocableAsInstanceTypesLiteral as AgentBlueprintInvocableAsInstanceTypesLiteral,
-)
 from .agent_blueprint_permissions_enforcement import (
     AgentBlueprintPermissionsEnforcement as AgentBlueprintPermissionsEnforcement,
 )
-from .agent_blueprint_permissions_enforcement import (
-    AgentBlueprintPermissionsEnforcementLiteral as AgentBlueprintPermissionsEnforcementLiteral,
-)
 from .agent_blueprint_scoped_permission_instance_types import (
     AgentBlueprintScopedPermissionInstanceTypes as AgentBlueprintScopedPermissionInstanceTypes,
-)
-from .agent_blueprint_scoped_permission_instance_types import (
-    AgentBlueprintScopedPermissionInstanceTypesLiteral as AgentBlueprintScopedPermissionInstanceTypesLiteral,
 )
 from .agent_blueprint_updated import AgentBlueprintUpdated as AgentBlueprintUpdated
 from .agent_blueprint_updated_data import (
@@ -144,26 +135,14 @@ from .agent_blueprint_updated_data_session_setting import (
 from .agent_blueprints_create_request_allowed_auth_methods import (
     AgentBlueprintsCreateRequestAllowedAuthMethods as AgentBlueprintsCreateRequestAllowedAuthMethods,
 )
-from .agent_blueprints_create_request_allowed_auth_methods import (
-    AgentBlueprintsCreateRequestAllowedAuthMethodsLiteral as AgentBlueprintsCreateRequestAllowedAuthMethodsLiteral,
-)
 from .agent_blueprints_create_request_invocable_as_instance_types import (
     AgentBlueprintsCreateRequestInvocableAsInstanceTypes as AgentBlueprintsCreateRequestInvocableAsInstanceTypes,
-)
-from .agent_blueprints_create_request_invocable_as_instance_types import (
-    AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsCreateRequestInvocableAsInstanceTypesLiteral,
 )
 from .agent_blueprints_create_request_permission_instance_types import (
     AgentBlueprintsCreateRequestPermissionInstanceTypes as AgentBlueprintsCreateRequestPermissionInstanceTypes,
 )
-from .agent_blueprints_create_request_permission_instance_types import (
-    AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral as AgentBlueprintsCreateRequestPermissionInstanceTypesLiteral,
-)
 from .agent_blueprints_create_request_permissions_enforcement import (
     AgentBlueprintsCreateRequestPermissionsEnforcement as AgentBlueprintsCreateRequestPermissionsEnforcement,
-)
-from .agent_blueprints_create_request_permissions_enforcement import (
-    AgentBlueprintsCreateRequestPermissionsEnforcementLiteral as AgentBlueprintsCreateRequestPermissionsEnforcementLiteral,
 )
 from .agent_blueprints_token_mint_token_request_type import (
     AgentBlueprintsTokenMintTokenRequestType as AgentBlueprintsTokenMintTokenRequestType,
@@ -174,26 +153,14 @@ from .agent_blueprints_token_mint_token_request_type import (
 from .agent_blueprints_update_request_allowed_auth_methods import (
     AgentBlueprintsUpdateRequestAllowedAuthMethods as AgentBlueprintsUpdateRequestAllowedAuthMethods,
 )
-from .agent_blueprints_update_request_allowed_auth_methods import (
-    AgentBlueprintsUpdateRequestAllowedAuthMethodsLiteral as AgentBlueprintsUpdateRequestAllowedAuthMethodsLiteral,
-)
 from .agent_blueprints_update_request_invocable_as_instance_types import (
     AgentBlueprintsUpdateRequestInvocableAsInstanceTypes as AgentBlueprintsUpdateRequestInvocableAsInstanceTypes,
-)
-from .agent_blueprints_update_request_invocable_as_instance_types import (
-    AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral as AgentBlueprintsUpdateRequestInvocableAsInstanceTypesLiteral,
 )
 from .agent_blueprints_update_request_permission_instance_types import (
     AgentBlueprintsUpdateRequestPermissionInstanceTypes as AgentBlueprintsUpdateRequestPermissionInstanceTypes,
 )
-from .agent_blueprints_update_request_permission_instance_types import (
-    AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral as AgentBlueprintsUpdateRequestPermissionInstanceTypesLiteral,
-)
 from .agent_blueprints_update_request_permissions_enforcement import (
     AgentBlueprintsUpdateRequestPermissionsEnforcement as AgentBlueprintsUpdateRequestPermissionsEnforcement,
-)
-from .agent_blueprints_update_request_permissions_enforcement import (
-    AgentBlueprintsUpdateRequestPermissionsEnforcementLiteral as AgentBlueprintsUpdateRequestPermissionsEnforcementLiteral,
 )
 from .agent_identity_deleted import AgentIdentityDeleted as AgentIdentityDeleted
 from .agent_identity_deleted_data import (
@@ -242,7 +209,6 @@ from .agent_instance_session_status import (
     AgentInstanceSessionStatusLiteral as AgentInstanceSessionStatusLiteral,
 )
 from .agent_instance_type import AgentInstanceType as AgentInstanceType
-from .agent_instance_type import AgentInstanceTypeLiteral as AgentInstanceTypeLiteral
 from .agent_registration_claim_attempt_created import (
     AgentRegistrationClaimAttemptCreated as AgentRegistrationClaimAttemptCreated,
 )
@@ -307,9 +273,6 @@ from .agent_registration_expired_data import (
     AgentRegistrationExpiredData as AgentRegistrationExpiredData,
 )
 from .agent_registration_kind import AgentRegistrationKind as AgentRegistrationKind
-from .agent_registration_kind import (
-    AgentRegistrationKindLiteral as AgentRegistrationKindLiteral,
-)
 from .agent_registration_organization_switched import (
     AgentRegistrationOrganizationSwitched as AgentRegistrationOrganizationSwitched,
 )
@@ -330,9 +293,6 @@ from .agent_registration_revoked_data import (
 )
 from .agent_registration_status import (
     AgentRegistrationStatus as AgentRegistrationStatus,
-)
-from .agent_registration_status import (
-    AgentRegistrationStatusLiteral as AgentRegistrationStatusLiteral,
 )
 from .already_claimed_error_body import (
     AlreadyClaimedErrorBody as AlreadyClaimedErrorBody,
@@ -493,6 +453,12 @@ from .authentication_email_verification_succeeded_data import (
     AuthenticationEmailVerificationSucceededData as AuthenticationEmailVerificationSucceededData,
 )
 from .authentication_factor import AuthenticationFactor as AuthenticationFactor
+from .authentication_factor_created import (
+    AuthenticationFactorCreated as AuthenticationFactorCreated,
+)
+from .authentication_factor_deleted import (
+    AuthenticationFactorDeleted as AuthenticationFactorDeleted,
+)
 from .authentication_factor_enrolled import (
     AuthenticationFactorEnrolled as AuthenticationFactorEnrolled,
 )
@@ -519,6 +485,9 @@ from .authentication_factor_type import (
 )
 from .authentication_factor_type import (
     AuthenticationFactorTypeLiteral as AuthenticationFactorTypeLiteral,
+)
+from .authentication_factor_verified import (
+    AuthenticationFactorVerified as AuthenticationFactorVerified,
 )
 from .authentication_factors_create_request_type import (
     AuthenticationFactorsCreateRequestType as AuthenticationFactorsCreateRequestType,
@@ -696,14 +665,8 @@ from .brute_force_attack import BruteForceAttack as BruteForceAttack
 from .claim_view_response_agent_profile_permissions_enforcement import (
     ClaimViewResponseAgentProfilePermissionsEnforcement as ClaimViewResponseAgentProfilePermissionsEnforcement,
 )
-from .claim_view_response_agent_profile_permissions_enforcement import (
-    ClaimViewResponseAgentProfilePermissionsEnforcementLiteral as ClaimViewResponseAgentProfilePermissionsEnforcementLiteral,
-)
 from .claim_view_response_status import (
     ClaimViewResponseStatus as ClaimViewResponseStatus,
-)
-from .claim_view_response_status import (
-    ClaimViewResponseStatusLiteral as ClaimViewResponseStatusLiteral,
 )
 from .client_credentials_data_integration_vended_credential import (
     ClientCredentialsDataIntegrationVendedCredential as ClientCredentialsDataIntegrationVendedCredential,
@@ -746,6 +709,12 @@ from .connected_account_limit_reached_error_body import (
 from .connected_account_state import ConnectedAccountState as ConnectedAccountState
 from .connected_account_state import (
     ConnectedAccountStateLiteral as ConnectedAccountStateLiteral,
+)
+from .connected_account_state_reason import (
+    ConnectedAccountStateReason as ConnectedAccountStateReason,
+)
+from .connected_account_state_reason import (
+    ConnectedAccountStateReasonLiteral as ConnectedAccountStateReasonLiteral,
 )
 from .connected_account_warning import (
     ConnectedAccountWarning as ConnectedAccountWarning,
@@ -1156,6 +1125,12 @@ from .data_integrations_list_response_data_connected_account_state import (
 )
 from .data_integrations_list_response_data_connected_account_state import (
     DataIntegrationsListResponseDataConnectedAccountStateLiteral as DataIntegrationsListResponseDataConnectedAccountStateLiteral,
+)
+from .data_integrations_list_response_data_connected_account_state_reason import (
+    DataIntegrationsListResponseDataConnectedAccountStateReason as DataIntegrationsListResponseDataConnectedAccountStateReason,
+)
+from .data_integrations_list_response_data_connected_account_state_reason import (
+    DataIntegrationsListResponseDataConnectedAccountStateReasonLiteral as DataIntegrationsListResponseDataConnectedAccountStateReasonLiteral,
 )
 from .data_integrations_list_response_data_connected_account_warning import (
     DataIntegrationsListResponseDataConnectedAccountWarning as DataIntegrationsListResponseDataConnectedAccountWarning,
@@ -1757,7 +1732,15 @@ from .invite_it_contact_intents import (
 from .issuer_trust import IssuerTrust as IssuerTrust
 from .issuer_trust_created import IssuerTrustCreated as IssuerTrustCreated
 from .issuer_trust_deleted import IssuerTrustDeleted as IssuerTrustDeleted
+from .issuer_trust_type import IssuerTrustType as IssuerTrustType
+from .issuer_trust_type import IssuerTrustTypeLiteral as IssuerTrustTypeLiteral
 from .issuer_trust_updated import IssuerTrustUpdated as IssuerTrustUpdated
+from .issuer_trusts_create_request_type import (
+    IssuerTrustsCreateRequestType as IssuerTrustsCreateRequestType,
+)
+from .issuer_trusts_create_request_type import (
+    IssuerTrustsCreateRequestTypeLiteral as IssuerTrustsCreateRequestTypeLiteral,
+)
 from .list_metadata import ListMetadata as ListMetadata
 from .magic_auth_created import MagicAuthCreated as MagicAuthCreated
 from .magic_auth_created_data import MagicAuthCreatedData as MagicAuthCreatedData
@@ -1990,9 +1973,6 @@ from .organization_membership_not_found_oauth_error_body import (
 from .organization_membership_status import (
     OrganizationMembershipStatus as OrganizationMembershipStatus,
 )
-from .organization_membership_status import (
-    OrganizationMembershipStatusLiteral as OrganizationMembershipStatusLiteral,
-)
 from .organization_membership_updated import (
     OrganizationMembershipUpdated as OrganizationMembershipUpdated,
 )
@@ -2119,6 +2099,12 @@ from .pipe_connected_account_state import (
 from .pipe_connected_account_state import (
     PipeConnectedAccountStateLiteral as PipeConnectedAccountStateLiteral,
 )
+from .pipe_connected_account_state_reason import (
+    PipeConnectedAccountStateReason as PipeConnectedAccountStateReason,
+)
+from .pipe_connected_account_state_reason import (
+    PipeConnectedAccountStateReasonLiteral as PipeConnectedAccountStateReasonLiteral,
+)
 from .pipes_account_connection_add_failed import (
     PipesAccountConnectionAddFailed as PipesAccountConnectionAddFailed,
 )
@@ -2179,35 +2165,20 @@ from .protected_resource_kind import (
 from .protected_resource_permission_kind import (
     ProtectedResourcePermissionKind as ProtectedResourcePermissionKind,
 )
-from .protected_resource_permission_kind import (
-    ProtectedResourcePermissionKindLiteral as ProtectedResourcePermissionKindLiteral,
-)
 from .protected_resource_updated import (
     ProtectedResourceUpdated as ProtectedResourceUpdated,
 )
 from .protected_resources_create_request_kind import (
     ProtectedResourcesCreateRequestKind as ProtectedResourcesCreateRequestKind,
 )
-from .protected_resources_create_request_kind import (
-    ProtectedResourcesCreateRequestKindLiteral as ProtectedResourcesCreateRequestKindLiteral,
-)
 from .protected_resources_create_request_permission_kind import (
     ProtectedResourcesCreateRequestPermissionKind as ProtectedResourcesCreateRequestPermissionKind,
-)
-from .protected_resources_create_request_permission_kind import (
-    ProtectedResourcesCreateRequestPermissionKindLiteral as ProtectedResourcesCreateRequestPermissionKindLiteral,
 )
 from .protected_resources_link_permission_request_kind import (
     ProtectedResourcesLinkPermissionRequestKind as ProtectedResourcesLinkPermissionRequestKind,
 )
-from .protected_resources_link_permission_request_kind import (
-    ProtectedResourcesLinkPermissionRequestKindLiteral as ProtectedResourcesLinkPermissionRequestKindLiteral,
-)
 from .protected_resources_link_permissions_request_permission_kind import (
     ProtectedResourcesLinkPermissionsRequestPermissionKind as ProtectedResourcesLinkPermissionsRequestPermissionKind,
-)
-from .protected_resources_link_permissions_request_permission_kind import (
-    ProtectedResourcesLinkPermissionsRequestPermissionKindLiteral as ProtectedResourcesLinkPermissionsRequestPermissionKindLiteral,
 )
 from .radar_challenge_created import RadarChallengeCreated as RadarChallengeCreated
 from .radar_challenge_created_data import (
@@ -2217,9 +2188,6 @@ from .radar_challenge_error_body import (
     RadarChallengeErrorBody as RadarChallengeErrorBody,
 )
 from .radar_detection_action import RadarDetectionAction as RadarDetectionAction
-from .radar_detection_action import (
-    RadarDetectionActionLiteral as RadarDetectionActionLiteral,
-)
 from .radar_detection_allowed_by import (
     RadarDetectionAllowedBy as RadarDetectionAllowedBy,
 )
@@ -2267,9 +2235,6 @@ from .radar_detection_bot_detection_signal_action import (
 )
 from .radar_detection_bot_detection_signal_signal import (
     RadarDetectionBotDetectionSignalSignal as RadarDetectionBotDetectionSignalSignal,
-)
-from .radar_detection_bot_detection_signal_signal import (
-    RadarDetectionBotDetectionSignalSignalLiteral as RadarDetectionBotDetectionSignalSignalLiteral,
 )
 from .radar_detection_brute_force_attack_details import (
     RadarDetectionBruteForceAttackDetails as RadarDetectionBruteForceAttackDetails,
@@ -2354,9 +2319,6 @@ from .radar_detection_unrecognized_device_details import (
     RadarDetectionUnrecognizedDeviceDetails as RadarDetectionUnrecognizedDeviceDetails,
 )
 from .radar_detection_verdict import RadarDetectionVerdict as RadarDetectionVerdict
-from .radar_detection_verdict import (
-    RadarDetectionVerdictLiteral as RadarDetectionVerdictLiteral,
-)
 from .radar_email_challenge_error_body import (
     RadarEmailChallengeErrorBody as RadarEmailChallengeErrorBody,
 )
@@ -2386,9 +2348,6 @@ from .radar_standalone_assess_request_auth_method import (
 )
 from .radar_standalone_response_blocklist_type import (
     RadarStandaloneResponseBlocklistType as RadarStandaloneResponseBlocklistType,
-)
-from .radar_standalone_response_blocklist_type import (
-    RadarStandaloneResponseBlocklistTypeLiteral as RadarStandaloneResponseBlocklistTypeLiteral,
 )
 from .radar_standalone_response_control import (
     RadarStandaloneResponseControl as RadarStandaloneResponseControl,
@@ -2570,9 +2529,6 @@ from .update_audit_logs_retention_with_retention_period_in_days import (
 from .update_audit_logs_retention_with_retention_period_retention_period import (
     UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod,
 )
-from .update_audit_logs_retention_with_retention_period_retention_period import (
-    UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral as UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriodLiteral,
-)
 from .update_custom_provider_definition_authenticate_via import (
     UpdateCustomProviderDefinitionAuthenticateVia as UpdateCustomProviderDefinitionAuthenticateVia,
 )
@@ -2651,14 +2607,8 @@ from .user_organization_membership_base_list_data import (
 from .user_organization_membership_base_list_data_status import (
     UserOrganizationMembershipBaseListDataStatus as UserOrganizationMembershipBaseListDataStatus,
 )
-from .user_organization_membership_base_list_data_status import (
-    UserOrganizationMembershipBaseListDataStatusLiteral as UserOrganizationMembershipBaseListDataStatusLiteral,
-)
 from .user_organization_membership_status import (
     UserOrganizationMembershipStatus as UserOrganizationMembershipStatus,
-)
-from .user_organization_membership_status import (
-    UserOrganizationMembershipStatusLiteral as UserOrganizationMembershipStatusLiteral,
 )
 from .user_role_assignment_source_type import (
     UserRoleAssignmentSourceType as UserRoleAssignmentSourceType,

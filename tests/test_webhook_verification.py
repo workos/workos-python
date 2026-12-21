@@ -190,3 +190,37 @@ class TestStandaloneVerifyEvent:
                 secret=SECRET,
                 tolerance=0,
             )
+
+
+class TestNonAsciiSignature:
+    """A signature with non-ASCII characters must fail verification like any other mismatch."""
+
+    @staticmethod
+    def _non_ascii_header() -> str:
+        valid = _make_sig_header(SAMPLE_EVENT, SECRET)
+        timestamp, signature = valid.split(", ")
+        return f"{timestamp}, v1=\u00e9{signature[4:]}"
+
+    def test_standalone_verify_header(self):
+        with pytest.raises(ValueError, match="does not match"):
+            standalone_verify_header(
+                event_body=SAMPLE_EVENT.encode("utf-8"),
+                event_signature=self._non_ascii_header(),
+                secret=SECRET,
+            )
+
+    def test_verify_header(self, workos):
+        with pytest.raises(ValueError, match="does not match"):
+            workos.webhooks.verify_header(
+                event_body=SAMPLE_EVENT,
+                event_signature=self._non_ascii_header(),
+                secret=SECRET,
+            )
+
+    def test_async_verify_header(self, async_workos):
+        with pytest.raises(ValueError, match="does not match"):
+            async_workos.webhooks.verify_header(
+                event_body=SAMPLE_EVENT,
+                event_signature=self._non_ascii_header(),
+                secret=SECRET,
+            )

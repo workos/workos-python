@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.1.1](https://github.com/workos/workos-python/compare/v11.1.0...v11.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:crypto:** update dependency cryptography to v51 ([#805](https://github.com/workos/workos-python/issues/805)) ([6bb337c](https://github.com/workos/workos-python/commit/6bb337c94be8310a8b685f84caddd87a6a3660ac))
+
 ## [11.1.0](https://github.com/workos/workos-python/compare/v11.0.0...v11.1.0) (2026-12-19)
 
 * [#801](https://github.com/workos/workos-python/pull/801) feat(generated)!: regenerate from spec (16 changes)

@@ -12,6 +12,7 @@
       ],
       "groupName": "crypto libraries",
       "groupSlug": "crypto-libraries",
+      "enabled": true,
       "schedule": [
         "at any time"
       ],

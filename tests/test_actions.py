@@ -221,6 +221,16 @@ class TestActionsVerifyHeader:
                 payload='{"tampered": true}', sig_header=sig, secret=SECRET
             )
 
+    def test_verify_header_non_ascii_signature(self):
+        body, sig = _sign(AUTHENTICATION_PAYLOAD)
+        timestamp, signature = sig.split(", ")
+        with pytest.raises(ValueError, match="does not match"):
+            self.actions.verify_header(
+                payload=body,
+                sig_header=f"{timestamp}, v1=\u00e9{signature[4:]}",
+                secret=SECRET,
+            )
+
     def test_verify_header_stale_timestamp(self):
         body = json.dumps(AUTHENTICATION_PAYLOAD)
         old_ts = int((time.time() - 60) * 1000)

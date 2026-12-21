@@ -314,7 +314,9 @@ class Webhooks:
             digestmod=hashlib.sha256,
         ).hexdigest()
 
-        if not hmac.compare_digest(signature_hash, expected_signature):
+        if not hmac.compare_digest(
+            signature_hash.encode("utf-8"), expected_signature.encode("utf-8")
+        ):
             raise ValueError(
                 "Signature hash does not match the expected signature hash for payload"
             )
@@ -603,7 +605,9 @@ class AsyncWebhooks:
             digestmod=hashlib.sha256,
         ).hexdigest()
 
-        if not hmac.compare_digest(signature_hash, expected_signature):
+        if not hmac.compare_digest(
+            signature_hash.encode("utf-8"), expected_signature.encode("utf-8")
+        ):
             raise ValueError(
                 "Signature hash does not match the expected signature hash for payload"
             )

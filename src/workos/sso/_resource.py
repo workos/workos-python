@@ -900,7 +900,9 @@ class SSO:
                 "provider": enum_value(provider) if provider is not None else None,
                 "domain_hint": domain_hint,
                 "login_hint": login_hint,
-                "provider_scopes": provider_scopes,
+                "provider_scopes": ",".join(provider_scopes)
+                if provider_scopes is not None
+                else None,
                 "provider_query_params": provider_query_params,
             }.items()
             if v is not None
@@ -1775,7 +1777,9 @@ class AsyncSSO:
                 "provider": enum_value(provider) if provider is not None else None,
                 "domain_hint": domain_hint,
                 "login_hint": login_hint,
-                "provider_scopes": provider_scopes,
+                "provider_scopes": ",".join(provider_scopes)
+                if provider_scopes is not None
+                else None,
                 "provider_query_params": provider_query_params,
             }.items()
             if v is not None

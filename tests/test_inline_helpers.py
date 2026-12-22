@@ -1,4 +1,6 @@
+import inspect
 import json
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 from cryptography.fernet import Fernet
@@ -291,6 +293,36 @@ class TestAsyncSSOPKCECodeExchange:
         request = httpx_mock.get_request()
         body = json.loads(request.content)
         assert body["code_verifier"] == "test_verifier_abc"
+
+
+@pytest.mark.asyncio
+class TestAuthorizationUrlProviderParams:
+    """The query format matches the other WorkOS SDKs, e.g. workos-node."""
+
+    @pytest.mark.parametrize("use_async", [False, True], ids=["sync", "async"])
+    @pytest.mark.parametrize("resource", ["sso", "user_management"])
+    @pytest.mark.parametrize(
+        "method", ["get_authorization_url", "get_authorization_url_with_pkce"]
+    )
+    async def test_provider_params(
+        self, workos, async_workos, use_async, resource, method
+    ):
+        client = async_workos if use_async else workos
+        result = getattr(getattr(client, resource), method)(
+            redirect_uri="https://example.com/callback",
+            provider="GoogleOAuth",
+            provider_scopes=["email", "calendar"],
+            provider_query_params={"hd": "example.com", "access_type": "offline"},
+        )
+        if inspect.isawaitable(result):
+            result = await result
+        url = result if isinstance(result, str) else result["url"]
+        params = dict(parse_qsl(urlsplit(url).query))
+
+        assert params["provider_scopes"] == "email,calendar"
+        assert params["provider_query_params[hd]"] == "example.com"
+        assert params["provider_query_params[access_type]"] == "offline"
+        assert "provider_query_params" not in params
 
 
 class TestGetJwksUrl:

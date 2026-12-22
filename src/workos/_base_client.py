@@ -163,9 +163,8 @@ class _BaseWorkOSClient:
         """Build a full URL with query parameters for redirect/authorization endpoints."""
         base = self._base_url.rstrip("/")
         url = f"{base}/{self._encode_path(path)}"
-        if params:
-            url = f"{url}?{urlencode(params)}"
-        return url
+        query = self._encode_query(params)
+        return f"{url}?{query}" if query else url
 
     @staticmethod
     def _parse_retry_after(retry_after: Optional[str]) -> Optional[float]:
@@ -291,7 +290,8 @@ class _BaseWorkOSClient:
         booleans become ``true`` / ``false``, ``None`` becomes an empty value,
         lists and tuples repeat the key, everything else is ``str()``-ed.
         Generated resources rely on this for raw ``bool``, ``int`` and ``list``
-        values.
+        values. Dicts, which httpx does not support, become ``key[name]=value``
+        pairs, as in the other WorkOS SDKs.
         """
         if not params:
             return ""
@@ -300,6 +300,11 @@ class _BaseWorkOSClient:
             if isinstance(value, (list, tuple)):
                 for item in cast(Sequence[Any], value):
                     pairs.append((key, _BaseWorkOSClient._query_value(item)))
+            elif isinstance(value, dict):
+                for name, item in cast(Dict[str, Any], value).items():
+                    pairs.append(
+                        (f"{key}[{name}]", _BaseWorkOSClient._query_value(item))
+                    )
             else:
                 pairs.append((key, _BaseWorkOSClient._query_value(value)))
         return urlencode(pairs)

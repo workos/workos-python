@@ -96,6 +96,19 @@ class TestWorkOSClient:
             client.request("GET", ("test",))
         client.close()
 
+    @pytest.mark.parametrize("body", ['["invalid input"]', '"invalid input"'])
+    def test_non_object_json_preserves_http_error(self, workos, httpx_mock, body):
+        httpx_mock.add_response(
+            status_code=400, content=body.encode(), headers={"X-Request-ID": "req_test"}
+        )
+        with pytest.raises(BadRequestError) as exc_info:
+            workos.request("GET", ("test",))
+        error = exc_info.value
+        assert error.status_code == 400
+        assert error.request_id == "req_test"
+        assert error.raw_body == body
+        assert error.response_json is None
+
     def test_raises_401(self, httpx_mock):
         httpx_mock.add_response(
             status_code=401,

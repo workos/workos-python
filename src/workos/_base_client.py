@@ -456,6 +456,8 @@ class _BaseWorkOSClient:
             )
             param = cast(Optional[str], response_json.get("param"))
         except Exception:
+            # A valid JSON array or scalar cannot supply APIError fields.
+            response_json = None
             message = response.text
             error = None
             errors = None

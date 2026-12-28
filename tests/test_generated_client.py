@@ -146,7 +146,11 @@ class TestWorkOSClient:
     def test_raises_compromised_password_remediation_required(
         self, workos, httpx_mock, token
     ):
-        payload = {"code": "compromised_password_remediation_required"}
+        payload = {
+            "code": "compromised_password_remediation_required",
+            "message": "Compromised password remediation required",
+            "user": {"id": "user_123", "email": "user@example.com"},
+        }
         if token is not None:
             payload["pending_authentication_token"] = token
         httpx_mock.add_response(status_code=403, json=payload)
@@ -159,6 +163,7 @@ class TestWorkOSClient:
         error = exc_info.value
         assert isinstance(error, AuthenticationFlowError)
         assert error.code == "compromised_password_remediation_required"
+        assert error.message == "Compromised password remediation required"
         assert error.status_code == 403
         assert error.pending_authentication_token == token
         assert error.response_json == payload

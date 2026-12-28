@@ -224,6 +224,10 @@ class EmailVerificationRequiredError(AuthenticationFlowError):
         self.email = email
 
 
+class CompromisedPasswordRemediationRequiredError(AuthenticationFlowError):
+    """Raised when a compromised password must be remediated before authentication."""
+
+
 class MfaEnrollmentError(AuthenticationFlowError):
     """Raised when MFA enrollment is required."""
 
@@ -447,6 +451,7 @@ STATUS_CODE_TO_ERROR: Dict[int, Type[APIError]] = {
 # Checked by _raise_error() for 403 responses before falling through to AuthorizationError.
 _AUTH_CODE_TO_ERROR: Dict[str, Type[AuthenticationFlowError]] = {
     "email_verification_required": EmailVerificationRequiredError,
+    "compromised_password_remediation_required": CompromisedPasswordRemediationRequiredError,
     "mfa_enrollment": MfaEnrollmentError,
     "mfa_challenge": MfaChallengeError,
     "organization_selection_required": OrganizationSelectionRequiredError,

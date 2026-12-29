@@ -166,7 +166,18 @@ class TestWorkOSClient:
         assert error.message == "Compromised password remediation required"
         assert error.status_code == 403
         assert error.pending_authentication_token == token
+        assert error.user == payload["user"]
         assert error.response_json == payload
+
+    def test_compromised_password_remediation_user_is_optional_and_overridable(self):
+        assert (
+            CompromisedPasswordRemediationRequiredError(response_json={}).user is None
+        )
+        user = {"id": "user_explicit"}
+        error = CompromisedPasswordRemediationRequiredError(
+            user=user, response_json={"user": {"id": "user_response"}}
+        )
+        assert error.user == user
 
     def test_raises_mfa_enrollment(self, httpx_mock):
         httpx_mock.add_response(

@@ -227,6 +227,17 @@ class EmailVerificationRequiredError(AuthenticationFlowError):
 class CompromisedPasswordRemediationRequiredError(AuthenticationFlowError):
     """Raised when a compromised password must be remediated before authentication."""
 
+    user: Optional[Dict[str, Any]]
+
+    def __init__(
+        self, *args: Any, user: Optional[Dict[str, Any]] = None, **kwargs: Any
+    ) -> None:
+        response_json = cast(Optional[Mapping[str, Any]], kwargs.get("response_json"))
+        if user is None and response_json is not None:
+            user = cast(Optional[Dict[str, Any]], response_json.get("user"))
+        super().__init__(*args, **kwargs)
+        self.user = user
+
 
 class MfaEnrollmentError(AuthenticationFlowError):
     """Raised when MFA enrollment is required."""

@@ -178,8 +178,9 @@ class AuthorizationError(APIError):
 class AuthenticationFlowError(AuthorizationError):
     """Raised when authentication requires an additional step.
 
-    All auth-flow 403 errors carry a pending_authentication_token that
-    must be passed to the next step in the authentication flow.
+    Most authentication flows pass ``pending_authentication_token`` to the
+    next step. Some, such as compromised password remediation, use a separate
+    recovery flow.
     """
 
     pending_authentication_token: Optional[str]
@@ -225,7 +226,12 @@ class EmailVerificationRequiredError(AuthenticationFlowError):
 
 
 class CompromisedPasswordRemediationRequiredError(AuthenticationFlowError):
-    """Raised when a compromised password must be remediated before authentication."""
+    """Raised when a compromised password must be remediated before authentication.
+
+    For direct API integrations, start a password reset using the email from
+    ``user``. Confirm the reset with the password reset token, not
+    ``pending_authentication_token``, then sign in again.
+    """
 
     user: Optional[Dict[str, Any]]
 

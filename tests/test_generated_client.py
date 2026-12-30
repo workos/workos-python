@@ -16,6 +16,7 @@ from workos._errors import (
     AuthenticationMethodNotAllowedError,
     BadRequestError,
     AuthorizationError,
+    CompromisedPasswordRemediationRequiredError,
     EmailPasswordAuthDisabledError,
     EmailVerificationRequiredError,
     MfaChallengeError,
@@ -140,6 +141,43 @@ class TestWorkOSClient:
         assert exc_info.value.email_verification_id == "ev_123"
         assert exc_info.value.email == "user@example.com"
         client.close()
+
+    @pytest.mark.parametrize("token", ["pat_remediation", None])
+    def test_raises_compromised_password_remediation_required(
+        self, workos, httpx_mock, token
+    ):
+        payload = {
+            "code": "compromised_password_remediation_required",
+            "message": "Compromised password remediation required",
+            "user": {"id": "user_123", "email": "user@example.com"},
+        }
+        if token is not None:
+            payload["pending_authentication_token"] = token
+        httpx_mock.add_response(status_code=403, json=payload)
+
+        with pytest.raises(CompromisedPasswordRemediationRequiredError) as exc_info:
+            workos.user_management.authenticate_with_password(
+                email="user@example.com", password="password"
+            )
+
+        error = exc_info.value
+        assert isinstance(error, AuthenticationFlowError)
+        assert error.code == "compromised_password_remediation_required"
+        assert error.message == "Compromised password remediation required"
+        assert error.status_code == 403
+        assert error.pending_authentication_token == token
+        assert error.user == payload["user"]
+        assert error.response_json == payload
+
+    def test_compromised_password_remediation_user_is_optional_and_overridable(self):
+        assert (
+            CompromisedPasswordRemediationRequiredError(response_json={}).user is None
+        )
+        user = {"id": "user_explicit"}
+        error = CompromisedPasswordRemediationRequiredError(
+            user=user, response_json={"user": {"id": "user_response"}}
+        )
+        assert error.user == user
 
     def test_raises_mfa_enrollment(self, httpx_mock):
         httpx_mock.add_response(

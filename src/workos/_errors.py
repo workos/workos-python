@@ -178,8 +178,9 @@ class AuthorizationError(APIError):
 class AuthenticationFlowError(AuthorizationError):
     """Raised when authentication requires an additional step.
 
-    All auth-flow 403 errors carry a pending_authentication_token that
-    must be passed to the next step in the authentication flow.
+    Most authentication flows pass ``pending_authentication_token`` to the
+    next step. Some, such as compromised password remediation, use a separate
+    recovery flow.
     """
 
     pending_authentication_token: Optional[str]
@@ -222,6 +223,26 @@ class EmailVerificationRequiredError(AuthenticationFlowError):
         super().__init__(*args, **kwargs)
         self.email_verification_id = email_verification_id
         self.email = email
+
+
+class CompromisedPasswordRemediationRequiredError(AuthenticationFlowError):
+    """Raised when a compromised password must be remediated before authentication.
+
+    For direct API integrations, start a password reset using the email from
+    ``user``. Confirm the reset with the password reset token, not
+    ``pending_authentication_token``, then sign in again.
+    """
+
+    user: Optional[Dict[str, Any]]
+
+    def __init__(
+        self, *args: Any, user: Optional[Dict[str, Any]] = None, **kwargs: Any
+    ) -> None:
+        response_json = cast(Optional[Mapping[str, Any]], kwargs.get("response_json"))
+        if user is None and response_json is not None:
+            user = cast(Optional[Dict[str, Any]], response_json.get("user"))
+        super().__init__(*args, **kwargs)
+        self.user = user
 
 
 class MfaEnrollmentError(AuthenticationFlowError):
@@ -447,6 +468,7 @@ STATUS_CODE_TO_ERROR: Dict[int, Type[APIError]] = {
 # Checked by _raise_error() for 403 responses before falling through to AuthorizationError.
 _AUTH_CODE_TO_ERROR: Dict[str, Type[AuthenticationFlowError]] = {
     "email_verification_required": EmailVerificationRequiredError,
+    "compromised_password_remediation_required": CompromisedPasswordRemediationRequiredError,
     "mfa_enrollment": MfaEnrollmentError,
     "mfa_challenge": MfaChallengeError,
     "organization_selection_required": OrganizationSelectionRequiredError,
